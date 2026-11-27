@@ -13,7 +13,11 @@ struct Tool {
     binding: &'static str,
     name: &'static str,
 }
-const TOOLS: &[Tool] = &[Tool { route: "/api/php-check", binding: "PHP_CHECK", name: "php-check" }];
+const TOOLS: &[Tool] = &[
+    Tool { route: "/api/php-check", binding: "PHP_CHECK", name: "php-check" },
+    // personal-site's ladder (tools/deploy/ladder/), served by the personal-site-projects Worker.
+    Tool { route: "/api/ladder", binding: "PROJECTS", name: "ladder" },
+];
 
 /// What a tool reports about one call. Values are the tool's own words, kept short.
 #[derive(Deserialize, Default)]
