@@ -18,7 +18,7 @@ pub(super) fn short(v: &str, max: usize) -> String {
     v.chars().take(max).collect()
 }
 
-pub(super) fn json(status: u16, message: &str) -> Result<Response> {
+fn json(status: u16, message: &str) -> Result<Response> {
     Ok(Response::from_json(&serde_json::json!({ "error": message }))?.with_status(status))
 }
 
