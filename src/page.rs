@@ -60,6 +60,7 @@ pub async fn page_event(mut req: Request, env: &Env, route: &str) -> Result<Resp
                 referrer_host: classify::referrer_host(body["referrer"].as_str().unwrap_or(""), &[own.as_str()]),
                 screen: text(&body, "screen", 10),
                 language: text(&body, "language", 5),
+                device: Device::parse(&body["device"]),
             }
         }
         "/api/engaged" => PageEvent::Engaged {
@@ -91,7 +92,7 @@ pub async fn page_event(mut req: Request, env: &Env, route: &str) -> Result<Resp
 async fn store_page_event(db: &D1Database, e: &PageEvent, v: &Visitor) -> Result<()> {
     let at = JsValue::from_f64(Date::now().as_millis() as f64);
     match e {
-        PageEvent::Viewed { view, path, ref_tag, referrer_host, screen, language } => {
+        PageEvent::Viewed { view, path, ref_tag, referrer_host, screen, language, device } => {
             db.prepare("INSERT INTO visits (day, path, ref, referrer_host, n) VALUES (?1,?2,?3,?4,1) ON CONFLICT (day, path, ref, referrer_host) DO UPDATE SET n = n + 1")
                 .bind(&[s(&today()), s(path), s(ref_tag), s(referrer_host)])?.run().await?;
             if view.is_empty() { return Ok(()); } // the old script sends no view id
@@ -100,8 +101,17 @@ async fn store_page_event(db: &D1Database, e: &PageEvent, v: &Visitor) -> Result
                 Visitor::Keyed { ip, key, place } => (s(ip), s(key), s(&place.country), s(&place.region), s(&place.city), JsValue::from_f64(place.asn as f64), s(&place.network)),
                 Visitor::Anonymous { country } => (null.clone(), null.clone(), s(country), null.clone(), null.clone(), null.clone(), null),
             };
-            db.prepare("INSERT OR IGNORE INTO views (view, day, at, path, ref, referrer_host, screen, language, ip, visitor, country, region, city, asn, network) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)")
-                .bind(&[s(view), s(&today()), at, s(path), s(ref_tag), s(referrer_host), s(screen), s(language), ip, key, country, region, city, asn, network])?.run().await?;
+            let row = [s(view), s(&today()), at, s(path), s(ref_tag), s(referrer_host), s(screen), s(language), ip, key, country, region, city, asn, network];
+            let mut with_device = row.to_vec();
+            with_device.push(device.map(|d| s(d.name())).unwrap_or(JsValue::NULL));
+            let stored = db.prepare("INSERT OR IGNORE INTO views (view, day, at, path, ref, referrer_host, screen, language, ip, visitor, country, region, city, asn, network, device) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)")
+                .bind(&with_device)?.run().await;
+            if let Err(e) = stored {
+                // A database not yet given migrations/2026-11-28-views-device.sql has no device column: keep the view without its class.
+                console_error!("kokumi: view stored without its device class ({e}); run migrations/2026-11-28-views-device.sql on this database");
+                db.prepare("INSERT OR IGNORE INTO views (view, day, at, path, ref, referrer_host, screen, language, ip, visitor, country, region, city, asn, network) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)")
+                    .bind(&row)?.run().await?;
+            }
         }
         PageEvent::Engaged { view, visible_ms, deepest_scroll } => {
             db.prepare("UPDATE views SET visible_ms = MAX(visible_ms, ?2), deepest_scroll = MAX(deepest_scroll, ?3) WHERE view = ?1")

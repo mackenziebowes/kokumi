@@ -25,7 +25,10 @@ CREATE TABLE IF NOT EXISTS views (
   view TEXT PRIMARY KEY, day TEXT NOT NULL, at INTEGER NOT NULL, path TEXT NOT NULL,
   ref TEXT NOT NULL, referrer_host TEXT NOT NULL, screen TEXT NOT NULL, language TEXT NOT NULL,
   ip TEXT, visitor TEXT, country TEXT NOT NULL, region TEXT, city TEXT, asn INTEGER, network TEXT,
-  visible_ms INTEGER NOT NULL DEFAULT 0, deepest_scroll INTEGER NOT NULL DEFAULT 0
+  visible_ms INTEGER NOT NULL DEFAULT 0, deepest_scroll INTEGER NOT NULL DEFAULT 0,
+  -- phone or desktop as the page saw it (matchMedia '(hover:hover) and (pointer:fine)'); NULL from a script that sends none.
+  -- A database made before 2026-11-28 gets this column from migrations/2026-11-28-views-device.sql.
+  device TEXT CHECK (device IS NULL OR device IN ('phone', 'desktop'))
 );
 CREATE INDEX IF NOT EXISTS views_day ON views (day);
 CREATE INDEX IF NOT EXISTS views_visitor ON views (visitor);
