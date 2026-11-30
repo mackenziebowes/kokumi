@@ -1,0 +1,22 @@
+---
+import Base from "../../layouts/Base.astro";
+import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { VsPage } from "../../components/vs-page";
+import { gaDoc } from "../../content/vs-ga";
+import { gaCue } from "../../content/vs-hypotheses";
+import { routeByPath } from "../../content/routes";
+
+const route = routeByPath(gaDoc.path);
+if (!route) throw new Error("Missing Google Analytics comparison");
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={gaDoc.description}>
+  <article class="mx-auto w-full max-w-5xl px-4 py-10">
+    <Breadcrumbs path={route.path} />
+    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+    <div class="mt-8">
+      <VsPage doc={gaDoc} cue={gaCue.slot} prefix={gaCue.prefix} />
+    </div>
+    <RouteLists path={route.path} />
+  </article>
+</Base>

@@ -24,7 +24,7 @@ export const moreMenus: MegaMenuData[] = [
         ],
       },
     ],
-    featured: { title: "What JS trackers miss", href: "/vs", note: "Comparison rows are not written yet." },
+    featured: { title: "What JS trackers miss", href: "/vs", note: "AI agents, markdown twins, and checks against published IP lists." },
   },
   {
     id: "resources",
