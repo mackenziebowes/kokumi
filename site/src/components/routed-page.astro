@@ -1,0 +1,19 @@
+---
+import Base from "../layouts/Base.astro";
+import PageMain from "./page-main.astro";
+import { featureByKey } from "../content/features";
+import { routeByPath } from "../content/routes";
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const route = routeByPath(path);
+if (!route) throw new Error(`Missing route ${path}`);
+const description = route.feature ? featureByKey(route.feature).oneLiner : undefined;
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={description}>
+  <PageMain path={route.path} />
+</Base>

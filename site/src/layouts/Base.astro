@@ -1,0 +1,54 @@
+---
+import "../styles/global.css";
+import { SiteHeader } from "../components/site-header";
+import { SiteFooter } from "../components/site-footer";
+import { trail } from "../content/routes";
+
+interface Props {
+  title: string;
+  path: string;
+  indexable: boolean;
+  description?: string;
+}
+
+const { title, path, indexable, description } = Astro.props;
+const fullTitle = path === "/" ? "Kokumi" : `${title} · Kokumi`;
+const canonical = new URL(path, Astro.site);
+const markdown = path === "/" ? "/index.md" : `${path}.md`;
+const crumbs = trail(path);
+const breadcrumbLd = crumbs.length > 1
+  ? {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: crumbs.map((crumb, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: crumb.title,
+        item: new URL(crumb.path, Astro.site).href,
+      })),
+    }
+  : null;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{fullTitle}</title>
+    <link rel="canonical" href={canonical.href} />
+    {description && <meta name="description" content={description} />}
+    {!indexable && <meta name="robots" content="noindex" />}
+    {indexable && <link rel="alternate" type="text/markdown" href={markdown} />}
+    {breadcrumbLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />}
+  </head>
+  <body>
+    <a class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-background focus:px-3 focus:py-2" href="#content">Skip to content</a>
+    <SiteHeader client:load pathname={path} />
+    <main id="content">
+      <slot />
+    </main>
+    <SiteFooter client:load />
+  </body>
+</html>

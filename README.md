@@ -13,6 +13,10 @@ Internal clicks (#4286): a counted page request whose Referer is another page of
 - `cargo run --example verify` shows how requests are classified.
 - Preview: `PATH=~/.local/share/rust-official/bin:$PATH wrangler deploy --config wrangler.preview.jsonc`. Schema: `schema.sql`.
 
+## Site
+
+`site/` is the marketing site shell: Astro and React, static output. It does not change collection or the dashboard. From `site/`: `bun install`, then `bun dev` at http://localhost:4321. `bun test` and `bun build` run there too. See `site/README.md`.
+
 ## Dashboard
 
 `dashboard/` is a local spike: one site, shadcn/ui, reading `/counts` through a small server so the read token stays out of the browser. See `dashboard/README.md`. It is not deployed, and it does not change collection or the read routes.
