@@ -1,0 +1,32 @@
+[
+  {
+    "path": "/research/beacon-health",
+    "title": "Beacon health",
+    "publishedAt": "2026-11-22T17:00:00.000Z",
+    "label": "post"
+  },
+  {
+    "path": "/research/top-ai-agent-harnesses-survey",
+    "title": "Top AI agent harnesses survey",
+    "publishedAt": "2026-11-18T16:00:00.000Z",
+    "label": "post"
+  },
+  {
+    "path": "/offers/ai-setup-sprint",
+    "title": "AI setup sprint",
+    "publishedAt": "2026-11-19T18:30:00.000Z",
+    "label": "offer"
+  },
+  {
+    "path": "/projects/okanagan-register",
+    "title": "Okanagan Register",
+    "publishedAt": "2026-11-16T20:00:00.000Z",
+    "label": "product"
+  },
+  {
+    "path": "/research/content-distribution/tofu-mofu-bofu",
+    "title": "Content distribution: tofu, mofu, bofu",
+    "publishedAt": "2026-11-01T19:00:00.000Z",
+    "label": "post"
+  }
+]

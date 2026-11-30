@@ -1,4 +1,5 @@
 use super::component::ComponentEvent;
+use super::post::PostRecord;
 
 /// Visitors whose data protection law needs consent for this: EU, EEA and UK. They are counted, never keyed.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -21,7 +22,7 @@ pub struct Place {
 /// What the page script sends. The view id is random per page load, held only in the page's memory.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PageEvent {
-    Viewed { view: String, path: String, ref_tag: String, referrer_host: String, screen: String, language: String, device: Option<Device> },
+    Viewed { view: String, path: String, ref_tag: String, referrer_host: String, screen: String, language: String, device: Option<Device>, post: Option<PostRecord> },
     /// Sent each time the page is hidden; the totals so far, so the server keeps the largest.
     Engaged { view: String, visible_ms: u32, deepest_scroll: u8 },
     /// Component reports since the last batch: deltas, so the server adds them.

@@ -1,7 +1,11 @@
 import fixture from "../fixtures/counts14.json" with { type: "json" }
+import postsFixture from "../fixtures/posts.json" with { type: "json" }
 
 import type { Counts } from "../src/lib/aggregate.ts"
+import { parsePosts } from "../src/lib/post.ts"
 import { boardForRequest } from "../server/source.ts"
+
+const posts = parsePosts(postsFixture)
 
 // Separate Worker for the dashboard. Not part of the collector, and not deployed by this spike.
 // Secret: KOKUMI_READ_TOKEN (wrangler secret put KOKUMI_READ_TOKEN).
@@ -41,6 +45,7 @@ async function boardResponse(url: URL, env: DashboardEnv): Promise<Response> {
       origin: env.KOKUMI_ORIGIN,
       forceFixture: env.KOKUMI_USE_FIXTURE === "1" || !env.KOKUMI_READ_TOKEN?.trim(),
       fixture: fixture as Counts,
+      posts,
     })
     return Response.json(board, { headers: { "cache-control": "no-store" } })
   } catch (error) {

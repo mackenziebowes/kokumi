@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test server/aggregate.test.ts"
+    "test": "node --experimental-strip-types --test server/aggregate.test.ts server/post.test.ts server/post-fixture.test.ts server/post-live.test.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

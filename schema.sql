@@ -50,3 +50,12 @@ CREATE TABLE IF NOT EXISTS tool_events (
   visitor TEXT, country TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS tool_events_day ON tool_events (day, tool);
+
+-- A post the page script declares on the beacon (label, published_at, title). Not a view, not derived from the path.
+-- A database made before this gets the table from migrations/2026-11-30-posts.sql.
+CREATE TABLE IF NOT EXISTS posts (
+  path TEXT PRIMARY KEY,
+  title TEXT,
+  published_at TEXT,
+  label TEXT CHECK (label IS NULL OR label IN ('post', 'product', 'offer'))
+);
