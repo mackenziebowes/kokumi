@@ -1,0 +1,25 @@
+---
+import Base from "../../layouts/Base.astro";
+import { FeatureLead } from "../../components/feature-lead";
+import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { AiTrafficPage } from "../../components/ai-traffic-page";
+import { featureByKey } from "../../content/features";
+import { aiTrafficPath } from "../../content/ai-traffic";
+import { routeByPath } from "../../content/routes";
+
+const route = routeByPath(aiTrafficPath);
+if (!route) throw new Error("Missing AI traffic route");
+const description = featureByKey("ai-traffic").oneLiner;
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={description}>
+  <article class="mx-auto w-full max-w-3xl px-4 py-10">
+    <Breadcrumbs path={route.path} />
+    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+    <FeatureLead feature="ai-traffic" />
+    <div class="mt-8" data-slot="content">
+      <AiTrafficPage />
+    </div>
+    <RouteLists path={route.path} />
+  </article>
+</Base>
