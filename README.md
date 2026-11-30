@@ -12,3 +12,7 @@ Internal clicks (#4286): a counted page request whose Referer is another page of
 - `POST /api/hit`: the page beacon (same contract as the old `visits.ts`); a person is counted here. Since 2026-11-28 (meduri-pentri) it may carry `device`, `phone` or `desktop`, which the page script takes from `matchMedia('(hover:hover) and (pointer:fine)')` (desktop when it matches); `views.device` keeps it, NULL when the script sends none or anything else. That coarse class is all that is kept about the device. A database made before then needs `wrangler d1 execute <database> --remote --file migrations/2026-11-28-views-device.sql` once, before the deploy.
 - `cargo run --example verify` shows how requests are classified.
 - Preview: `PATH=~/.local/share/rust-official/bin:$PATH wrangler deploy --config wrangler.preview.jsonc`. Schema: `schema.sql`.
+
+## Dashboard
+
+`dashboard/` is a local spike: one site, shadcn/ui, reading `/counts` through a small server so the read token stays out of the browser. See `dashboard/README.md`. It is not deployed, and it does not change collection or the read routes.
