@@ -1,0 +1,54 @@
+---
+import { FeatureLead } from "./feature-lead";
+import { RegistryBlocks } from "./registry-blocks";
+import { Breadcrumbs, RouteLists } from "./route-lists";
+import { CtaBand } from "./cta-band";
+import { ShellForm } from "./shell-form";
+import { formFor, notifyForm } from "../content/forms";
+import { routeByPath } from "../content/routes";
+
+interface Props {
+  path: string;
+}
+
+const { path } = Astro.props;
+const route = routeByPath(path);
+if (!route) throw new Error(`Missing route ${path}`);
+const form = formFor(path);
+const jobs = ["Current feeling", "What they blame", "Goal feeling", "What they credit"];
+---
+
+<article class="mx-auto w-full max-w-3xl px-4 py-10">
+  <Breadcrumbs path={route.path} />
+  <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+  {route.feature && <FeatureLead feature={route.feature} />}
+  {route.agent && (
+    <dl class="mt-4 grid gap-2 text-sm">
+      <div><dt class="text-muted-foreground">Operator</dt><dd>{route.agent.operator}</dd></div>
+      <div><dt class="text-muted-foreground">Token</dt><dd>{route.agent.token}</dd></div>
+      <div><dt class="text-muted-foreground">Verifiable</dt><dd>{route.agent.verifiable ? "Yes" : "No"}</dd></div>
+      <div><dt class="text-muted-foreground">Ranges</dt><dd>{route.agent.ranges}</dd></div>
+    </dl>
+  )}
+  {route.integrationKind && <p class="mt-4 text-sm">Kind: {route.integrationKind}</p>}
+  <div class="mt-8" data-slot="content">
+    <RegistryBlocks path={route.path} />
+  </div>
+  {route.kind === "stub" && (
+    <section class="mt-8" data-slot="job">
+      <h2 class="mb-3 text-lg font-semibold">Job</h2>
+      <dl class="grid gap-3">
+        {jobs.map((job) => (
+          <div>
+            <dt class="text-sm text-muted-foreground">{job}</dt>
+            <dd data-slot="job-copy"></dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+  {route.kind === "stub" && <ShellForm client:load spec={notifyForm(route.feature ?? route.path)} />}
+  {form && <ShellForm client:load spec={form} />}
+  <RouteLists path={route.path} />
+  <CtaBand audience={route.audience ?? "default"} />
+</article>

@@ -1,0 +1,18 @@
+import { expect, test } from "bun:test";
+import { featureStatuses } from "../domain/status";
+import { featureByKey, features } from "./features";
+
+test("feature keys are unique and statuses are known", () => {
+  const keys = features.map((item) => item.key);
+  expect(new Set(keys).size).toBe(keys.length);
+  for (const item of features) expect(featureStatuses).toContain(item.status);
+});
+
+test("post scorecard records a page label, not a crawl", () => {
+  const feature = featureByKey("post-scorecard");
+  expect(feature.status).toBe("building");
+  expect(feature.prUrl).toBe("https://github.com/mackenziebowes/kokumi/pull/3");
+  expect(feature.statusNote).toContain("optional label (post, product, or offer)");
+  expect(feature.statusNote).toContain("A page that sends nothing stays a page.");
+  expect(feature.statusNote.toLowerCase().includes("pagebook")).toBe(false);
+});

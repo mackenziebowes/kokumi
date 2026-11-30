@@ -1,0 +1,17 @@
+---
+import RoutedPage from "../components/routed-page.astro";
+import { routes } from "../content/routes";
+
+export function getStaticPaths() {
+  return routes
+    .filter((route) => route.path !== "/")
+    .map((route) => ({
+      params: { path: route.path.slice(1) },
+      props: { path: route.path },
+    }));
+}
+
+const { path } = Astro.props;
+---
+
+<RoutedPage path={path} />
