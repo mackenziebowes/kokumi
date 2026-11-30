@@ -1,0 +1,31 @@
+---
+import Base from "../layouts/Base.astro";
+import { Breadcrumbs } from "../components/route-lists";
+import { PricingPage } from "../components/pricing-page";
+import { pricingDescription, pricingFaqs, pricingPath } from "../content/pricing";
+import { routeByPath } from "../content/routes";
+import { site } from "../content/site";
+
+const route = routeByPath(pricingPath);
+if (!route) throw new Error("Missing pricing route");
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: pricingFaqs(site.ctaMode).map((item) => ({
+    "@type": "Question",
+    name: item.q,
+    acceptedAnswer: { "@type": "Answer", text: item.a },
+  })),
+};
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={pricingDescription}>
+  <article class="mx-auto w-full max-w-3xl px-4 py-10">
+    <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
+    <Breadcrumbs path={route.path} />
+    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+    <div class="mt-8" data-slot="content">
+      <PricingPage />
+    </div>
+  </article>
+</Base>
