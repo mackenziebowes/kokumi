@@ -1,14 +1,12 @@
 ---
 import RoutedPage from "../components/routed-page.astro";
-import { aiTrafficPath } from "../content/ai-traffic";
-import { privacyPath } from "../content/privacy";
-import { productPath } from "../content/product";
-import { quickstartPath } from "../content/quickstart";
+import { realRoutes } from "../content/real-routes";
 import { routes } from "../content/routes";
 
 export function getStaticPaths() {
+  const real = realRoutes("html");
   return routes
-    .filter((route) => route.path !== "/" && route.path !== aiTrafficPath && route.path !== productPath && route.path !== privacyPath && route.path !== quickstartPath)
+    .filter((route) => !real.has(route.path))
     .map((route) => ({
       params: { path: route.path.slice(1) },
       props: { path: route.path },
