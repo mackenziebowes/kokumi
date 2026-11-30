@@ -1,7 +1,13 @@
 //! Demonstration: how a request is classified. `cargo run --example verify`
-#[path = "../src/classify.rs"] mod classify;
-#[path = "../src/ranges.rs"] mod ranges;
-#[path = "../src/types.rs"] mod types;
+// These files re-export pieces this demo does not call.
+#[allow(unused_imports)]
+#[path = "../src/classify.rs"]
+mod classify;
+#[path = "../src/ranges.rs"]
+mod ranges;
+#[allow(unused_imports)]
+#[path = "../src/types.rs"]
+mod types;
 
 fn main() {
     let book = ranges::Book::build();

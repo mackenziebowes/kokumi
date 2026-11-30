@@ -7,4 +7,4 @@ Agent-friendly analytics by [MBSI](https://mackenziebowes.com)
 - Model stateful logic as explicit state machines so each state and transition can be tested on its own.
 - Prefer discriminated union types for variants, so new cases can be added later without reworking callers.
 - Organize features with hexagonal architecture: domain core in the middle, ports as interfaces, adapters at the edges.
-- Keep every file under 5,000 characters. Split by responsibility before you hit that limit.
+- Product source and tests stay under 5,000 characters; copied shadcn UI does not.
