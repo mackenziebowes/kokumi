@@ -1,10 +1,11 @@
 ---
 import RoutedPage from "../components/routed-page.astro";
+import { aiTrafficPath } from "../content/ai-traffic";
 import { routes } from "../content/routes";
 
 export function getStaticPaths() {
   return routes
-    .filter((route) => route.path !== "/")
+    .filter((route) => route.path !== "/" && route.path !== aiTrafficPath)
     .map((route) => ({
       params: { path: route.path.slice(1) },
       props: { path: route.path },
