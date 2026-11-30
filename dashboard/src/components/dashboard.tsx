@@ -3,6 +3,7 @@ import { useEffect, useState, type CSSProperties } from "react"
 import { AppSidebar } from "@/components/app-sidebar.tsx"
 import { ChartAreaInteractive } from "@/components/chart-area-interactive.tsx"
 import { DataTable, type DetailView } from "@/components/data-table.tsx"
+import { PostTable } from "@/components/post-table.tsx"
 import { SectionCards } from "@/components/section-cards.tsx"
 import { SiteHeader } from "@/components/site-header.tsx"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
@@ -91,6 +92,9 @@ export function Dashboard() {
                   </div>
                   <div className={`px-4 lg:px-6 ${state.refreshing ? "opacity-70" : ""}`}>
                     <ChartAreaInteractive board={board} onDays={onDays} />
+                  </div>
+                  <div className={`px-4 lg:px-6 ${state.refreshing ? "opacity-70" : ""}`}>
+                    <PostTable posts={board.posts} median={board.medianPeople} />
                   </div>
                   <DataTable board={board} view={view} onView={setView} />
                 </>

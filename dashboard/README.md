@@ -8,15 +8,17 @@ The browser talks only to `GET /api/board` on this app. That route reads the cou
 
 ```bash
 cd dashboard
-npm install
-npm run dev
+bun install
+bun run dev
 ```
 
 Open http://localhost:5173. No token is required. The dev server reads `fixtures/counts14.json`, a real 14-day `/counts` response from mackenziebowes.com (pulled 30 Nov 2026). The header says **Fixture**.
 
-`npm test` checks the aggregation against that file, including that a live fetch would send the token and that the board JSON does not contain it.
+Posts on this page come from `fixtures/posts.json`, a stand-in for the optional fields the page beacon accepts (`label`, `publishedAt`, and `title` when the page sends one). See `notes/post.md`. The file was not scraped. `/research/beacon-health` is in the post list and has no rows in `counts14.json`, so the list is the records, including a path with zero views. The page joins each path onto `beacon_by_day`: day 1 is the Vancouver publish day, day 7 is six days later, day 30 is twenty-nine days later. The number is beacon people that day, compared with the site median of full days. A day outside this payload is marked outside. This spike does not deploy, and it does not write posts.
 
-`npm run build && npm run preview` serves the built page with the same `/api/board` route.
+`bun run test` checks the aggregation against the counts file, including that a live fetch would send the token and that the board JSON does not contain it, and that the post list still contains the path with zero views.
+
+`bun run build && bun run preview` serves the built page with the same `/api/board` route.
 
 ## Live counts
 
@@ -48,6 +50,7 @@ This spike does not deploy that Worker, and it does not change collection or the
 - **People** and the area chart come from `beacon_by_day`. The dashed line is the median of full Vancouver days. The latest day, when it is still today, is left out of the median.
 - **Latest full day** uses a meter from UI SDK (`@ui-sdk/react/meter`). The tick is the median. The scale tops out at twice the median, or the day itself when the day is higher.
 - **Agents**, **pages**, **referring hosts**, **tags** come from `edge` and `beacon`. Those rows have no day.
+- **Posts** are the records in `fixtures/posts.json`. Day 1, day 7 and day 30 join the record's path onto `beacon_by_day` and compare with the site median. The pages table stays the paths that had counts.
 - **7 / 14 / 28** is the shadcn toggle from the block. On a fixture payload, only the people series can follow it. Agent, page and source totals stay on the whole response, and the page says so. A live token refetches `?days=`, so those totals match the window, but there is still no agent-per-day line.
 
 ## Spike notes
@@ -63,7 +66,7 @@ This was one sitting, about half an hour on the clock, from reading the Jobs To 
 - **Safe access.** There is still one bearer token and no CORS on the collector. The dashboard holds `KOKUMI_READ_TOKEN` on the server. That part is done for this spike, and it is new code beside the collector, not a change to it.
 - **Summed series.** This is the one that shaped the page. `/counts` keeps a day only on `beacon_by_day`. People per day are real. Agents, edge browsers, pages and referrers are period totals. The day switch cannot re-slice them from one payload, which is why 7 days changes the chart and not the agent card. A live refetch of `?days=` re-sums the period, and still does not draw agents per day. A `/api/v1/series` route on the collector would fix that. It was left out on purpose: it needs D1, this fixture cannot feed it, and an untested query does not belong on the collection Worker for a UI spike. The aggregate lives in `src/lib/aggregate.ts` instead.
 - **Per page summaries.** Read time and scroll are only on raw `/views` rows, which carry IPs and must not reach the browser. The table has people, agents, browser, unrecognised and the markdown twin. Not time, not scroll.
-- **What a post is.** Paths only. No title, no publish date.
+- **What a post is.** A record in `fixtures/posts.json`: path, title, publish time, one label. See `notes/post.md`.
 - **What moved.** The median is computed here from the people series. Nothing in the API compares to a previous period, so referring sites are a count, not a "new host" badge. 25 Nov (22 people) and 28 Nov (344) are visible on the chart and are not flagged by a route.
 - **More than one site.** One origin, one token, one label.
 - **Search data.** Not in Kokumi. Not on this page.

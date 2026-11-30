@@ -1,6 +1,7 @@
 import { breakdown } from "./breakdown.ts"
 import { daySeries } from "./day-series.ts"
 import { addDays, formatDay, formatRange, vancouverDay } from "./format.ts"
+import { scorePosts, type Post, type PostScore } from "./post.ts"
 
 export type EdgeRow = {
   path: string
@@ -80,6 +81,7 @@ export type Board = {
   referrers: SourceRow[]
   tags: SourceRow[]
   agentProducts: AgentRow[]
+  posts: PostScore[]
 }
 
 export const RANGE_DAYS = [7, 14, 28] as const
@@ -96,6 +98,7 @@ export function boardFromCounts(
     now: Date
     source: "fixture" | "live"
     site: string
+    posts?: Post[]
   },
 ): Board {
   const requestedDays = rangeDays(options.requestedDays)
@@ -115,6 +118,7 @@ export function boardFromCounts(
     today,
   )
   const { agents, pages, referrers, tags, agentProducts } = breakdown(counts)
+  const posts = scorePosts(options.posts ?? [], counts, medianPeople)
 
   const notes: string[] = []
   if (!totalsMatchSeries) {
@@ -152,5 +156,6 @@ export function boardFromCounts(
     referrers,
     tags,
     agentProducts,
+    posts,
   }
 }

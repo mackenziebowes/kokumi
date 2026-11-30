@@ -1,4 +1,5 @@
 import { boardFromCounts, rangeDays, type Board, type Counts } from "../src/lib/aggregate.ts"
+import type { Post } from "../src/lib/post.ts"
 
 export type FetchLike = (
   url: string,
@@ -15,6 +16,7 @@ export async function boardForRequest(options: {
   origin?: string
   forceFixture: boolean
   fixture: Counts
+  posts?: Post[]
   fetchImpl?: FetchLike
 }): Promise<Board> {
   const days = rangeDays(options.requestedDays)
@@ -25,6 +27,7 @@ export async function boardForRequest(options: {
       now: options.now,
       source: "fixture",
       site: options.site,
+      posts: options.posts ?? [],
     })
   }
 

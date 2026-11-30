@@ -63,6 +63,7 @@ pub async fn page_event(mut req: Request, env: &Env, route: &str) -> Result<Resp
                 screen: text(&body, "screen", 10),
                 language: text(&body, "language", 5),
                 device: Device::parse(&body["device"]),
+                post: PostRecord::from_beacon(&body),
             }
         }
         "/api/engaged" => PageEvent::Engaged {

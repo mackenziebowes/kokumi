@@ -7,9 +7,22 @@ use worker::*;
 pub(super) async fn store_page_event(db: &D1Database, e: &PageEvent, v: &Visitor) -> Result<()> {
     let at = JsValue::from_f64(Date::now().as_millis() as f64);
     match e {
-        PageEvent::Viewed { view, path, ref_tag, referrer_host, screen, language, device } => {
+        PageEvent::Viewed { view, path, ref_tag, referrer_host, screen, language, device, post } => {
             db.prepare("INSERT INTO visits (day, path, ref, referrer_host, n) VALUES (?1,?2,?3,?4,1) ON CONFLICT (day, path, ref, referrer_host) DO UPDATE SET n = n + 1")
                 .bind(&[s(&today()), s(path), s(ref_tag), s(referrer_host)])?.run().await?;
+            if let Some(note) = post {
+                // The post is its own row. A missing table must not drop the visit.
+                let title = note.title.as_deref().map(s).unwrap_or(JsValue::NULL);
+                let published = note.published_at.as_deref().map(s).unwrap_or(JsValue::NULL);
+                let label = note.label.map(|l| s(l.name())).unwrap_or(JsValue::NULL);
+                let saved = match db.prepare(UPSERT_POST).bind(&[s(path), title, published, label]) {
+                    Ok(q) => q.run().await,
+                    Err(err) => Err(err),
+                };
+                if let Err(err) = saved {
+                    console_error!("kokumi: post not stored ({err}); run migrations/2026-11-30-posts.sql");
+                }
+            }
             if view.is_empty() { return Ok(()); } // the old script sends no view id
             let null = JsValue::NULL;
             let (ip, key, country, region, city, asn, network) = match v {
