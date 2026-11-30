@@ -1,0 +1,21 @@
+---
+import Base from "../layouts/Base.astro";
+import { Breadcrumbs, RouteLists } from "../components/route-lists";
+import { ProductPage } from "../components/product-page";
+import { productDescription, productPath } from "../content/product";
+import { routeByPath } from "../content/routes";
+
+const route = routeByPath(productPath);
+if (!route) throw new Error("Missing product route");
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={productDescription}>
+  <article class="mx-auto w-full max-w-3xl px-4 py-10">
+    <Breadcrumbs path={route.path} />
+    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+    <div class="mt-8" data-slot="content">
+      <ProductPage />
+    </div>
+    <RouteLists path={route.path} />
+  </article>
+</Base>
