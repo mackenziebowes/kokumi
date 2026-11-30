@@ -1,10 +1,11 @@
 import type { APIRoute } from "astro";
 import { aiTrafficPath } from "../content/ai-traffic";
+import { productPath } from "../content/product";
 import { markdownFor } from "../content/machine";
 import { indexableRoutes } from "../content/routes";
 
 export function getStaticPaths() {
-  return indexableRoutes().filter((route) => route.path !== aiTrafficPath).map((route) => ({
+  return indexableRoutes().filter((route) => route.path !== aiTrafficPath && route.path !== productPath).map((route) => ({
     params: { path: route.path === "/" ? "index" : route.path.slice(1) },
     props: { path: route.path },
   }));
