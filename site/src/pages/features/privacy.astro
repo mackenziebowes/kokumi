@@ -1,0 +1,25 @@
+---
+import Base from "../../layouts/Base.astro";
+import { FeatureLead } from "../../components/feature-lead";
+import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { PrivacyPage } from "../../components/privacy-page";
+import { featureByKey } from "../../content/features";
+import { privacyPath } from "../../content/privacy";
+import { routeByPath } from "../../content/routes";
+
+const route = routeByPath(privacyPath);
+if (!route) throw new Error("Missing privacy route");
+const description = featureByKey("privacy").oneLiner;
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={description}>
+  <article class="mx-auto w-full max-w-3xl px-4 py-10">
+    <Breadcrumbs path={route.path} />
+    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+    <FeatureLead feature="privacy" />
+    <div class="mt-8" data-slot="content">
+      <PrivacyPage />
+    </div>
+    <RouteLists path={route.path} />
+  </article>
+</Base>
