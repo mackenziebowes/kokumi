@@ -20,7 +20,7 @@ function Runs({ runs }: { runs: CopyRun[] }) {
     }
     if (run.code) {
       return (
-        <code key={i} className="rounded border border-border/70 bg-[var(--washi-card)] px-1.5 py-0.5 font-mono text-[0.88em]">
+        <code key={i} className="border border-border/70 bg-[var(--washi-card)] px-1.5 py-0.5 font-mono text-[0.88em]">
           {run.text}
         </code>
       );
@@ -29,9 +29,9 @@ function Runs({ runs }: { runs: CopyRun[] }) {
   });
 }
 
-function SectionView({ section, attrs }: { section: DocSection; attrs: Record<string, string> }) {
+export function DocSectionView({ section, attrs }: { section: DocSection; attrs?: Record<string, string> }) {
   return (
-    <section id={section.id} className="grid min-w-0 scroll-mt-28 gap-3 border-t border-border/60 pt-6 first:border-0 first:pt-0 lg:scroll-mt-20" {...attrs}>
+    <section id={section.id} className="grid min-w-0 scroll-mt-28 gap-3 border-t border-border/60 pt-6 first:border-0 first:pt-0 lg:scroll-mt-20" {...(attrs ?? {})}>
       <h2 className="group flex items-center gap-2 text-xl font-semibold tracking-tight">
         <span>{section.heading}</span>
         <a
@@ -56,7 +56,7 @@ function SectionView({ section, attrs }: { section: DocSection; attrs: Record<st
         />
       ) : null}
       {section.table ? (
-        <div className="overflow-x-auto rounded-xl border border-border bg-[var(--washi-card)]">
+        <div className="overflow-x-auto border border-border bg-[var(--washi-card)]">
           <table className="w-full border-collapse text-left text-sm">
             <thead className="bg-[var(--washi)] font-mono text-xs text-muted-foreground">
               <tr>
@@ -81,6 +81,42 @@ function SectionView({ section, attrs }: { section: DocSection; attrs: Record<st
   );
 }
 
+export function DocLead({ spec, cueAttrs, hideTwinBar = false }: {
+  spec: DocSpec;
+  cueAttrs?: Record<string, string>;
+  hideTwinBar?: boolean;
+}) {
+  return (
+    <section {...(cueAttrs ?? {})} className="grid gap-4">
+      <p className="text-base leading-7 text-muted-foreground"><Runs runs={spec.lead} /></p>
+      {hideTwinBar ? null : <DocTwinBar path={spec.path} />}
+    </section>
+  );
+}
+
+export function DocTail({ related, ctaAttrs }: {
+  related: DocSpec["related"];
+  ctaAttrs?: Record<string, string>;
+}) {
+  return (
+    <>
+      {related.length ? (
+        <section className="grid gap-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Related</h2>
+          <ul className="grid gap-1 text-sm">
+            {related.map((r) => (
+              <li key={r.href}><a href={r.href} className="underline underline-offset-4">{r.label}</a></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+      <section {...(ctaAttrs ?? {})}>
+        <CtaBand />
+      </section>
+    </>
+  );
+}
+
 export function DocPage({
   spec,
   cue,
@@ -92,26 +128,11 @@ export function DocPage({
 }) {
   return (
     <div className="grid min-w-0 gap-8">
-      <section {...cue("hero")} className="grid gap-4">
-        <p className="text-base leading-7 text-muted-foreground"><Runs runs={spec.lead} /></p>
-        {hideTwinBar ? null : <DocTwinBar path={spec.path} />}
-      </section>
+      <DocLead spec={spec} cueAttrs={cue("hero")} hideTwinBar={hideTwinBar} />
       {spec.sections.map((section, idx) => (
-        <SectionView key={section.id} section={section} attrs={idx === 0 ? cue("proof") : {}} />
+        <DocSectionView key={section.id} section={section} attrs={idx === 0 ? cue("proof") : {}} />
       ))}
-      {spec.related.length ? (
-        <section className="grid gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Related</h2>
-          <ul className="grid gap-1 text-sm">
-            {spec.related.map((r) => (
-              <li key={r.href}><a href={r.href} className="underline underline-offset-4">{r.label}</a></li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      <section {...cue("cta")}>
-        <CtaBand />
-      </section>
+      <DocTail related={spec.related} ctaAttrs={cue("cta")} />
     </div>
   );
 }

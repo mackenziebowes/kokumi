@@ -19,7 +19,7 @@ function Runs({ runs }: { runs: Run[] }) {
       );
     }
     return (
-      <code key={index} className="rounded border border-border/70 bg-[var(--washi-card)] px-1.5 py-0.5 font-mono text-[0.9em]">
+      <code key={index} className="border border-border/70 bg-[var(--washi-card)] px-1.5 py-0.5 font-mono text-[0.9em]">
         {run.text}
       </code>
     );

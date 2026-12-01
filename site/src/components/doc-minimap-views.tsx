@@ -6,7 +6,7 @@ function DensityTicks({ weight }: { weight: 1 | 2 | 3 | 4 }) {
       {[1, 2, 3, 4].map((n) => (
         <span
           key={n}
-          className={`h-2 w-0.5 rounded-full ${
+          className={`h-2 w-0.5 ${
             n <= weight ? "bg-[var(--sumi-muted)]" : "bg-border"
           }`}
         />

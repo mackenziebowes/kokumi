@@ -54,7 +54,7 @@ export function MobileMinimapBar({
                   <a
                     href={`#${s.id}`}
                     onClick={() => dispatch({ type: "jump", id: s.id })}
-                    className="flex min-w-0 items-center justify-between gap-2 rounded py-1.5 text-sm no-underline"
+                    className="flex min-w-0 items-center justify-between gap-2 py-1.5 text-sm no-underline"
                   >
                     <span className="flex min-w-0 flex-1 items-center gap-2">
                       <span className="telemetry-num shrink-0 font-mono text-xs text-[var(--sumi-muted)]">

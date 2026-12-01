@@ -21,7 +21,7 @@ export function QuickstartObjectiveList({
               type="button"
               aria-pressed={isConfirmed}
               onClick={() => onToggle(obj.id)}
-              className={`flex w-full items-center justify-between gap-2 rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+              className={`flex w-full items-center justify-between gap-2 border px-3 py-2 text-left text-sm transition-colors ${
                 isConfirmed
                   ? "border-[var(--band-verified-ink)] bg-[oklch(0.97_0.02_150)]"
                   : isStaged
@@ -31,7 +31,7 @@ export function QuickstartObjectiveList({
             >
               <span className="flex min-w-0 items-center gap-2">
                 <span
-                  className={`inline-flex size-4 shrink-0 items-center justify-center rounded border ${
+                  className={`inline-flex size-4 shrink-0 items-center justify-center border ${
                     isConfirmed
                       ? "border-[var(--band-verified-ink)] bg-[var(--band-verified-ink)] text-white"
                       : isStaged

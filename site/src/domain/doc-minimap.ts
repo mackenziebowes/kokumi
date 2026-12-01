@@ -125,11 +125,11 @@ export function sectionsFromDocSpec(spec: DocSpec): MinimapSection[] {
     heading: s.heading,
     index: i + 1,
     hasCode: Boolean(s.code),
-    hasTable: Boolean(s.table),
+    hasTable: Boolean(s.table || s.codex),
     weight: sectionWeight({
-      paragraphs: s.paragraphs.length,
+      paragraphs: s.paragraphs.length + (s.codex?.intro ? 1 : 0),
       hasCode: Boolean(s.code),
-      tableRows: s.table?.rows.length,
+      tableRows: s.table?.rows.length ?? s.codex?.entries.length,
     }),
   }));
 }

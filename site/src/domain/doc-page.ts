@@ -1,4 +1,5 @@
 import { docCodeMarkdown, type DocCodeSpec } from "./doc-code";
+import { codexGroupToMarkdown, type CodexGroup } from "./reference-codex";
 
 export type CopyRun = string | { text: string; href?: string; code?: boolean; feature?: string };
 
@@ -13,6 +14,7 @@ export type DocSection = {
   paragraphs: CopyRun[][];
   code?: DocCodeSpec;
   table?: DocTable;
+  codex?: CodexGroup;
 };
 
 export type DocSpec = {
@@ -50,6 +52,9 @@ export function docMarkdown(spec: DocSpec): string {
     }
     if (s.table) {
       out.push(tableToMd(s.table));
+    }
+    if (s.codex) {
+      out.push(codexGroupToMarkdown(s.codex));
     }
   }
   if (spec.related.length) {

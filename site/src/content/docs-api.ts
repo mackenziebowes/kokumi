@@ -1,5 +1,6 @@
 import type { DocSpec } from "../domain/doc-page";
-import { apiReadRoutesTable, apiWriteRoutesTable } from "./docs-api-tables";
+import { apiReadCodex } from "./codex-api-read";
+import { apiStatusCodex, apiWriteCodex } from "./codex-api-write";
 
 export const docsApiPath = "/docs/api";
 
@@ -50,41 +51,21 @@ export const docsApiSpec: DocSpec = {
     },
     {
       id: "read-routes",
-      heading: "Read routes (TokenScope::Read)",
-      paragraphs: [
-        [
-          "Bounded list endpoints return ",
-          { text: "truncated: true", code: true },
-          " whenever their query cap is reached (for example 5,000 rows on ",
-          { text: "views", code: true },
-          ", 50,000 rows on ",
-          { text: "internal", code: true },
-          ", and 500 rows on ",
-          { text: "posts", code: true },
-          ").",
-        ],
-      ],
-      table: apiReadRoutesTable,
+      heading: apiReadCodex.heading,
+      paragraphs: [],
+      codex: apiReadCodex,
     },
     {
       id: "write-routes",
-      heading: "Write routes (TokenScope::Write)",
-      paragraphs: [
-        [
-          "Write endpoints accept ",
-          { text: "Idempotency-Key", code: true },
-          " headers persisted in D1 ",
-          { text: "idempotency_keys", code: true },
-          ". Replays return ",
-          { text: "200", code: true },
-          " with ",
-          { text: "x-idempotent-replay: true", code: true },
-          "; reusing the same key on a different route returns ",
-          { text: "409", code: true },
-          ".",
-        ],
-      ],
-      table: apiWriteRoutesTable,
+      heading: apiWriteCodex.heading,
+      paragraphs: [],
+      codex: apiWriteCodex,
+    },
+    {
+      id: "status-codes",
+      heading: apiStatusCodex.heading,
+      paragraphs: [],
+      codex: apiStatusCodex,
     },
     {
       id: "beacon-routes",

@@ -34,7 +34,7 @@ export function QuestNavContent({
               <a
                 href={node.path}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm no-underline transition-colors ${
+                className={`flex items-center justify-between gap-2 px-2.5 py-2 text-sm no-underline transition-colors ${
                   active ? "bg-[var(--washi-card)] shadow-[inset_0_0_0_1px_var(--border)]" : "hover:bg-[var(--washi-card)]"
                 }`}
               >
@@ -64,7 +64,7 @@ export function QuestNavContent({
                 <a
                   href={node.path}
                   aria-current={active ? "page" : undefined}
-                  className={`flex items-center justify-between rounded-lg px-2.5 py-2 text-sm no-underline transition-colors ${
+                  className={`flex items-center justify-between px-2.5 py-2 text-sm no-underline transition-colors ${
                     active ? "bg-[var(--washi-card)] shadow-[inset_0_0_0_1px_var(--border)]" : "hover:bg-[var(--washi-card)]"
                   }`}
                 >
@@ -74,7 +74,7 @@ export function QuestNavContent({
             );
           })}
           <li>
-            <a href="/docs" className="flex items-center rounded-lg px-2.5 py-2 text-sm no-underline hover:bg-[var(--washi-card)]">
+            <a href="/docs" className="flex items-center px-2.5 py-2 text-sm no-underline hover:bg-[var(--washi-card)]">
               <span className="text-[var(--sumi-muted)]">All docs</span>
             </a>
           </li>
@@ -85,7 +85,7 @@ export function QuestNavContent({
         <button
           type="button"
           onClick={onCopyRemaining}
-          className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-[var(--washi-card)] px-3 py-2 font-mono text-xs text-[var(--sumi)] transition-colors hover:border-[var(--sumi-muted)]"
+          className="inline-flex items-center justify-center gap-2 border border-border bg-[var(--washi-card)] px-3 py-2 font-mono text-xs text-[var(--sumi)] transition-colors hover:border-[var(--sumi-muted)]"
         >
           {copied ? <Check className="size-3.5 text-[var(--band-verified-ink)]" aria-hidden="true" /> : <Copy className="size-3.5 text-[var(--sumi-muted)]" aria-hidden="true" />}
           <span>{copied ? "Copied brief" : "Copy remaining for agent"}</span>

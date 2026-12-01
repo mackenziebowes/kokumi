@@ -13,7 +13,7 @@ export function DocsPrevNext({ currentPath }: { currentPath: string }) {
       {prev ? (
         <a
           href={prev.path}
-          className="group flex flex-col gap-1 rounded-xl border border-border bg-[var(--washi-card)] p-4 no-underline transition-colors hover:border-[var(--sumi-muted)]"
+          className="group flex flex-col gap-1 border border-border bg-[var(--washi-card)] p-4 no-underline transition-colors hover:border-[var(--sumi-muted)]"
         >
           <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--sumi-muted)]">
             <ArrowLeft className="size-3.5" aria-hidden="true" />
@@ -29,7 +29,7 @@ export function DocsPrevNext({ currentPath }: { currentPath: string }) {
       {next ? (
         <a
           href={next.path}
-          className="group flex flex-col items-start gap-1 rounded-xl border border-border bg-[var(--washi-card)] p-4 text-left no-underline transition-colors hover:border-[var(--sumi-muted)] sm:items-end sm:text-right"
+          className="group flex flex-col items-start gap-1 border border-border bg-[var(--washi-card)] p-4 text-left no-underline transition-colors hover:border-[var(--sumi-muted)] sm:items-end sm:text-right"
         >
           <span className="inline-flex items-center gap-1.5 font-mono text-xs text-[var(--sumi-muted)]">
             Next · {String(next.step).padStart(2, "0")}

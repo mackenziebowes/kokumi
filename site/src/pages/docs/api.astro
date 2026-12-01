@@ -1,6 +1,7 @@
 ---
 import DocsLayout from "../../layouts/DocsLayout.astro";
-import { DocPage } from "../../components/doc-page";
+import { DocLead, DocSectionView, DocTail } from "../../components/doc-page";
+import { ReferenceCodex } from "../../components/reference-codex";
 import { docsApiPath, docsApiSpec } from "../../content/docs-api";
 import { docsApiCue } from "../../content/docs-api-hypothesis";
 import { docsLoadouts } from "../../content/docs-loadouts";
@@ -10,6 +11,10 @@ import { docMarkdown } from "../../domain/doc-page";
 
 const route = routeByPath(docsApiPath);
 if (!route) throw new Error("Missing docs/api route");
+const firstCodex = docsApiSpec.sections.findIndex((s) => s.codex);
+const beforeCodex = docsApiSpec.sections.slice(0, firstCodex);
+const codexGroups = docsApiSpec.sections.flatMap((s) => (s.codex ? [s.codex] : []));
+const afterCodex = docsApiSpec.sections.slice(firstCodex + codexGroups.length);
 ---
 
 <DocsLayout
@@ -21,5 +26,15 @@ if (!route) throw new Error("Missing docs/api route");
   loadout={docsLoadouts["/docs/api"]}
   fallbackMarkdown={docMarkdown(docsApiSpec)}
 >
-  <DocPage spec={docsApiSpec} cue={docsApiCue} hideTwinBar />
+  <div class="grid min-w-0 gap-8">
+    <DocLead spec={docsApiSpec} cueAttrs={docsApiCue("hero")} hideTwinBar />
+    {beforeCodex.map((section, idx) => (
+      <DocSectionView section={section} attrs={idx === 0 ? docsApiCue("proof") : {}} />
+    ))}
+    <ReferenceCodex client:load groups={codexGroups} />
+    {afterCodex.map((section) => (
+      <DocSectionView section={section} />
+    ))}
+    <DocTail related={docsApiSpec.related} ctaAttrs={docsApiCue("cta")} />
+  </div>
 </DocsLayout>

@@ -40,7 +40,7 @@ export function DocsQuestRail({ currentPath }: { currentPath: string }) {
 
   return (
     <>
-      <details className="rounded-xl border border-border bg-[var(--washi-card)] lg:hidden">
+      <details className="border border-border bg-[var(--washi-card)] lg:hidden">
         <summary className="flex cursor-pointer items-center justify-between gap-2 px-4 py-3 text-sm font-medium text-[var(--sumi)]">
           <span>{activeLabel}</span>
           <ChevronDown className="size-4 text-[var(--sumi-muted)]" aria-hidden="true" />
