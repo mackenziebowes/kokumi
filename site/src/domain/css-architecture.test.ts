@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { findCssViolations } from "./css-architecture";
+import { findCssViolations, findRoundedContainers } from "./css-architecture";
 
 const stylesDir = resolve(import.meta.dir, "../styles");
 
@@ -53,5 +53,20 @@ describe("findCssViolations", () => {
       const css = readFileSync(resolve(stylesDir, f), "utf8");
       expect(findCssViolations(css, f)).toEqual([]);
     }
+  });
+});
+
+describe("sharp corners", () => {
+  test("flags rounded container classes, including variants, with line numbers", () => {
+    const src = '<div className="border">\n<div className="rounded-xl md:rounded-lg">\n<S className="data-[x]:rounded-2xl" />';
+    expect(findRoundedContainers(src, "a.tsx").map((v) => [v.line, v.selector])).toEqual([
+      [2, "rounded-xl"],
+      [2, "md:rounded-lg"],
+      [3, "data-[x]:rounded-2xl"],
+    ]);
+  });
+
+  test("lets status dots and square corners through", () => {
+    expect(findRoundedContainers('<span className="size-1.5 rounded-full rounded-none rounded-sm" />', "a.tsx")).toEqual([]);
   });
 });

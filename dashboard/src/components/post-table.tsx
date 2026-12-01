@@ -17,7 +17,7 @@ function clock(iso: string, timeZone: string): string {
 export function PostTable({ posts, median, timeZone }: { posts: PostScore[]; median: number; timeZone: string }) {
   if (posts.length === 0) return null
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="posts-heading">
+    <section className="grid gap-3" aria-labelledby="posts-heading">
       <div>
         <h2 id="posts-heading" className="text-sm font-medium">
           Posts
@@ -29,7 +29,7 @@ export function PostTable({ posts, median, timeZone }: { posts: PostScore[]; med
           day is not in the counts payload. Zero means the day is in the payload and the beacon counted no one.
         </p>
       </div>
-      <div className="overflow-x-auto rounded-lg border">
+      <div className="dash-panel overflow-x-auto">
         <Table>
           <TableHeader className="bg-muted">
             <TableRow>

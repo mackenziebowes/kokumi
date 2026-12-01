@@ -17,7 +17,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { TabsContent } from "@/components/ui/tabs"
 
 const agentChartConfig = {
   hits: { label: "Hits", color: "var(--band-verified-ink)" },
@@ -31,11 +30,11 @@ export function AgentPanel({ products }: { products: AgentRow[] }) {
   }))
 
   return (
-    <TabsContent value="agents" className="flex flex-col gap-4 px-4 lg:px-6">
+    <div className="grid gap-4">
       <p className="text-sm text-muted-foreground">
         Verified means the IP was on the operator's published list. Claimed means the user agent named them and the IP did not.
       </p>
-      <div className="overflow-hidden rounded-lg border p-4">
+      <div className="dash-panel overflow-hidden p-4">
         <ChartContainer
           config={agentChartConfig}
           className="aspect-auto w-full"
@@ -62,7 +61,7 @@ export function AgentPanel({ products }: { products: AgentRow[] }) {
           </BarChart>
         </ChartContainer>
       </div>
-      <div className="overflow-hidden rounded-lg border">
+      <div className="dash-panel overflow-hidden">
         <Table>
           <TableHeader className="bg-muted">
             <TableRow>
@@ -109,6 +108,6 @@ export function AgentPanel({ products }: { products: AgentRow[] }) {
           </TableBody>
         </Table>
       </div>
-    </TabsContent>
+    </div>
   )
 }

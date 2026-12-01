@@ -23,7 +23,7 @@ export function PageTable({
         People is the script. Browser is an unconfirmed browser hit on the page. Twin is the .md file.
         {totalsMatchSeries ? "" : " These totals cover the whole response, not the day switch."}
       </p>
-      <div className="overflow-hidden rounded-lg border">
+      <div className="dash-panel overflow-x-auto">
         <Table>
           <TableHeader className="bg-muted">
             {table.getHeaderGroups().map((headerGroup) => (

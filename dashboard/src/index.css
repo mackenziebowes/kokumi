@@ -58,6 +58,11 @@
   --band-human: oklch(0.72 0.065 245);
   --band-human-ink: oklch(0.46 0.082 245);
   --band-moved: oklch(0.53 0.155 29);
+  --basalt-elevated: oklch(0.205 0.013 255);
+  --basalt-deep: oklch(0.14 0.008 258);
+  --vermilion: oklch(0.53 0.155 29);
+  --vermilion-ink: oklch(0.985 0.005 84);
+  --washi-hair: oklch(0.205 0.016 258 / 14%);
 
   --background: oklch(0.962 0.009 84);
   --foreground: oklch(0.205 0.016 258);
@@ -82,7 +87,7 @@
   --chart-3: oklch(0.46 0.082 245);
   --chart-4: oklch(0.53 0.155 29);
   --chart-5: oklch(0.32 0.015 258);
-  --radius: 0.625rem;
+  --radius: 0px;
   --sidebar: oklch(0.946 0.01 83);
   --sidebar-foreground: oklch(0.205 0.016 258);
   --sidebar-primary: oklch(0.205 0.016 258);
@@ -91,14 +96,6 @@
   --sidebar-accent-foreground: oklch(0.205 0.016 258);
   --sidebar-border: oklch(0.875 0.011 82);
   --sidebar-ring: oklch(0.46 0.082 245);
-}
-
-.hanko-dot {
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: var(--band-moved);
 }
 
 @layer base {
@@ -116,5 +113,156 @@
     font-family: var(--font-heading);
     font-variant-numeric: lining-nums tabular-nums;
     letter-spacing: -0.022em;
+  }
+
+  [data-surface="washi"] {
+    --surface-bg: var(--background);
+    --surface-raised: var(--card);
+    --surface-fg: var(--foreground);
+    --surface-muted: var(--muted-foreground);
+    --surface-hair: var(--washi-hair);
+  }
+
+  [data-surface="basalt"] {
+    --surface-bg: var(--basalt);
+    --surface-raised: var(--basalt-elevated);
+    --surface-fg: var(--basalt-ink);
+    --surface-muted: var(--basalt-muted);
+    --surface-hair: var(--basalt-hair);
+  }
+}
+
+@layer components {
+  .hanko-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--band-moved);
+  }
+
+  .surface {
+    background: var(--surface-bg);
+    color: var(--surface-fg);
+  }
+
+  .dash-shell {
+    display: grid;
+    grid-template-rows: auto auto 1fr auto;
+    min-height: 100dvh;
+    min-width: 0;
+  }
+
+  .dash-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1.25rem;
+    padding: 0.625rem 1rem 0;
+    border-bottom: 1px solid var(--surface-hair);
+  }
+
+  .dash-nav {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .dash-nav-item {
+    padding: 0.5rem 0.25rem 0.625rem;
+    border-bottom: 2px solid transparent;
+    color: var(--surface-muted);
+    font-size: 0.8125rem;
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .dash-nav-item:hover {
+    color: var(--surface-fg);
+  }
+
+  .dash-nav-item[aria-current="true"] {
+    border-bottom-color: var(--vermilion);
+    color: var(--surface-fg);
+  }
+
+  .dash-main {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+    width: 100%;
+    max-width: 1440px;
+    min-width: 0;
+    margin-inline: auto;
+    padding: 1.25rem 1rem 2rem;
+  }
+
+  .dash-main > * {
+    min-width: 0;
+  }
+
+  .dash-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 1px;
+    border: 1px solid var(--border);
+    background: var(--border);
+  }
+
+  .dash-tile {
+    display: grid;
+    align-content: start;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 1rem;
+    background: var(--card);
+  }
+
+  .dash-tile-value {
+    font-family: var(--font-heading);
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.022em;
+  }
+
+  .dash-panel {
+    min-width: 0;
+    border: 1px solid var(--border);
+    background: var(--card);
+  }
+
+  .dash-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--muted-foreground);
+  }
+
+  @media (min-width: 768px) {
+    .dash-header {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      padding: 0 1.5rem;
+    }
+
+    .dash-nav {
+      grid-column: auto;
+      grid-auto-columns: max-content;
+      justify-content: center;
+      gap: 0.25rem;
+    }
+
+    .dash-nav-item {
+      padding: 1rem 0.75rem;
+    }
+
+    .dash-main {
+      padding: 1.5rem 1.5rem 2.5rem;
+    }
   }
 }

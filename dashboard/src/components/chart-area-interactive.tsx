@@ -33,7 +33,7 @@ export function ChartAreaInteractive({
   }
 
   return (
-    <Card className="@container/card">
+    <Card className="@container/card gap-4 py-4 shadow-none">
       <CardHeader>
         <CardTitle>People per day</CardTitle>
         <CardDescription>
@@ -64,9 +64,9 @@ export function ChartAreaInteractive({
             >
               <SelectValue placeholder="14 days" />
             </SelectTrigger>
-            <SelectContent className="rounded-xl">
+            <SelectContent>
               {ranges.map((r) => (
-                <SelectItem key={r.value} value={String(r.value)} className="rounded-lg">{r.label}</SelectItem>
+                <SelectItem key={r.value} value={String(r.value)}>{r.label}</SelectItem>
               ))}
             </SelectContent>
           </Select>

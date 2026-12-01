@@ -1,111 +1,78 @@
-import { TrendingDownIcon, TrendingUpIcon } from "lucide-react"
+import type { ReactNode } from "react"
 
 import { MedianMeter } from "@/components/median-meter.tsx"
-import { Badge } from "@/components/ui/badge"
-import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import type { Board } from "@/lib/aggregate.ts"
 import { formatCount, formatDay, formatNumber, formatRange, vsMedianLabel } from "@/lib/format.ts"
 
+function Tile({ label, dot, value, aside, children }: {
+  label: string
+  dot?: string
+  value: string
+  aside?: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <div className="dash-tile">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+        <span className="dash-label inline-grid grid-flow-col items-center justify-start gap-1.5">
+          {dot ? <span className={`size-1.5 rounded-full ${dot}`} aria-hidden="true" /> : null}
+          {label}
+        </span>
+        {aside ? <span className="font-mono text-xs text-muted-foreground tabular-nums">{aside}</span> : null}
+      </div>
+      <span className="dash-tile-value">{value}</span>
+      <div className="grid gap-1 text-sm">{children}</div>
+    </div>
+  )
+}
+
 export function SectionCards({ board }: { board: Board }) {
   const complete = board.latestComplete
-  const compared = complete && board.medianPeople > 0 ? complete.people - board.medianPeople : 0
   const top = board.referrers.find((row) => row.people > 0)
   const sites = board.referrers.filter((row) => row.people > 0).length
 
   return (
-    <div
-      id="overview"
-      className="grid grid-cols-1 gap-4 px-4 *:data-[slot=card]:bg-gradient-to-t *:data-[slot=card]:from-primary/5 *:data-[slot=card]:to-card *:data-[slot=card]:shadow-xs lg:px-6 @xl/main:grid-cols-2 @4xl/main:grid-cols-4"
-    >
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription className="flex items-center gap-1.5">
-            <span className="size-1.5 rounded-full bg-[var(--band-human-ink)]" aria-hidden="true" />
-            People
-          </CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {formatNumber(board.people)}
-          </CardTitle>
-          {complete && board.medianPeople > 0 ? (
-            <CardAction>
-              <Badge variant="outline">
-                {compared >= 0 ? <TrendingUpIcon /> : <TrendingDownIcon />}
-                {vsMedianLabel(complete.people, board.medianPeople)}
-              </Badge>
-            </CardAction>
-          ) : null}
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 font-medium">Script ran on a page.</div>
-          <div className="text-muted-foreground">{formatRange(board.seriesFrom, board.seriesTo)}.</div>
-        </CardFooter>
-      </Card>
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>Latest full day</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {complete ? formatNumber(complete.people) : "0"}
-          </CardTitle>
-          {complete ? (
-            <CardAction>
-              <Badge variant="outline">{formatDay(complete.day)}</Badge>
-            </CardAction>
-          ) : null}
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-2 text-sm">
-          {complete && board.medianPeople > 0 ? (
-            <MedianMeter day={complete.day} people={complete.people} median={board.medianPeople} />
-          ) : (
-            <div className="text-muted-foreground">No full day in this window.</div>
-          )}
-          {board.latestPartial ? (
-            <div className="text-muted-foreground">
-              {formatDay(board.latestPartial.day)} is {formatNumber(board.latestPartial.people)} so far.
-            </div>
-          ) : null}
-        </CardFooter>
-      </Card>
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription className="flex items-center gap-1.5">
-            <span className="size-1.5 rounded-full bg-[var(--band-verified-ink)]" aria-hidden="true" />
-            Agents
-          </CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {formatNumber(board.agents.total)}
-          </CardTitle>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 font-medium">
-            <span className="text-[var(--band-verified-ink)]">{formatNumber(board.agents.verified)} verified</span>,{" "}
-            <span className="text-[var(--band-claimed-ink)]">{formatNumber(board.agents.claimed)} claimed</span>.
-          </div>
-          <div className="text-muted-foreground">
-            {formatRange(board.payloadFrom, board.payloadTo)}. No daily split in /counts.
-          </div>
-        </CardFooter>
-      </Card>
-      <Card className="@container/card">
-        <CardHeader>
-          <CardDescription>Referring sites</CardDescription>
-          <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
-            {formatNumber(sites)}
-          </CardTitle>
-        </CardHeader>
-        <CardFooter className="flex-col items-start gap-1.5 text-sm">
-          <div className="line-clamp-1 font-medium">
-            {top ? `${top.name} sent ${formatCount(top.people)} people.` : "No referrer on a person yet."}
-          </div>
-          <div className="text-muted-foreground">Nothing here says which hosts are new.</div>
-        </CardFooter>
-      </Card>
+    <div id="overview" className="dash-tiles scroll-mt-28">
+      <Tile
+        label="People"
+        dot="bg-[var(--band-human-ink)]"
+        value={formatNumber(board.people)}
+        aside={complete && board.medianPeople > 0 ? vsMedianLabel(complete.people, board.medianPeople) : undefined}
+      >
+        <span className="font-medium">Script ran on a page.</span>
+        <span className="text-muted-foreground">{formatRange(board.seriesFrom, board.seriesTo)}.</span>
+      </Tile>
+      <Tile
+        label="Latest full day"
+        value={complete ? formatNumber(complete.people) : "0"}
+        aside={complete ? formatDay(complete.day) : undefined}
+      >
+        {complete && board.medianPeople > 0 ? (
+          <MedianMeter day={complete.day} people={complete.people} median={board.medianPeople} />
+        ) : (
+          <span className="text-muted-foreground">No full day in this window.</span>
+        )}
+        {board.latestPartial ? (
+          <span className="text-muted-foreground">
+            {formatDay(board.latestPartial.day)} is {formatNumber(board.latestPartial.people)} so far.
+          </span>
+        ) : null}
+      </Tile>
+      <Tile label="Agents" dot="bg-[var(--band-verified-ink)]" value={formatNumber(board.agents.total)}>
+        <span className="font-medium">
+          <span className="text-[var(--band-verified-ink)]">{formatNumber(board.agents.verified)} verified</span>,{" "}
+          <span className="text-[var(--band-claimed-ink)]">{formatNumber(board.agents.claimed)} claimed</span>.
+        </span>
+        <span className="text-muted-foreground">
+          {formatRange(board.payloadFrom, board.payloadTo)}. No daily split in /counts.
+        </span>
+      </Tile>
+      <Tile label="Referring sites" value={formatNumber(sites)}>
+        <span className="font-medium">
+          {top ? `${top.name} sent ${formatCount(top.people)} people.` : "No referrer on a person yet."}
+        </span>
+        <span className="text-muted-foreground">Nothing here says which hosts are new.</span>
+      </Tile>
     </div>
   )
 }

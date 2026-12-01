@@ -1,7 +1,8 @@
 export type CssViolationKind =
   | "unlayered-rule"
   | "surface-descendant-override"
-  | "duplicate-ring-of-fire";
+  | "duplicate-ring-of-fire"
+  | "rounded-container";
 
 export type CssViolation = {
   kind: CssViolationKind;
@@ -68,6 +69,17 @@ export function findCssViolations(css: string, file: string): CssViolation[] {
     } else {
       buf += ch;
     }
+  }
+  return out;
+}
+
+// Kokumi corners are 0px. Only `rounded-full` (6-8px status dots) and `rounded-sm` or `rounded-none` pass.
+const ROUNDED_RE = /(?<=^|[\s"'`{(])(?:[^\s"'`{}():]+:)*rounded-(?:md|lg|xl|2xl|3xl)(?![\w-])/g;
+
+export function findRoundedContainers(source: string, file: string): CssViolation[] {
+  const out: CssViolation[] = [];
+  for (const m of source.matchAll(ROUNDED_RE)) {
+    out.push({ kind: "rounded-container", file, line: lineAt(source, m.index ?? 0), selector: m[0] });
   }
   return out;
 }

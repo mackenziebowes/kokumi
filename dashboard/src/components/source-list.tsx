@@ -19,12 +19,12 @@ export function SourceList({
   rows: Board["referrers"]
 }) {
   return (
-    <div className="flex flex-col gap-2">
+    <div className="grid gap-2">
       <div>
         <h2 className="text-sm font-medium">{title}</h2>
         <p className="text-sm text-muted-foreground">{hint}</p>
       </div>
-      <div className="overflow-hidden rounded-lg border">
+      <div className="dash-panel overflow-x-auto">
         <Table>
           <TableHeader className="bg-muted">
             <TableRow>
