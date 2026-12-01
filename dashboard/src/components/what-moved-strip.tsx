@@ -1,4 +1,6 @@
+import { CopyProofButton } from "@/components/copy-proof-button.tsx"
 import type { Board } from "@/lib/aggregate.ts"
+import { formatWhatMovedMarkdown } from "@/lib/proof-export.ts"
 import { CONFIDENCE_LEGEND, deriveWhatMoved, type SignalTone } from "@/lib/what-moved.ts"
 
 const DOT_CLASS: Record<SignalTone, string> = {
@@ -42,7 +44,10 @@ export function WhatMovedStrip({ board }: { board: Board }) {
             </span>
           ))}
         </div>
-        <span>100% same-account Cloudflare D1</span>
+        <span className="inline-grid grid-flow-col items-center justify-start gap-3">
+          <span>100% same-account Cloudflare D1</span>
+          <CopyProofButton format="Markdown" what="what moved" text={() => formatWhatMovedMarkdown(board)} />
+        </span>
       </div>
     </section>
   )

@@ -1,9 +1,13 @@
+import { CopyProofButton } from "@/components/copy-proof-button.tsx"
+import type { Board } from "@/lib/aggregate.ts"
 import type { Feed, PrivacyReport, PrivacyRow } from "@/lib/feeds.ts"
+import { formatPrivacyAuditMarkdown, proofJson } from "@/lib/proof-export.ts"
 
 // Features the collector does not have yet. Named here so nobody reads their absence as an omission.
 const NOT_BUILT = ["One dashboard across several sites", "Joining visits to conversions", "Public share links"]
 
-export function PrivacyPanel({ privacy, source }: { privacy: Feed<PrivacyReport>; source: "fixture" | "live" }) {
+export function PrivacyPanel({ privacy, board }: { privacy: Feed<PrivacyReport>; board: Pick<Board, "site" | "source"> }) {
+  const source = board.source
   if (privacy.state === "unavailable") {
     return (
       <p className="dash-panel p-4 text-sm text-muted-foreground" role="status">
@@ -12,8 +16,13 @@ export function PrivacyPanel({ privacy, source }: { privacy: Feed<PrivacyReport>
     )
   }
   const { config, rows } = privacy.data
+  const report = privacy.data
   return (
     <div className="grid gap-4">
+      <div className="grid grid-flow-col justify-end gap-2">
+        <CopyProofButton format="Markdown" what="privacy audit" text={() => formatPrivacyAuditMarkdown(report, board)} />
+        <CopyProofButton format="JSON" what="privacy audit" text={() => proofJson({ site: board.site, source, ...report })} />
+      </div>
       <div className="dash-tiles">
         <div className="dash-tile">
           <span className="dash-label">Raw IP opt-in</span>

@@ -59,8 +59,8 @@ export function DashboardViews({
           <SourceList title="Tags" hint="ref= and utm_source=, stored as one tag." rows={slice.tags} active={source} onSource={onSource} />
         </div>
       ) : null}
-      {view === "agents" ? <AgentPanel ledger={board.agentLedger} /> : null}
-      {view === "privacy" ? <PrivacyPanel privacy={board.privacy} source={board.source} /> : null}
+      {view === "agents" ? <AgentPanel board={board} /> : null}
+      {view === "privacy" ? <PrivacyPanel privacy={board.privacy} board={board} /> : null}
     </section>
   )
 }
