@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { CtaBand } from "../components/cta-band";
 import { DemoBoard } from "../components/demo-board";
-import { Breadcrumbs } from "../components/route-lists";
+import { InsideHeader } from "../components/inside-header";
 import { demoDescription, demoPath } from "../content/demo";
 import { demoCue } from "../content/demo-hypothesis";
 import { routeByPath } from "../content/routes";
@@ -14,11 +14,9 @@ const snapshot = loadDemoSnapshot();
 ---
 
 <Base title={route.title} path={route.path} indexable={route.indexable} description={demoDescription}>
-  <article class="mx-auto w-full max-w-6xl px-4 py-10">
-    <Breadcrumbs path={route.path} />
-    <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{route.title}</h1>
-    <p class="mt-2 max-w-2xl text-muted-foreground">{demoDescription}</p>
-    <div class="mt-8 grid gap-8" data-slot="content">
+  <article class="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10">
+    <InsideHeader path={route.path} title={route.title} lead={demoDescription} />
+    <div class="grid min-w-0 gap-8" data-slot="content">
       <DemoBoard client:load snapshot={snapshot} heroCue={demoCue("hero")} proofCue={demoCue("proof")} />
       <section {...demoCue("cta")}>
         <CtaBand currentPath={route.path} />
