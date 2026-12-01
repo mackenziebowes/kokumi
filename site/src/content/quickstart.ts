@@ -1,3 +1,5 @@
+import { sectionWeight, type MinimapSection } from "../domain/doc-minimap";
+import type { CommandScope, ExpectedSignal } from "../domain/doc-code";
 import { site } from "./site";
 
 export const quickstartPath = "/docs/quickstart";
@@ -21,14 +23,20 @@ export const quickstartLead: Run[] = [
 ];
 
 export type CopySection = {
+  id: string;
   heading: string;
   paragraphs: Run[][];
   code?: string;
+  scope?: CommandScope;
+  expectedSignal?: ExpectedSignal;
 };
 
 export const scriptSection: CopySection = {
+  id: "add-the-script",
   heading: "Add the script",
   code: scriptTag,
+  scope: { kind: "embed" },
+  expectedSignal: { code: "HTTP 204", proof: "Beacon posts to /api/hit and /api/engaged" },
   paragraphs: [
     ["Serve the page script from your site and load it on each page you count."],
     [
@@ -45,6 +53,7 @@ export const scriptSection: CopySection = {
 
 export const quickstartSections: CopySection[] = [
   {
+    id: "view-dwell-scroll",
     heading: "View, dwell, and scroll",
     paragraphs: [
       [
@@ -69,8 +78,11 @@ export const quickstartSections: CopySection[] = [
     ],
   },
   {
+    id: "name-the-page",
     heading: "Name the page",
     code: namedBody,
+    scope: { kind: "embed" },
+    expectedSignal: { code: "HTTP 204", proof: "Named post record stored alongside view" },
     paragraphs: [
       [
         "The page may pass a label, a title, and a publish time on that same ",
@@ -97,6 +109,7 @@ export const quickstartSections: CopySection[] = [
     ],
   },
   {
+    id: "next",
     heading: "Next",
     paragraphs: [
       [
@@ -111,3 +124,15 @@ export const quickstartSections: CopySection[] = [
     ],
   },
 ];
+
+export const quickstartMinimapSections: MinimapSection[] = [
+  scriptSection,
+  ...quickstartSections,
+].map((s, i) => ({
+  id: s.id,
+  heading: s.heading,
+  index: i + 1,
+  hasCode: Boolean(s.code),
+  hasTable: false,
+  weight: sectionWeight({ paragraphs: s.paragraphs.length, hasCode: Boolean(s.code) }),
+}));

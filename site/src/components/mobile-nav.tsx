@@ -15,11 +15,11 @@ export function MobileNav({ pathname }: { pathname: string }) {
   return (
     <Sheet open={menu.status !== "closed"} onOpenChange={(open) => dispatch(open ? { type: "open" } : { type: "close" })}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu">
+        <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open menu" data-header-action>
           <MenuIcon />
         </Button>
       </SheetTrigger>
-      <SheetContent side="right" className="w-full max-w-none overflow-y-auto sm:max-w-none" data-menu-state={menu.status}>
+      <SheetContent data-surface="washi" side="right" className="w-full max-w-none overflow-y-auto sm:max-w-none" data-menu-state={menu.status}>
         <SheetHeader>
           <SheetTitle>Menu</SheetTitle>
         </SheetHeader>

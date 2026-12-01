@@ -16,7 +16,7 @@ export function MegaMenu({ pathname }: { pathname: string }) {
         {menus.map((menu) => (
           <NavigationMenuItem key={menu.id} className="static">
             <NavigationMenuTrigger>{menu.label}</NavigationMenuTrigger>
-            <NavigationMenuContent className="left-4 bg-popover text-popover-foreground md:w-[min(60rem,calc(100vw-2rem))]">
+            <NavigationMenuContent data-surface="washi" className="left-4 bg-popover text-popover-foreground md:w-[min(60rem,calc(100vw-2rem))]">
               <MenuPanel menu={menu} pathname={pathname} wide />
             </NavigationMenuContent>
           </NavigationMenuItem>

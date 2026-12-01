@@ -35,22 +35,22 @@ export function PrivacyPage() {
       </section>
       <section className="grid gap-3" {...cueAttrs("proof")}>
         <h2 className="text-lg font-semibold">What is stored</h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-xl border border-border bg-[var(--washi-card)]">
           <table className="w-full border-collapse text-sm">
             <caption className="sr-only">What each Kokumi record stores</caption>
-            <thead>
+            <thead className="bg-[var(--washi)] font-mono text-xs text-muted-foreground">
               <tr className="border-b text-left">
-                <th className="py-2 pr-3 font-medium">Record</th>
-                <th className="py-2 pr-3 font-medium">What is kept</th>
-                <th className="py-2 font-medium">What is not kept</th>
+                <th className="px-4 py-2.5 font-medium">Record</th>
+                <th className="px-4 py-2.5 font-medium">What is kept</th>
+                <th className="px-4 py-2.5 font-medium">What is not kept</th>
               </tr>
             </thead>
             <tbody>
               {privacyRows.map((row) => (
-                <tr key={row.name} className="border-b align-top">
-                  <th scope="row" className="py-3 pr-3 font-medium">{row.name}</th>
-                  <td className="py-3 pr-3">{row.keeps}</td>
-                  <td className="py-3">{row.omits}</td>
+                <tr key={row.name} className="border-b border-border/60 align-top last:border-0">
+                  <th scope="row" className="px-4 py-3 font-medium">{row.name}</th>
+                  <td className="px-4 py-3">{row.keeps}</td>
+                  <td className="px-4 py-3">{row.omits}</td>
                 </tr>
               ))}
             </tbody>
@@ -67,7 +67,7 @@ export function PrivacyPage() {
       </section>
       <section className="grid gap-3">
         <h2 className="flex flex-wrap items-center gap-2 text-lg font-semibold">
-          The IP decision
+          Zero raw IP default
           <StatusBadge feature="privacy" />
         </h2>
         <p>{privacyDecision}</p>

@@ -65,6 +65,8 @@ export const docsPrivacySpec: DocSpec = {
       ],
       code: {
         lang: "sh",
+        scope: { kind: "read" },
+        expectedSignal: { code: "exit 0", proof: "Live privacy ledger printed from Worker" },
         content: "kokumi privacy --table --format md\nkokumi privacy --table --format ts > src/content/privacy-rows.ts",
       },
     },

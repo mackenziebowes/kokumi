@@ -4,8 +4,11 @@ import { RegistryBlocks } from "./registry-blocks";
 import { Breadcrumbs, RouteLists } from "./route-lists";
 import { CtaBand } from "./cta-band";
 import { ShellForm } from "./shell-form";
-import { formFor, notifyForm } from "../content/forms";
+import { featureByKey } from "../content/features";
+import { formFor } from "../content/forms";
 import { routeByPath } from "../content/routes";
+import { site } from "../content/site";
+import type { Phase } from "../domain/feature";
 
 interface Props {
   path: string;
@@ -15,7 +18,14 @@ const { path } = Astro.props;
 const route = routeByPath(path);
 if (!route) throw new Error(`Missing route ${path}`);
 const form = formFor(path);
-const jobs = ["Current feeling", "What they blame", "Goal feeling", "What they credit"];
+const stubFeature = route.feature ? featureByKey(route.feature) : undefined;
+const phaseNote: Record<Phase, string> = {
+  launch: "On the launch list, still being wired into the site.",
+  "2": "Scheduled for beta milestone 2. This page has not been written yet.",
+  "3": "Scheduled for milestone 3. This page has not been written yet.",
+  "4": "Scheduled for milestone 4. This page has not been written yet.",
+};
+const stubNote = stubFeature?.statusNote ?? phaseNote[route.phase];
 ---
 
 <article class="mx-auto w-full max-w-3xl px-4 py-10">
@@ -35,19 +45,16 @@ const jobs = ["Current feeling", "What they blame", "Goal feeling", "What they c
     <RegistryBlocks path={route.path} />
   </div>
   {route.kind === "stub" && (
-    <section class="mt-8" data-slot="job">
-      <h2 class="mb-3 text-lg font-semibold">Job</h2>
-      <dl class="grid gap-3">
-        {jobs.map((job) => (
-          <div>
-            <dt class="text-sm text-muted-foreground">{job}</dt>
-            <dd data-slot="job-copy"></dd>
-          </div>
-        ))}
-      </dl>
+    <section class="mt-8 rounded-xl border border-border bg-[var(--washi-card)] p-5">
+      <h2 class="text-base font-semibold">Where this stands</h2>
+      <p class="mt-2 text-sm text-muted-foreground">{stubNote}</p>
+      <div class="mt-4 flex flex-wrap gap-4 text-sm font-medium">
+        <a href="/demo">Inspect the live demo</a>
+        <a href="/roadmap">See the roadmap</a>
+        <a href={site.githubUrl}>Follow on GitHub</a>
+      </div>
     </section>
   )}
-  {route.kind === "stub" && <ShellForm client:load spec={notifyForm(route.feature ?? route.path)} />}
   {form && <ShellForm client:load spec={form} />}
   <RouteLists path={route.path} />
   <CtaBand audience={route.audience ?? "default"} />

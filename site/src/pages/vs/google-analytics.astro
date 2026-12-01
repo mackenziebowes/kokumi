@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { Breadcrumbs } from "../../components/route-lists";
 import { VsPage } from "../../components/vs-page";
 import { gaDoc } from "../../content/vs-ga";
 import { gaCue } from "../../content/vs-hypotheses";
@@ -17,6 +17,5 @@ if (!route) throw new Error("Missing Google Analytics comparison");
     <div class="mt-8">
       <VsPage doc={gaDoc} cue={gaCue.slot} prefix={gaCue.prefix} />
     </div>
-    <RouteLists path={route.path} />
   </article>
 </Base>

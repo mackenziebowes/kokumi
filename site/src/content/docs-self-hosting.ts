@@ -29,6 +29,8 @@ export const docsSelfHostingSpec: DocSpec = {
       ],
       code: {
         lang: "sh",
+        scope: { kind: "mutate", reversible: true },
+        expectedSignal: { code: "exit 0", proof: "Worker URL printed and D1 schema applied" },
         content: [
           "wrangler d1 create kokumi",
           "wrangler d1 execute kokumi --remote --file schema.sql",
@@ -65,6 +67,9 @@ export const docsSelfHostingSpec: DocSpec = {
       ],
       code: {
         lang: "html",
+        scope: { kind: "embed" },
+        placeholders: ["analytics.example.com"],
+        expectedSignal: { code: "HTTP 204", proof: "Beacon hits /api/hit and /api/engaged" },
         content: "<script src=\"https://analytics.example.com/visit.js\" data-endpoint=\"https://analytics.example.com\" defer></script>",
       },
     },

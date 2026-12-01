@@ -2,17 +2,17 @@ import type { GoalEvent } from "../ports/events";
 
 export const heroVariants = {
   "ai-traffic": {
-    title: "Count the AI agents a page script misses",
+    title: "See the swarm your page script misses.",
     frame:
-      "Kokumi counts the request at your Cloudflare edge, including agents that never run your script. An agent is verified when its IP is on the operator's published list.",
+      "Cookie-free Cloudflare edge analytics. Count humans and verified AI agents, run the JSON CLI, zero privacy banners.",
     features: ["ai-traffic", "edge-analytics"],
   },
 };
 
 export const proofVariants = {
   "fixture-demo": {
-    title: "Look at a dashboard screen",
-    body: "Fixture data. No read token in the browser.",
+    title: "Glance and know. Or let your agent brief you.",
+    body: "Open the paper view, or query the same D1 data from your agent CLI.",
     feature: "dashboard",
   },
 };
@@ -108,10 +108,11 @@ export const home = {
       feature: "ai-traffic",
     },
   ],
-  privacyTitle: "What is stored",
+  privacyTitle: "No cookie banner. Proof in the schema.",
   privacy: [
-    "Edge counts store no IP, no user-agent text, no cookie and no id.",
-    "Reader views from the page beacon keep the IP, a salted visitor key, rough location, network and device class, and a reader can be forgotten.",
+    "Edge counts store no IP, user agent, cookie, or id.",
+    "Reader views use a daily UTC salt and drop raw IPs by default.",
+    "City totals detach into unlinked daily geo_hits rows.",
   ],
   privacyFeature: "privacy",
   ossTitle: "Open source",

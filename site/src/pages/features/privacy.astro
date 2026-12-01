@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { FeatureLead } from "../../components/feature-lead";
-import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { Breadcrumbs } from "../../components/route-lists";
 import { PrivacyPage } from "../../components/privacy-page";
 import { featureByKey } from "../../content/features";
 import { privacyPath } from "../../content/privacy";
@@ -20,6 +20,5 @@ const description = featureByKey("privacy").oneLiner;
     <div class="mt-8" data-slot="content">
       <PrivacyPage />
     </div>
-    <RouteLists path={route.path} />
   </article>
 </Base>

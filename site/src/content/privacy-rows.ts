@@ -23,9 +23,14 @@ export const privacyRows: PrivacyRow[] = [
   {
     name: "Reader views",
     keeps:
-      "Outside the EU, the EEA, the UK, and Switzerland: the IP, a salted visitor key, country, region, city, network name, network number (ASN), device class (phone or desktop), a short screen label, a short language label, the path, the tag, the referring host, the time, time in view, scroll depth, and a random id for that page load. Inside those places: the same page facts and the country code. The IP, the key, the region, the city, and the network are left empty.",
+      "The day, path, referrer host, tag, device class (phone or desktop), short screen/language labels, time in view, scroll depth, and a 12-byte daily UTC rotating SHA-256 visitor key. Outside EU/EEA/UK/CH, ASN may be kept when configured; raw IP is stored only when RAW_IP_OPT_IN=true (false by default).",
     omits:
-      "No cookie, and no user-agent text. The key is the first 12 bytes of a SHA-256 of the site salt, the IP, and the user agent, written as hex. Two browsers on one IP are two keys. The page-load id lives in that page's memory, not in a cookie. If the site has no salt, or the request has no IP, the view is stored with no IP and no key.",
+      "Zero cookies, zero user-agent text, and zero raw IP by default (RAW_IP_OPT_IN=false). The key uses SHA-256(VISITOR_SALT || UTC day || IP || UA) so identifiers expire every UTC midnight without extra cleanup jobs.",
+  },
+  {
+    name: "Geo totals (geo_hits)",
+    keeps: "Unlinked daily city, region, and country totals (day, country, region, city, n).",
+    omits: "No visitor key, no IP, no path, no timestamp, and no foreign link back to reader views.",
   },
   {
     name: "Component events",

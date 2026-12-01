@@ -1,3 +1,5 @@
+import { docCodeMarkdown, type DocCodeSpec } from "./doc-code";
+
 export type CopyRun = string | { text: string; href?: string; code?: boolean; feature?: string };
 
 export type DocTable = {
@@ -9,7 +11,7 @@ export type DocSection = {
   id: string;
   heading: string;
   paragraphs: CopyRun[][];
-  code?: { lang: string; content: string };
+  code?: DocCodeSpec;
   table?: DocTable;
 };
 
@@ -44,7 +46,7 @@ export function docMarkdown(spec: DocSpec): string {
       out.push(p.map(runToMd).join(""));
     }
     if (s.code) {
-      out.push(`\`\`\`${s.code.lang}\n${s.code.content.trimEnd()}\n\`\`\``);
+      out.push(docCodeMarkdown(s.code));
     }
     if (s.table) {
       out.push(tableToMd(s.table));

@@ -27,14 +27,18 @@ export function RouteLists({ path }: { path: string }) {
   const extras = pageLinks[path] ?? [];
   if (!children.length && !extras.length) return null;
   return (
-    <nav aria-label="In this section" className="mt-8">
-      <h2 className="mb-2 text-sm font-semibold text-muted-foreground">In this section</h2>
-      <ul className="grid gap-1">
+    <nav aria-label="In this section" className="mt-10 border-t border-border pt-6">
+      <h2 className="mb-3 text-sm font-semibold text-muted-foreground">In this section</h2>
+      <ul className="grid gap-1.5 text-sm sm:grid-cols-2">
         {children.map((route) => (
-          <li key={route.path}><a href={route.path}>{route.title}</a></li>
+          <li key={route.path}>
+            <a href={route.path} className="underline-offset-4 hover:underline">{route.title}</a>
+          </li>
         ))}
         {extras.map((link) => (
-          <li key={link.href}><a href={link.href}>{link.label}</a></li>
+          <li key={link.href}>
+            <a href={link.href} className="underline-offset-4 hover:underline">{link.label}</a>
+          </li>
         ))}
       </ul>
     </nav>

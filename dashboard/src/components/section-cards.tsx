@@ -26,7 +26,10 @@ export function SectionCards({ board }: { board: Board }) {
     >
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>People</CardDescription>
+          <CardDescription className="flex items-center gap-1.5">
+            <span className="size-1.5 rounded-full bg-[var(--band-human-ink)]" aria-hidden="true" />
+            People
+          </CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             {formatNumber(board.people)}
           </CardTitle>
@@ -71,14 +74,18 @@ export function SectionCards({ board }: { board: Board }) {
       </Card>
       <Card className="@container/card">
         <CardHeader>
-          <CardDescription>Agents</CardDescription>
+          <CardDescription className="flex items-center gap-1.5">
+            <span className="size-1.5 rounded-full bg-[var(--band-verified-ink)]" aria-hidden="true" />
+            Agents
+          </CardDescription>
           <CardTitle className="text-2xl font-semibold tabular-nums @[250px]/card:text-3xl">
             {formatNumber(board.agents.total)}
           </CardTitle>
         </CardHeader>
         <CardFooter className="flex-col items-start gap-1.5 text-sm">
           <div className="line-clamp-1 font-medium">
-            {formatNumber(board.agents.verified)} verified, {formatNumber(board.agents.claimed)} claimed.
+            <span className="text-[var(--band-verified-ink)]">{formatNumber(board.agents.verified)} verified</span>,{" "}
+            <span className="text-[var(--band-claimed-ink)]">{formatNumber(board.agents.claimed)} claimed</span>.
           </div>
           <div className="text-muted-foreground">
             {formatRange(board.payloadFrom, board.payloadTo)}. No daily split in /counts.

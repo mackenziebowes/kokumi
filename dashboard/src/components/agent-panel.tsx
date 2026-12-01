@@ -1,4 +1,4 @@
-import { Bar, BarChart, XAxis, YAxis } from "recharts"
+import { Bar, BarChart, Cell, XAxis, YAxis } from "recharts"
 
 import type { AgentRow } from "@/lib/aggregate.ts"
 import { formatNumber } from "@/lib/format.ts"
@@ -20,13 +20,14 @@ import {
 import { TabsContent } from "@/components/ui/tabs"
 
 const agentChartConfig = {
-  hits: { label: "Hits", color: "var(--foreground)" },
+  hits: { label: "Hits", color: "var(--band-verified-ink)" },
 } satisfies ChartConfig
 
 export function AgentPanel({ products }: { products: AgentRow[] }) {
   const agentRows = products.map((row) => ({
     name: `${row.product}, ${row.status}`,
     hits: row.n,
+    status: row.status,
   }))
 
   return (
@@ -50,7 +51,14 @@ export function AgentPanel({ products }: { products: AgentRow[] }) {
               axisLine={false}
             />
             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-            <Bar dataKey="hits" fill="var(--color-hits)" radius={4} />
+            <Bar dataKey="hits" radius={4} isAnimationActive={false}>
+              {agentRows.map((entry) => (
+                <Cell
+                  key={entry.name}
+                  fill={entry.status === "verified" ? "var(--band-verified-ink)" : "var(--band-claimed-ink)"}
+                />
+              ))}
+            </Bar>
           </BarChart>
         </ChartContainer>
       </div>
@@ -71,7 +79,22 @@ export function AgentPanel({ products }: { products: AgentRow[] }) {
                   <TableCell>{row.operator}</TableCell>
                   <TableCell>{row.product}</TableCell>
                   <TableCell>
-                    <Badge variant="outline">{row.status === "verified" ? "Verified" : "Claimed"}</Badge>
+                    <Badge
+                      variant="outline"
+                      className={
+                        row.status === "verified"
+                          ? "border-[var(--band-verified-ink)]/40 bg-[oklch(0.69_0.105_162/10%)] text-[var(--band-verified-ink)]"
+                          : "border-[var(--band-claimed-ink)]/40 bg-[oklch(0.73_0.115_76/12%)] text-[var(--band-claimed-ink)]"
+                      }
+                    >
+                      <span
+                        className={`mr-1.5 inline-block size-1.5 rounded-full ${
+                          row.status === "verified" ? "bg-[var(--band-verified-ink)]" : "bg-[var(--band-claimed-ink)]"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      {row.status === "verified" ? "Verified" : "Claimed"}
+                    </Badge>
                   </TableCell>
                   <TableCell className="text-right tabular-nums">{formatNumber(row.n)}</TableCell>
                 </TableRow>

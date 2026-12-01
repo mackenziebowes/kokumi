@@ -4,7 +4,7 @@ import { StatusBadge } from "./status-badge";
 export function FeatureLead({ feature }: { feature: string }) {
   const item = featureByKey(feature);
   return (
-    <div className="mt-3 grid gap-2">
+    <div className="mt-3 grid justify-items-start gap-2">
       <StatusBadge feature={item.key} />
       <p>{item.oneLiner}</p>
       {item.statusNote ? <p className="text-sm text-muted-foreground">{item.statusNote}</p> : null}

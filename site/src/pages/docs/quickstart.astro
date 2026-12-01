@@ -1,8 +1,10 @@
 ---
-import Base from "../../layouts/Base.astro";
-import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { QuickstartObjectives } from "../../components/quickstart-objectives";
 import { QuickstartPage } from "../../components/quickstart-page";
-import { quickstartPath } from "../../content/quickstart";
+import { docsLoadouts } from "../../content/docs-loadouts";
+import { quickstartMinimapSections, quickstartPath } from "../../content/quickstart";
+import { quickstartMarkdown } from "../../content/quickstart-text";
 import { routeByPath } from "../../content/routes";
 
 const route = routeByPath(quickstartPath);
@@ -10,13 +12,17 @@ if (!route) throw new Error("Missing quickstart route");
 const description = "Add one script tag on your site. The script records the view, the dwell, and the scroll.";
 ---
 
-<Base title={route.title} path={route.path} indexable={route.indexable} description={description}>
-  <article class="mx-auto w-full max-w-3xl px-4 py-10">
-    <Breadcrumbs path={route.path} />
-    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
-    <div class="mt-8" data-slot="content">
-      <QuickstartPage />
-    </div>
-    <RouteLists path={route.path} />
-  </article>
-</Base>
+<DocsLayout
+  title={route.title}
+  path={route.path}
+  indexable={route.indexable}
+  description={description}
+  sections={quickstartMinimapSections}
+  loadout={docsLoadouts["/docs/quickstart"]}
+  fallbackMarkdown={quickstartMarkdown()}
+>
+  <div class="mb-6">
+    <QuickstartObjectives client:load />
+  </div>
+  <QuickstartPage hideTwinBar />
+</DocsLayout>

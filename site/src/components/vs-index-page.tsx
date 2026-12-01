@@ -16,7 +16,7 @@ function KokumiCompact({ feature }: { feature: string }) {
   );
 }
 
-export function VsIndexPage({ cue, prefix }: { cue: CueSlot; prefix: string }) {
+export function VsIndexPage({ cue, prefix, hideCta = false }: { cue: CueSlot; prefix: string; hideCta?: boolean }) {
   const mark = (slot: CueSlot) => cueAttrs(prefix, cue, slot);
   const [first] = comparisonDocs;
   return (
@@ -88,9 +88,11 @@ export function VsIndexPage({ cue, prefix }: { cue: CueSlot; prefix: string }) {
           </div>
         ))}
       </section>
-      <section {...mark("cta")}>
-        <CtaBand />
-      </section>
+      {!hideCta ? (
+        <section {...mark("cta")}>
+          <CtaBand />
+        </section>
+      ) : null}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { Breadcrumbs, RouteLists } from "../components/route-lists";
+import { Breadcrumbs } from "../components/route-lists";
 import { ProductPage } from "../components/product-page";
 import { productDescription, productPath } from "../content/product";
 import { routeByPath } from "../content/routes";
@@ -16,6 +16,5 @@ if (!route) throw new Error("Missing product route");
     <div class="mt-8" data-slot="content">
       <ProductPage />
     </div>
-    <RouteLists path={route.path} />
   </article>
 </Base>

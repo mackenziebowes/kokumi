@@ -27,6 +27,9 @@ export const docsCliSpec: DocSpec = {
       ],
       code: {
         lang: "sh",
+        scope: { kind: "mutate", reversible: true },
+        placeholders: ["<READ_TOKEN>", "https://example.com"],
+        expectedSignal: { code: "exit 0", proof: "health.status ok and CF limits snapshot" },
         content: [
           "cargo build --manifest-path cli/Cargo.toml --release",
           "openssl rand -hex 32",

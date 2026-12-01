@@ -2,7 +2,7 @@
 import Base from "../../layouts/Base.astro";
 import { DocPage } from "../../components/doc-page";
 import { FeatureLead } from "../../components/feature-lead";
-import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { Breadcrumbs } from "../../components/route-lists";
 import { edgeAnalyticsPath, edgeAnalyticsSpec } from "../../content/edge-analytics";
 import { edgeAnalyticsCue } from "../../content/edge-analytics-hypothesis";
 import { routeByPath } from "../../content/routes";
@@ -19,6 +19,5 @@ if (!route) throw new Error("Missing edge-analytics route");
     <div class="mt-8" data-slot="content">
       <DocPage spec={edgeAnalyticsSpec} cue={edgeAnalyticsCue} />
     </div>
-    <RouteLists path={route.path} />
   </article>
 </Base>

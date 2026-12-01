@@ -1,87 +1,87 @@
 ---
 import Base from "../layouts/Base.astro";
-import { CtaBand } from "../components/cta-band";
-import { PrimaryCta } from "../components/primary-cta";
-import { StatusBadge } from "../components/status-badge";
-import { Button } from "../components/ui/button";
-import { ctaVariants, heroVariants, home, hypothesis, proofVariants, shown, type Band, type CueBlock } from "../content/home";
+import { BasaltHero } from "../components/basalt-hero";
+import { WashiDualLens } from "../components/washi-dual-lens";
+import { BasaltPrivacyGate } from "../components/basalt-privacy-gate";
+import { WashiSignalHorizon } from "../components/washi-signal-horizon";
+import { BasaltSovereign } from "../components/basalt-sovereign";
+import { ctaVariants, heroVariants, home, hypothesis, proofVariants, shown, type CueBlock } from "../content/home";
 import { featureByKey } from "../content/features";
 import { liveCta, site } from "../content/site";
 import { resolveCta } from "../domain/cta";
-import { eventAttrs } from "../ports/events";
+import { loadDemoSnapshot } from "../domain/demo-fixture";
+import { buildDualLensData } from "../domain/dual-lens";
+import { buildSignalHorizon } from "../domain/signal-horizon";
+import { loadSovereignQuota } from "../adapters/sovereign-quota";
 import { routeByPath } from "../content/routes";
 
 const route = routeByPath("/");
 if (!route) throw new Error("Missing home route");
 const cue = hypothesis.cue;
-const demo = liveCta(resolveCta("selfhost").secondary);
+const resolved = resolveCta(site.ctaMode);
+const primary = liveCta(resolved.primary);
+const demo = liveCta(resolved.secondary);
 const hero = heroVariants[cue.block === "hero" ? cue.variant : shown.hero];
 const proof = proofVariants[cue.block === "proof" ? cue.variant : shown.proof];
 const ctaKey = cue.block === "cta" ? cue.variant : shown.cta;
 if (!hero || !proof || !ctaVariants[ctaKey]) throw new Error("Missing cue variant");
+const dashboardFeature = featureByKey(proof.feature);
+const privacyFeature = featureByKey(home.privacyFeature);
+const snapshot = loadDemoSnapshot();
+const dualData = buildDualLensData(snapshot);
+const horizonItems = buildSignalHorizon(snapshot);
+const quota = loadSovereignQuota();
 function mark(block: CueBlock | ""): Record<string, string> {
   return block && cue.block === block ? { "data-cue": cue.id, "data-track": cue.id } : {};
 }
-const bands: Band[] = [
-  { cue: "hero", level: 1, title: hero.title, body: hero.frame, features: hero.features, cta: true },
-  { cue: "proof", level: 2, title: proof.title, body: proof.body, features: [proof.feature], link: true, card: true },
-  { cue: "", level: 2, title: home.jobsTitle },
-  ...home.jobs.map((job) => ({ cue: "" as const, level: 3 as const, title: job.title, body: job.body, features: job.features })),
-  { cue: "", level: 2, title: home.howTitle, steps: home.steps },
-  { cue: "", level: 2, title: home.compareTitle, note: home.compareNote, rows: home.rows },
-  { cue: "", level: 2, title: home.privacyTitle, facts: home.privacy, features: [home.privacyFeature] },
-  { cue: "", level: 2, title: home.ossTitle, body: home.oss, oss: true },
-];
-const muted = "text-sm text-muted-foreground";
 ---
 
-<Base title={route.title} path={route.path} indexable={route.indexable} description={home.description}>
-<article class="mx-auto w-full max-w-3xl px-4 py-10">
-{bands.map((band, index) => {
-  const gap = index === 0 ? "" : band.level === 3 ? "mt-8" : "mt-12";
-  const card = band.card ? "rounded-lg border border-border bg-card p-4" : "";
-  return (
-    <section class={`${gap} ${card}`.trim()}>
-      <div {...mark(band.cue)}>
-        {band.level === 1 && <h1 class="text-3xl font-semibold">{band.title}</h1>}
-        {band.level === 2 && <h2 class="text-lg font-semibold">{band.title}</h2>}
-        {band.level === 3 && <h3 class="font-semibold">{band.title}</h3>}
-        {band.body && <p class={band.level === 1 ? "mt-4" : "mt-2"}>{band.body}</p>}
-        {band.note && <p class:list={["mt-2", muted]}>{band.note}</p>}
-        {band.facts && <ul class="mt-4 grid gap-3">{band.facts.map((fact) => <li>{fact}</li>)}</ul>}
-        {band.features && <ul class="mt-4 grid gap-4">{band.features.map((key) => {
-          const item = featureByKey(key);
-          return <li>
-            <a class="font-medium" href={item.path}>{item.name}</a> <StatusBadge feature={item.key} />
-            <p class={muted}>{item.oneLiner}</p>
-            {item.statusNote && <p class={muted}>{item.statusNote}</p>}
-            {item.prUrl && <p class="text-sm"><a href={item.prUrl}>Pull request</a></p>}
-          </li>;
-        })}</ul>}
-        {band.steps && <ol class="mt-4 grid gap-4">{band.steps.map((step) => (
-          <li><h3 class="font-semibold">{step.title}</h3><p class="mt-1 text-sm">{step.body}</p></li>
-        ))}</ol>}
-        {band.rows && <table class="mt-4 w-full text-sm"><thead><tr class="border-b border-border text-left">
-          <th class="py-2 pr-3">Request</th><th class="py-2 pr-3">Page script</th><th class="py-2">Kokumi</th>
-        </tr></thead><tbody>{band.rows.map((row) => {
-          const item = featureByKey(row.feature);
-          return <tr class="border-b border-border align-top"><th class="py-2 pr-3 text-left">{row.criterion}</th>
-            <td class="py-2 pr-3">{row.script}</td>
-            <td class="py-2">{row.edge} <a href={item.path}>{item.name}</a> <StatusBadge feature={item.key} /></td>
-          </tr>;
-        })}</tbody></table>}
-        {band.link && <p class="mt-4"><a href={demo.href} {...eventAttrs({ name: demo.event, label: demo.label })}>{demo.label}</a></p>}
-        {band.oss && <p class="mt-3 flex gap-4"><a href={site.githubUrl}>Repository</a><a href={home.ossPath}>Open source</a></p>}
-      </div>
-      {band.cta && <div class="mt-6 flex flex-wrap gap-3" {...mark("cta")}>
-        <PrimaryCta />
-        <Button variant="ghost" asChild>
-          <a href={demo.href} {...eventAttrs({ name: demo.event, label: demo.label })}>{demo.label}</a>
-        </Button>
-      </div>}
-    </section>
-  );
-})}
-<CtaBand />
-</article>
+<Base title={route.title} path={route.path} indexable={route.indexable} description={home.description} headerSurface="basalt" footerFlush={true}>
+<BasaltHero
+  client:load
+  title={hero.title}
+  frame={hero.frame}
+  primaryHref={primary.href}
+  primaryLabel={primary.label}
+  primaryEvent={primary.event}
+  demoHref={demo.href}
+  demoLabel={demo.label}
+  demoEvent={demo.event}
+  heroCue={mark("hero")}
+  ctaCue={mark("cta")}
+/>
+<WashiDualLens
+  client:load
+  title={proof.title}
+  body={proof.body}
+  data={dualData}
+  dashboardHref={dashboardFeature.path}
+  demoHref={demo.href}
+  demoLabel={demo.label}
+  demoEvent={demo.event}
+  proofCue={mark("proof")}
+/>
+<BasaltPrivacyGate
+  client:load
+  title={home.privacyTitle}
+  facts={home.privacy}
+  privacyHref={privacyFeature.path}
+  docsHref="/docs/data-and-privacy"
+/>
+<WashiSignalHorizon client:load items={horizonItems} />
+<BasaltSovereign
+  client:load
+  title="Your edge. Your database. Zero rent."
+  body={home.oss}
+  steps={home.steps}
+  quota={quota}
+  primaryHref={primary.href}
+  primaryLabel={primary.label}
+  primaryEvent={primary.event}
+  demoHref={demo.href}
+  demoLabel={demo.label}
+  demoEvent={demo.event}
+  githubUrl={site.githubUrl}
+  ossPath={home.ossPath}
+/>
 </Base>

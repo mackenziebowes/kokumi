@@ -1,73 +1,87 @@
-import { useState } from "react";
+import { useEffect, useReducer } from "react";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@ui-sdk/react/tabs";
 import type { DemoSnapshot } from "../domain/demo-fixture";
-import type { CueSlot } from "../domain/page-hypothesis";
+import { demoBoardInitial, parseDemoQuery, reduceDemoBoard, type DemoTab } from "../domain/demo-observatory";
+import { DemoBasaltConsole } from "./demo-basalt-console";
+import { DemoJsonTab } from "./demo-json-tab";
 import { DemoAgentsTab, DemoOverviewTab, DemoPostsTab } from "./demo-tabs";
 
-type DemoTab = "overview" | "agents" | "posts";
+const TABS: { id: DemoTab; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "agents", label: "Agents" },
+  { id: "posts", label: "Posts" },
+  { id: "json", label: "CLI JSON" },
+];
 
 export function DemoBoard({
   snapshot,
-  cue,
+  heroCue = {},
+  proofCue = {},
 }: {
   snapshot: DemoSnapshot;
-  cue: (slot: CueSlot) => Record<string, string>;
+  heroCue?: Record<string, string>;
+  proofCue?: Record<string, string>;
 }) {
-  const [windowDays, setWindowDays] = useState<7 | 14>(14);
-  const [tab, setTab] = useState<DemoTab>("overview");
-  const win = snapshot.windows[windowDays];
+  const [state, dispatch] = useReducer(reduceDemoBoard, demoBoardInitial);
+  const win = snapshot.windows[state.windowDays];
+
+  useEffect(() => {
+    const parsed = parseDemoQuery(window.location.search);
+    if (parsed.windowDays) dispatch({ type: "setWindow", days: parsed.windowDays });
+    if (parsed.tab) dispatch({ type: "setTab", tab: parsed.tab });
+  }, []);
+
+  const kpis = [
+    { label: `People (${state.windowDays}d beacon)`, val: win.peopleTotal, dot: "bg-[var(--band-human)]", accent: "text-[var(--band-human)]" },
+    { label: "Verified AI agents (14d)", val: snapshot.verifiedAgents14d, dot: "bg-[var(--band-verified)]", accent: "text-[var(--band-verified)]" },
+    { label: "Claimed AI agents (14d)", val: snapshot.claimedAgents14d, dot: "bg-[var(--band-claimed)]", accent: "text-[var(--band-claimed)]" },
+    { label: "Unconfirmed browsers (14d)", val: snapshot.unconfirmedBrowsers14d, dot: "bg-[var(--basalt-muted)]", accent: "text-[var(--basalt-ink)]" },
+  ];
 
   return (
-    <div className="grid gap-6">
-      <div {...cue("hero")} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm">
-        <span className="font-medium">
-          Fixture demo (14-day <code className="rounded bg-muted px-1 py-0.5">mackenziebowes.com</code> sample, no token in browser)
-        </span>
-        <div className="flex items-center gap-1" role="group" aria-label="Window days">
-          {([7, 14] as const).map((d) => (
-            <button
-              key={d}
-              type="button"
-              onClick={() => setWindowDays(d)}
-              className={`rounded px-2.5 py-1 text-xs font-medium border ${windowDays === d ? "bg-foreground text-background border-foreground" : "bg-background border-border"}`}
+    <div className="grid min-w-0 gap-6">
+      <DemoBasaltConsole
+        windowDays={state.windowDays}
+        kpis={kpis}
+        onWindowChange={(days) => dispatch({ type: "setWindow", days })}
+        heroCue={heroCue}
+        proofCue={proofCue}
+      />
+
+      <Tabs
+        value={state.tab}
+        onValueChange={(next) => {
+          if (next === "overview" || next === "agents" || next === "posts" || next === "json") {
+            dispatch({ type: "setTab", tab: next });
+          }
+        }}
+        className="grid min-w-0 gap-4"
+      >
+        <TabsList aria-label="Demo views" className="flex flex-wrap gap-1 border-b border-border pb-3 sm:gap-1.5">
+          {TABS.map((t) => (
+            <TabsTab
+              key={t.id}
+              value={t.id}
+              className="rounded-lg border border-transparent px-2.5 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted/70 hover:text-foreground data-[selected]:border-border data-[selected]:bg-[var(--sumi)] data-[selected]:text-[var(--washi)] sm:px-3.5 sm:text-sm"
             >
-              {d}d
-            </button>
+              {t.label}
+            </TabsTab>
           ))}
-        </div>
-      </div>
+        </TabsList>
 
-      <div {...cue("proof")} className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {[
-          { label: `People (${windowDays}d beacon)`, val: win.peopleTotal },
-          { label: "Verified agents (14d edge)", val: snapshot.verifiedAgents14d },
-          { label: "Claimed agents (14d edge)", val: snapshot.claimedAgents14d },
-          { label: "Unconfirmed browsers (14d)", val: snapshot.unconfirmedBrowsers14d },
-        ].map((kpi) => (
-          <div key={kpi.label} className="rounded-lg border border-border p-3">
-            <div className="text-xs text-muted-foreground">{kpi.label}</div>
-            <div className="mt-1 text-2xl font-semibold tabular-nums">{kpi.val.toLocaleString()}</div>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex gap-2 border-b border-border pb-2" role="tablist">
-        {(["overview", "agents", "posts"] as const).map((t) => (
-          <button
-            key={t}
-            type="button"
-            role="tab"
-            aria-selected={tab === t}
-            onClick={() => setTab(t)}
-            className={`rounded-md px-3 py-1.5 text-sm font-medium capitalize ${tab === t ? "bg-muted text-foreground" : "text-muted-foreground"}`}
-          >
-            {t}
-          </button>
-        ))}
-      </div>
-
-      {tab === "overview" ? <DemoOverviewTab win={win} /> : null}
-      {tab === "agents" ? <DemoAgentsTab agents={snapshot.agents} /> : null}
-      {tab === "posts" ? <DemoPostsTab posts={snapshot.posts} /> : null}
+        <TabsPanel value="overview" className="min-w-0">
+          <DemoOverviewTab win={win} />
+        </TabsPanel>
+        <TabsPanel value="agents" className="min-w-0">
+          <DemoAgentsTab agents={snapshot.agents} />
+        </TabsPanel>
+        <TabsPanel value="posts" className="min-w-0">
+          <DemoPostsTab posts={snapshot.posts} />
+        </TabsPanel>
+        <TabsPanel value="json" className="min-w-0">
+          <DemoJsonTab snapshot={snapshot} windowDays={state.windowDays} />
+        </TabsPanel>
+      </Tabs>
     </div>
   );
 }

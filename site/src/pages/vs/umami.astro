@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { Breadcrumbs } from "../../components/route-lists";
 import { VsPage } from "../../components/vs-page";
 import { umamiDoc } from "../../content/vs-umami";
 import { umamiCue } from "../../content/vs-hypotheses";
@@ -17,6 +17,5 @@ if (!route) throw new Error("Missing Umami comparison");
     <div class="mt-8">
       <VsPage doc={umamiDoc} cue={umamiCue.slot} prefix={umamiCue.prefix} />
     </div>
-    <RouteLists path={route.path} />
   </article>
 </Base>

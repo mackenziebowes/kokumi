@@ -1,7 +1,9 @@
 import { eventAttrs } from "../ports/events";
-import { quickstartLead, quickstartSections, scriptSection, type Run } from "../content/quickstart";
+import { quickstartLead, quickstartPath, quickstartSections, scriptSection, type Run } from "../content/quickstart";
 import { cueAttrs } from "../content/quickstart-hypothesis";
 import { CtaBand } from "./cta-band";
+import { DocCode } from "./doc-code";
+import { DocTwinBar } from "./doc-twin-bar";
 import { StatusBadge } from "./status-badge";
 
 function Runs({ runs }: { runs: Run[] }) {
@@ -16,37 +18,74 @@ function Runs({ runs }: { runs: Run[] }) {
         </span>
       );
     }
-    return <code key={index} className="rounded bg-muted px-1 py-0.5 text-[0.92em]">{run.text}</code>;
+    return (
+      <code key={index} className="rounded border border-border/70 bg-[var(--washi-card)] px-1.5 py-0.5 font-mono text-[0.9em]">
+        {run.text}
+      </code>
+    );
   });
 }
 
 function Paragraphs({ paragraphs }: { paragraphs: Run[][] }) {
-  return paragraphs.map((paragraph, index) => <p key={index}><Runs runs={paragraph} /></p>);
+  return paragraphs.map((paragraph, index) => (
+    <p key={index} className="leading-7 text-foreground"><Runs runs={paragraph} /></p>
+  ));
 }
 
-function Snippet({ code }: { code: string }) {
-  return <pre className="overflow-x-auto rounded-md border border-border bg-muted p-3 text-[13px] leading-5"><code>{code}</code></pre>;
-}
-
-export function QuickstartPage() {
+function AnchorHeading({ id, heading }: { id: string; heading: string }) {
   return (
-    <div className="grid gap-8">
-      <section {...cueAttrs("hero")}>
-        <p><Runs runs={quickstartLead} /></p>
+    <h2 className="group flex items-center gap-2 text-xl font-semibold tracking-tight">
+      <span>{heading}</span>
+      <a
+        href={`#${id}`}
+        data-copy-anchor={id}
+        aria-label={`Copy link to ${heading}`}
+        className="font-mono text-sm font-normal no-underline"
+      >
+        <span className="text-[var(--sumi-muted)] transition-colors hover:text-[var(--band-human-ink)]">#</span>
+      </a>
+    </h2>
+  );
+}
+
+export function QuickstartPage({ hideTwinBar = false }: { hideTwinBar?: boolean } = {}) {
+  return (
+    <div className="grid min-w-0 gap-8">
+      <section {...cueAttrs("hero")} className="grid gap-4">
+        <p className="text-base leading-7 text-muted-foreground"><Runs runs={quickstartLead} /></p>
+        {hideTwinBar ? null : <DocTwinBar path={quickstartPath} />}
       </section>
-      <section {...cueAttrs("proof")} className="grid gap-3">
-        <h2 className="text-lg font-semibold">{scriptSection.heading}</h2>
+      <section id={scriptSection.id} {...cueAttrs("proof")} className="grid min-w-0 scroll-mt-28 gap-3 lg:scroll-mt-20">
+        <AnchorHeading id={scriptSection.id} heading={scriptSection.heading} />
         <Paragraphs paragraphs={scriptSection.paragraphs.slice(0, 1)} />
-        {scriptSection.code ? <Snippet code={scriptSection.code} /> : null}
+        {scriptSection.code ? (
+          <DocCode
+            lang="html"
+            code={scriptSection.code}
+            scope={scriptSection.scope}
+            expectedSignal={scriptSection.expectedSignal}
+            objectiveId="add-script"
+          />
+        ) : null}
         <Paragraphs paragraphs={scriptSection.paragraphs.slice(1)} />
       </section>
       {quickstartSections.map((section) => (
-        <section key={section.heading} className="grid gap-3">
-          <h2 className="text-lg font-semibold">{section.heading}</h2>
+        <section
+          key={section.id}
+          id={section.id}
+          className="grid min-w-0 scroll-mt-28 gap-3 border-t border-border/60 pt-6 lg:scroll-mt-20"
+        >
+          <AnchorHeading id={section.id} heading={section.heading} />
           {section.code ? (
             <>
               <Paragraphs paragraphs={section.paragraphs.slice(0, 1)} />
-              <Snippet code={section.code} />
+              <DocCode
+                lang={section.code.trimStart().startsWith("{") ? "json" : "sh"}
+                code={section.code}
+                scope={section.scope}
+                expectedSignal={section.expectedSignal}
+                objectiveId={section.id === "name-the-page" ? "name-page" : undefined}
+              />
               <Paragraphs paragraphs={section.paragraphs.slice(1)} />
             </>
           ) : (

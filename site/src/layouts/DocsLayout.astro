@@ -1,0 +1,43 @@
+---
+import Base from "./Base.astro";
+import { DocLoadoutStrip } from "../components/doc-loadout-strip";
+import { DocMinimap } from "../components/doc-minimap";
+import { DocsPrevNext } from "../components/docs-prev-next";
+import { DocsQuestRail } from "../components/docs-quest-rail";
+import { Breadcrumbs } from "../components/route-lists";
+import type { LoadoutSpec } from "../domain/doc-loadout";
+import type { MinimapSection } from "../domain/doc-minimap";
+
+interface Props {
+  title: string;
+  path: string;
+  indexable: boolean;
+  description?: string;
+  sections: readonly MinimapSection[];
+  loadout?: LoadoutSpec;
+  fallbackMarkdown?: string;
+}
+
+const { title, path, indexable, description, sections, loadout, fallbackMarkdown = "" } = Astro.props;
+---
+
+<Base title={title} path={path} indexable={indexable} description={description}>
+  <DocMinimap client:load variant="mobile" sections={sections} />
+  <div class="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[14.5rem_minmax(0,1fr)_14rem] lg:items-start lg:gap-10 lg:py-10">
+    <DocsQuestRail client:load currentPath={path} />
+    <article class="min-w-0 max-w-3xl">
+      <Breadcrumbs path={path} />
+      <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h1>
+      {loadout ? (
+        <div class="mt-6">
+          <DocLoadoutStrip client:load spec={loadout} fallbackMarkdown={fallbackMarkdown} />
+        </div>
+      ) : null}
+      <div class="mt-6" data-slot="content">
+        <slot />
+      </div>
+      <DocsPrevNext currentPath={path} />
+    </article>
+    <DocMinimap client:load variant="desktop" sections={sections} />
+  </div>
+</Base>

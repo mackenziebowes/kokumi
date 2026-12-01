@@ -1,4 +1,5 @@
-import { quickstartLead, quickstartSections, scriptSection, type Run } from "./quickstart";
+import { docCodeMarkdown } from "../domain/doc-code";
+import { quickstartLead, quickstartSections, scriptSection, type CopySection, type Run } from "./quickstart";
 
 function textRuns(runs: Run[]): string {
   return runs.map((run) => (typeof run === "string" ? run : run.text)).join("");
@@ -25,15 +26,25 @@ export function quickstartText(): string {
   return parts.join("\n");
 }
 
+function mdCode(section: CopySection): string {
+  const lang = section.code?.trimStart().startsWith("{") ? "json" : "html";
+  return docCodeMarkdown({
+    lang,
+    content: section.code ?? "",
+    scope: section.scope,
+    expectedSignal: section.expectedSignal,
+  });
+}
+
 export function quickstartMarkdown(): string {
   const lines = [textRuns(quickstartLead), "", `## ${scriptSection.heading}`, ""];
-  lines.push(mdRuns(scriptSection.paragraphs[0] ?? []), "", "```", scriptSection.code ?? "", "```", "");
+  lines.push(mdRuns(scriptSection.paragraphs[0] ?? []), "", mdCode(scriptSection), "");
   for (const paragraph of scriptSection.paragraphs.slice(1)) lines.push(mdRuns(paragraph), "");
   for (const section of quickstartSections) {
     lines.push(`## ${section.heading}`, "");
     const before = section.heading === "Name the page";
     if (before) lines.push(mdRuns(section.paragraphs[0] ?? []), "");
-    if (section.code) lines.push("```", section.code, "```", "");
+    if (section.code) lines.push(mdCode(section), "");
     const rest = before ? section.paragraphs.slice(1) : section.paragraphs;
     for (const paragraph of rest) lines.push(mdRuns(paragraph), "");
   }

@@ -1,73 +1,48 @@
-import type { DemoAgentRow, DemoPostRow, DemoWindow } from "../domain/demo-fixture";
+import type { DemoAgentRow, DemoPostRow } from "../domain/demo-fixture";
 
-export function DemoOverviewTab({ win }: { win: DemoWindow }) {
-  const maxPeople = Math.max(1, ...win.daily.map((d) => d.people));
-  return (
-    <div className="grid gap-6">
-      <div className="rounded-lg border border-border p-4">
-        <div className="mb-3 flex items-baseline justify-between text-sm">
-          <span className="font-medium">Daily people ({win.since} to {win.until})</span>
-          <span className="text-xs text-muted-foreground">Beacon runs in real browsers</span>
-        </div>
-        <div className="flex h-28 items-end gap-1.5">
-          {win.daily.map((pt) => (
-            <div key={pt.day} className="flex flex-1 flex-col items-center gap-1" title={`${pt.day}: ${pt.people}`}>
-              <div className="w-full rounded-t bg-foreground/80" style={{ height: `${Math.max(4, Math.round((pt.people / maxPeople) * 96))}px` }} />
-              <span className="text-[10px] text-muted-foreground">{pt.day.slice(8)}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <div className="rounded-lg border border-border p-3">
-          <h3 className="mb-2 text-sm font-semibold">Top pages</h3>
-          <ul className="grid gap-1.5 text-sm">
-            {win.topPages.map((row) => (
-              <li key={row.label} className="flex justify-between gap-2">
-                <code className="truncate text-xs">{row.label}</code>
-                <span className="tabular-nums font-medium">{row.n}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div className="rounded-lg border border-border p-3">
-          <h3 className="mb-2 text-sm font-semibold">Sources and tags</h3>
-          <ul className="grid gap-1.5 text-sm">
-            {win.topSources.map((row) => (
-              <li key={row.label} className="flex justify-between gap-2">
-                <span className="truncate">{row.label}</span>
-                <span className="tabular-nums font-medium">{row.n}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-    </div>
-  );
-}
+export { DemoOverviewTab } from "./demo-overview-tab";
 
 export function DemoAgentsTab({ agents }: { agents: DemoAgentRow[] }) {
+  const maxTotal = Math.max(1, ...agents.map((a) => a.total));
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="overflow-x-auto rounded-xl border border-border bg-[var(--washi-card)]">
       <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-muted/50">
+        <thead className="border-b border-border bg-[var(--washi)] font-mono text-xs text-muted-foreground">
           <tr>
-            <th className="px-3 py-2 font-medium">Operator</th>
-            <th className="px-3 py-2 font-medium">Product</th>
-            <th className="px-3 py-2 font-medium">Band</th>
-            <th className="px-3 py-2 text-right font-medium">14d Edge Hits</th>
+            <th className="px-4 py-2.5 font-medium">Operator</th>
+            <th className="px-4 py-2.5 font-medium">Product</th>
+            <th className="px-4 py-2.5 font-medium">Confidence</th>
+            <th className="px-4 py-2.5 text-right font-medium">14d Edge Hits</th>
           </tr>
         </thead>
         <tbody>
-          {agents.map((a) => (
-            <tr key={`${a.operator}-${a.product}-${a.band}`} className="border-t border-border/60">
-              <td className="px-3 py-2">{a.operator}</td>
-              <td className="px-3 py-2 font-mono text-xs">{a.product}</td>
-              <td className="px-3 py-2">{a.band}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{a.total.toLocaleString()}</td>
-            </tr>
-          ))}
+          {agents.map((a) => {
+            const verified = a.band === "verified";
+            const badgeTone = verified
+              ? "border-[var(--band-verified-ink)]/35 bg-[oklch(0.69_0.105_162/10%)] text-[var(--band-verified-ink)]"
+              : "border-[var(--band-claimed-ink)]/35 bg-[oklch(0.73_0.115_76/12%)] text-[var(--band-claimed-ink)]";
+            const dotTone = verified ? "bg-[var(--band-verified-ink)]" : "bg-[var(--band-claimed-ink)]";
+            return (
+              <tr key={`${a.operator}-${a.product}-${a.band}`} className="border-t border-border/60">
+                <td className="px-4 py-2.5 font-medium">{a.operator}</td>
+                <td className="px-4 py-2.5 font-mono text-xs">{a.product}</td>
+                <td className="px-4 py-2.5">
+                  <span className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-xs font-medium ${badgeTone}`}>
+                    <span className={`size-1.5 rounded-full ${dotTone}`} aria-hidden="true" />
+                    {a.band}
+                  </span>
+                </td>
+                <td className="px-4 py-2.5 text-right">
+                  <div className="inline-flex items-center gap-2.5">
+                    <span className="hidden h-1.5 w-20 overflow-hidden rounded-full bg-border/60 sm:inline-block">
+                      <span className={`block h-full rounded-full ${dotTone}`} style={{ width: `${Math.round((a.total / maxTotal) * 100)}%` }} />
+                    </span>
+                    <span className="telemetry-num font-mono font-semibold">{a.total.toLocaleString()}</span>
+                  </div>
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
@@ -75,24 +50,35 @@ export function DemoAgentsTab({ agents }: { agents: DemoAgentRow[] }) {
 }
 
 export function DemoPostsTab({ posts }: { posts: DemoPostRow[] }) {
+  const maxPeople = Math.max(1, ...posts.map((p) => p.people14d));
   return (
-    <div className="overflow-x-auto rounded-lg border border-border">
+    <div className="overflow-x-auto rounded-xl border border-border bg-[var(--washi-card)]">
       <table className="w-full border-collapse text-left text-sm">
-        <thead className="bg-muted/50">
+        <thead className="border-b border-border bg-[var(--washi)] font-mono text-xs text-muted-foreground">
           <tr>
-            <th className="px-3 py-2 font-medium">Title</th>
-            <th className="px-3 py-2 font-medium">Kind</th>
-            <th className="px-3 py-2 font-medium">Published</th>
-            <th className="px-3 py-2 text-right font-medium">14d People</th>
+            <th className="px-4 py-2.5 font-medium">Post</th>
+            <th className="px-4 py-2.5 font-medium">Type</th>
+            <th className="px-4 py-2.5 font-medium">Published</th>
+            <th className="px-4 py-2.5 text-right font-medium">14d People</th>
           </tr>
         </thead>
         <tbody>
           {posts.map((p) => (
             <tr key={p.path} className="border-t border-border/60">
-              <td className="px-3 py-2">{p.title}</td>
-              <td className="px-3 py-2">{p.label}</td>
-              <td className="px-3 py-2 font-mono text-xs">{p.publishedAt}</td>
-              <td className="px-3 py-2 text-right tabular-nums">{p.people14d}</td>
+              <td className="px-4 py-2.5">
+                <div className="font-medium">{p.title}</div>
+                <div className="font-mono text-xs text-muted-foreground">{p.path}</div>
+              </td>
+              <td className="px-4 py-2.5 font-mono text-xs">{p.label}</td>
+              <td className="px-4 py-2.5 font-mono text-xs text-muted-foreground">{p.publishedAt}</td>
+              <td className="px-4 py-2.5 text-right">
+                <div className="inline-flex items-center gap-2.5">
+                  <span className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-border/60 sm:inline-block">
+                    <span className="block h-full rounded-full bg-[var(--band-human-ink)]" style={{ width: `${Math.round((p.people14d / maxPeople) * 100)}%` }} />
+                  </span>
+                  <span className="telemetry-num font-mono font-semibold">{p.people14d}</span>
+                </div>
+              </td>
             </tr>
           ))}
         </tbody>

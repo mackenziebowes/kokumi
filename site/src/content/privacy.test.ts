@@ -26,25 +26,24 @@ test("the privacy page shows the split, not a slogan", () => {
   expect(edge?.omits).toContain("no user-agent text");
   expect(edge?.omits).toContain("no cookie");
   expect(edge?.omits).toContain("no id");
-  expect(views?.keeps).toContain("the IP");
-  expect(views?.keeps).toContain("salted visitor key");
-  expect(views?.keeps).toContain("network");
-  expect(views?.keeps).toContain("device");
+  expect(views?.keeps).toContain("daily UTC rotating");
+  expect(views?.keeps).toContain("RAW_IP_OPT_IN=true");
+  expect(views?.omits).toContain("zero raw IP by default");
   expect(privacySplit).toContain("A reader can be forgotten");
-  expect(privacyForget).toContain("pagebook forget-reader");
+  expect(privacyForget).toContain("forget-reader");
   expect(claimSentence(privacyClaims[0]!)).toBe('"No cookies" is true.');
-  expect(claimSentence(privacyClaims[1]!)).toBe('"No personal data" is not true.');
-  expect(claimSentence(privacyClaims[2]!)).toBe('"No consent banner needed" is not true.');
+  expect(claimSentence(privacyClaims[1]!)).toBe('"No raw IP stored by default" is true.');
+  expect(claimSentence(privacyClaims[2]!)).toBe('"Banner exemption guaranteed automatically everywhere" is not true.');
 });
 
 test("the privacy markdown twin repeats the same split", () => {
   const markdown = privacyMarkdown();
   expect(markdown).toContain('"No cookies" is true.');
-  expect(markdown).toContain('"No personal data" is not true.');
-  expect(markdown).toContain('"No consent banner needed" is not true.');
+  expect(markdown).toContain('"No raw IP stored by default" is true.');
   expect(markdown).toContain("### Edge counts");
   expect(markdown).toContain("### Reader views");
-  expect(markdown).toContain("pagebook forget-reader");
+  expect(markdown).toContain("### Geo totals (geo_hits)");
+  expect(markdown).toContain("forget-reader");
   for (const phrase of hidden) expect(markdown).not.toContain(phrase);
 });
 

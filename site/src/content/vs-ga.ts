@@ -47,7 +47,7 @@ export const gaDoc = {
   description: "How Kokumi compares with Google Analytics, including the Google tools you would give up.",
   summary:
     "Google Analytics is Google's hosted measurement product. The website tag is JavaScript, and by default it sets first-party cookies to tell users and sessions apart. It connects to the advertising and publisher tools Google lists on the Analytics page. Kokumi does not replace that. It counts people and agents on your Cloudflare account, and it does not send conversions to Google Ads.",
-  stay: "Stay if you bid in Google Ads, build audiences from Analytics, or rely on key events and the advertising reports. You would give those up, and you would give up a finished reporting product. Kokumi does not claim that no consent banner is needed: reader views still keep the IP, and that decision is open.",
+  stay: "Stay if you bid in Google Ads, build audiences from Analytics, or rely on key events and the advertising reports. You would give those up, and you would give up a finished reporting product. Kokumi drops raw IPs by default (RAW_IP_OPT_IN=false) and detaches geo totals, though compliance decisions still stay on your own legal assessment.",
   giveUp: [
     cited(
       "Key events turned into Google Ads conversions, and the Advertising reports that credit touchpoints.",

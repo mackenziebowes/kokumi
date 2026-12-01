@@ -1,22 +1,25 @@
 ---
-import Base from "../../layouts/Base.astro";
+import DocsLayout from "../../layouts/DocsLayout.astro";
 import { DocPage } from "../../components/doc-page";
-import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { docsLoadouts } from "../../content/docs-loadouts";
 import { docsSelfHostingPath, docsSelfHostingSpec } from "../../content/docs-self-hosting";
 import { docsSelfHostingCue } from "../../content/docs-self-hosting-hypothesis";
 import { routeByPath } from "../../content/routes";
+import { sectionsFromDocSpec } from "../../domain/doc-minimap";
+import { docMarkdown } from "../../domain/doc-page";
 
 const route = routeByPath(docsSelfHostingPath);
 if (!route) throw new Error("Missing docs/self-hosting route");
 ---
 
-<Base title={route.title} path={route.path} indexable={route.indexable} description={docsSelfHostingSpec.description}>
-  <article class="mx-auto w-full max-w-3xl px-4 py-10">
-    <Breadcrumbs path={route.path} />
-    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
-    <div class="mt-8" data-slot="content">
-      <DocPage spec={docsSelfHostingSpec} cue={docsSelfHostingCue} />
-    </div>
-    <RouteLists path={route.path} />
-  </article>
-</Base>
+<DocsLayout
+  title={route.title}
+  path={route.path}
+  indexable={route.indexable}
+  description={docsSelfHostingSpec.description}
+  sections={sectionsFromDocSpec(docsSelfHostingSpec)}
+  loadout={docsLoadouts["/docs/self-hosting"]}
+  fallbackMarkdown={docMarkdown(docsSelfHostingSpec)}
+>
+  <DocPage spec={docsSelfHostingSpec} cue={docsSelfHostingCue} hideTwinBar />
+</DocsLayout>

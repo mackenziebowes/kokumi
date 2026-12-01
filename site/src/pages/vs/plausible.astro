@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { Breadcrumbs } from "../../components/route-lists";
 import { VsPage } from "../../components/vs-page";
 import { plausibleDoc } from "../../content/vs-plausible";
 import { plausibleCue } from "../../content/vs-hypotheses";
@@ -17,6 +17,5 @@ if (!route) throw new Error("Missing Plausible comparison");
     <div class="mt-8">
       <VsPage doc={plausibleDoc} cue={plausibleCue.slot} prefix={plausibleCue.prefix} />
     </div>
-    <RouteLists path={route.path} />
   </article>
 </Base>

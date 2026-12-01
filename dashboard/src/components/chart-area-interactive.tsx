@@ -1,26 +1,8 @@
 import { Area, AreaChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from "recharts"
 
-import {
-  Card,
-  CardAction,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@/components/ui/chart"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import type { Board, RangeDays } from "@/lib/aggregate.ts"
 import { formatCount, formatDay, formatNumber, formatRange } from "@/lib/format.ts"
@@ -28,7 +10,7 @@ import { formatCount, formatDay, formatNumber, formatRange } from "@/lib/format.
 const chartConfig = {
   people: {
     label: "People",
-    color: "var(--foreground)",
+    color: "var(--band-human-ink)",
   },
 } satisfies ChartConfig
 
@@ -56,8 +38,8 @@ export function ChartAreaInteractive({
         <CardTitle>People per day</CardTitle>
         <CardDescription>
           <span className="hidden @[540px]/card:block">
-            {formatRange(board.seriesFrom, board.seriesTo)}. Dashed line is the median of full days
-            {board.medianPeople > 0 ? `, ${formatCount(board.medianPeople)}` : ""}.
+            {formatRange(board.seriesFrom, board.seriesTo)}. Dashed line marks the full-day median
+            {board.medianPeople > 0 ? ` (${formatCount(board.medianPeople)})` : ""}.
           </span>
           <span className="@[540px]/card:hidden">{formatRange(board.seriesFrom, board.seriesTo)}</span>
         </CardDescription>
@@ -70,10 +52,8 @@ export function ChartAreaInteractive({
             className="hidden *:data-[slot=toggle-group-item]:px-4! @[767px]/card:flex"
             aria-label="Day range"
           >
-            {ranges.map((range) => (
-              <ToggleGroupItem key={range.value} value={String(range.value)}>
-                {range.label}
-              </ToggleGroupItem>
+            {ranges.map((r) => (
+              <ToggleGroupItem key={r.value} value={String(r.value)}>{r.label}</ToggleGroupItem>
             ))}
           </ToggleGroup>
           <Select value={value} onValueChange={setRange}>
@@ -85,10 +65,8 @@ export function ChartAreaInteractive({
               <SelectValue placeholder="14 days" />
             </SelectTrigger>
             <SelectContent className="rounded-xl">
-              {ranges.map((range) => (
-                <SelectItem key={range.value} value={String(range.value)} className="rounded-lg">
-                  {range.label}
-                </SelectItem>
+              {ranges.map((r) => (
+                <SelectItem key={r.value} value={String(r.value)} className="rounded-lg">{r.label}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -130,9 +108,9 @@ export function ChartAreaInteractive({
             {board.medianPeople > 0 ? (
               <ReferenceLine
                 y={board.medianPeople}
-                stroke="var(--muted-foreground)"
+                stroke="var(--band-claimed-ink)"
                 strokeDasharray="4 4"
-                strokeWidth={1}
+                strokeWidth={1.25}
               />
             ) : null}
             <Area
@@ -140,12 +118,13 @@ export function ChartAreaInteractive({
               type="monotone"
               fill="url(#fillPeople)"
               stroke="var(--color-people)"
-              strokeWidth={1.5}
+              strokeWidth={1.75}
+              isAnimationActive={false}
             />
           </AreaChart>
         </ChartContainer>
         <p className="px-2 pt-3 text-sm text-muted-foreground sm:px-0">
-          Agent reads are not on this chart. /counts has no day on edge rows.
+          Agent reads appear under Agents. /counts omits daily edge splits.
         </p>
       </CardContent>
     </Card>

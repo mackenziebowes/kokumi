@@ -38,7 +38,11 @@ export function AppSidebar({
               className="data-[slot=sidebar-menu-button]:p-1.5!"
               onClick={() => onSelect("overview")}
             >
-              <span className="text-base font-semibold">Kokumi</span>
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <line x1="8" y1="1.5" x2="8" y2="14.5" stroke="currentColor" strokeOpacity="0.4" strokeWidth="1.2" />
+                <circle cx="8" cy="8" r="2.6" fill="var(--band-moved)" />
+              </svg>
+              <span className="font-[var(--font-heading)] text-base font-semibold tracking-tight">Kokumi</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

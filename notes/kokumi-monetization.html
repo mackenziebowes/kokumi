@@ -1,0 +1,114 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kokumi monetization: pricing ladder and launch plan</title><style>
+:root{--bg:oklch(0.985 0.002 250);--card:oklch(1 0 0);--fg:oklch(0.22 0.01 255);--muted:oklch(0.48 0.012 255);--line:oklch(0.9 0.004 255);--head:oklch(0.955 0.003 255);--accent:oklch(0.45 0.09 250)}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0}
+main{max-width:1100px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:22px;margin:44px 0 10px;border-top:1px solid var(--line);padding-top:22px}h3{font-size:17px;margin:22px 0 8px}
+p{margin:8px 0}.muted{color:var(--muted)}.small{font-size:13.5px}a{color:var(--accent)}
+code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--head);padding:1px 4px;border-radius:4px}
+pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font:13px/1.5 ui-monospace,Menlo,monospace;overflow-x:auto}
+pre code{background:none;padding:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:14px 0}
+.hero{border:2px solid var(--accent);background:oklch(0.975 0.008 250)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--card);margin:8px 0}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}th{background:var(--head);font-weight:600}
+.wrap{overflow-x:auto}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:999px;border:1px solid;white-space:nowrap}
+.s-live{color:oklch(0.45 0.11 150);border-color:oklch(0.8 0.07 150);background:oklch(0.97 0.02 150)}
+.s-partial{color:oklch(0.45 0.08 200);border-color:oklch(0.8 0.05 200);background:oklch(0.97 0.015 200)}
+.s-planned{color:oklch(0.45 0.01 255);border-color:oklch(0.82 0.005 255);background:oklch(0.97 0.002 255)}
+.s-deciding{color:oklch(0.48 0.12 30);border-color:oklch(0.82 0.06 30);background:oklch(0.97 0.015 30)}
+.s-future{color:oklch(0.42 0.06 300);border-color:oklch(0.82 0.04 300);background:oklch(0.975 0.01 300)}
+.naive{border-left:3px solid oklch(0.6 0.12 30);background:oklch(0.98 0.01 30);padding:10px 14px;border-radius:0 8px 8px 0;margin:12px 0;font-size:14.5px}
+.naive b:first-child{color:oklch(0.48 0.12 30)}
+.why{font-size:14.5px;color:var(--muted);border-left:3px solid var(--line);padding-left:12px;margin:10px 0}
+nav.toc{columns:2;font-size:14.5px}nav.toc a{display:block}
+ol li,ul li{margin:4px 0}
+</style></head><body><main>
+<h1>Kokumi monetization: pricing ladder and launch plan</h1>
+<p class="muted">For Mackenzie Bowes (MBSI). Prepared Monday, November 30, 2026 (Pacific time). From today's ladder run. Problem: how do we best make money from an analytics-for-AI project whose free tier is MIT-licensed and open source? Role: pricing and business strategist.</p>
+
+<div class="naive"><b>Read this first:</b> everything in this doc is a naive take. No market data, pricing tests or buyer interviews went into it. Each section names the cheapest check. Any price shown is a placeholder, not a recommendation.</div>
+
+<h2>1. The recommendation in one table</h2>
+<div class="wrap"><table>
+<tr><th>Piece</th><th>Free or paid</th><th>Role</th></tr>
+<tr><td>Collector, dashboard, CLI, read and onboarding skills</td><td>Free, MIT</td><td>Distribution. Every install is a lead.</td></tr>
+<tr><td>Maintained agent directory and IP-range feed, plus citation signals</td><td>Paid</td><td>Sell the fresh data, not the code. Same model as threat-intel feeds and GeoIP databases.</td></tr>
+<tr><td>Briefings: "what moved" with reasons, post scorecards against opt-in anonymised cross-site medians</td><td>Paid</td><td>Network effect: each opted-in install improves the benchmark. A fork of the code can't copy the pool.</td></tr>
+<tr><td>Agency boards: multi-client, white-label, share links</td><td>Paid, per client site</td><td>Agencies pay because it goes in a deliverable.</td></tr>
+<tr><td>Pricing unit</td><td>By site count, not events</td><td>Predictable. A viral spike never punishes anyone. Fits "no surprise bills."</td></tr>
+<tr><td>Agent-side insight and neutral citation meter</td><td>Held flag (Move 37)</td><td>Needs scale and a trust record first.</td></tr>
+</table></div>
+
+<h2>2. The four rungs</h2>
+<div class="wrap"><table>
+<tr><th>Rung</th><th>What it suggests</th><th>Why the rung below couldn't see it</th></tr>
+<tr><td><b>Drunk and on drugs</b></td><td>NFTs of traffic spikes, ironic ads in the dashboard, a "Pro" dark mode, a tip jar. Or sell the data to the AI labs (the bad version).</td><td>(Bottom rung.)</td></tr>
+<tr><td><b>Standard professional</b></td><td>Open core. Free self-hosting forever; hosted cloud on small, medium and large plans by site count and events (the $9 / $19 / $49 shape is a placeholder, not a recommendation); a team tier with seats, SSO and longer retention; GitHub Sponsors; paid agency setup; annual discount and trial. Benchmark against Plausible and Umami Cloud.</td><td>Believed money comes from bolt-ons and attention. A tool makes money by removing work people already pay to avoid, which here is running the thing.</td></tr>
+<tr><td><b>Top tier professional</b></td><td>Don't sell hosting, sell the answer. Hosting is a commodity, Cloudflare's free plan makes it nearly free, and competing on price against your own MIT code is a race to zero. Charge for the maintained data feed, the benchmarked briefings and agency boards, priced by site.</td><td>Believed the product is the software, so money comes from running it. In an MIT world the software is the ad; the product is whatever keeps getting more valuable after a fork: fresh data and pooled benchmarks.</td></tr>
+<tr><td><b>Move 37</b></td><td>Don't charge site owners at all. Charge the agent side: opt-in, anonymised, aggregate "search console for AI agents" sold to agent builders and labs, with a revenue share back to sites. Or become the neutral meter for agent traffic if labs ever pay publishers per citation or crawl.</td><td>Believed the customer is the site owner because they install it. In agent analytics, the party with the most to learn and the most money is the agent side; site owners are the network.</td></tr>
+</table></div>
+
+<h2>3. Launch plan (tier 3)</h2>
+<h3>3.1 Free MIT core as distribution</h3>
+<ul><li>Everything needed to collect, see and query your own data stays MIT: collector, dashboard, CLI, both skills.</li>
+<li>Self-host on your own Cloudflare account. "Works with your assistant" is the install path.</li>
+<li>No feature gating in the core. The paid layer is data and services that need ongoing work, not locked code.</li></ul>
+
+<h3>3.2 Paid: maintained agent directory and IP-range feed</h3>
+<ul><li>The repo already verifies agents against published lists in <code>ranges/</code>. Keeping that current daily across every agent, plus citation signals (which answer engines send visits), is ongoing work nobody else wants to do.</li>
+<li>Free installs can use the snapshot in the repo; paid installs get the fresh feed.</li>
+<li>Model: threat-intel feeds and GeoIP databases. The code is open; freshness is the product.</li></ul>
+
+<h3>3.3 Paid: briefings with cross-site benchmarks</h3>
+<ul><li>The daily "what moved" digest with plain-language reasons, and the post scorecard (day 1, 7, 30).</li>
+<li>Benchmarked against anonymised medians from other Kokumi sites, opt-in only: "your post beat 80% of similar-sized blogs" (illustrative wording).</li>
+<li>Network effect: each install that opts in makes the benchmark better.</li></ul>
+
+<h3>3.4 Paid: agency boards</h3>
+<ul><li>Multi-client, white-label boards and share links, priced per client site.</li>
+<li>Agencies pay because the board goes into a client deliverable.</li></ul>
+
+<h3>3.5 Pricing unit: sites, not events</h3>
+<ul><li>Predictable bills. A viral post never punishes anyone.</li>
+<li>Matches the CLI doc's "no surprise bills, loud failures" claim.</li>
+<li>Actual numbers: not set. Any price in this doc is a placeholder until checked.</li></ul>
+
+<h2>4. Held flag: Move 37</h2>
+<div class="card">
+<p><b>Agent-side insight.</b> Agent builders and AI labs can't see how their crawlers and assistants are received: which sites block them, which pages they cite badly, where users click through. With site owners' explicit opt-in, and only as anonymised aggregates, that's "search console for AI agents," sold to agent companies. Site owners get it free and share in the revenue, so Kokumi becomes the analytics tool that pays you to install it. Every install becomes supply, not cost.</p>
+<p><b>Neutral meter.</b> If labs ever pay publishers per citation or per crawl (it's being argued about now), someone has to count it in a way both sides trust. Open source, edge-run and showing confidence bands is the shape of a trusted meter.</p>
+</div>
+<h3>What today's choices keep open for it</h3>
+<div class="wrap"><table>
+<tr><th>Today's choice (CLI doc)</th><th>Why it matters for Move 37</th></tr>
+<tr><td>Daily-rotating, never-stored salt; raw IP never in D1</td><td>Aggregates can be pooled without carrying personal data. Without this, the agent-side product is a privacy liability.</td></tr>
+<tr><td>Confidence bands, never one blended number</td><td>A meter both sides trust has to show how sure it is. "Verified agent" vs "claimed agent" is exactly what a lab or publisher would dispute.</td></tr>
+<tr><td>Verified agents by published IP ranges, never ASN</td><td>A defensible, auditable method for counting crawls.</td></tr>
+<tr><td>Open source, MIT</td><td>Anyone can audit how counting works, which is the basis of a neutral meter.</td></tr>
+<tr><td>Opt-in benchmarks in the launch plan</td><td>Builds the consent habit and the pooled data path that the agent-side product would use.</td></tr>
+<tr><td><code>kokumi privacy --table</code></td><td>Each site can show exactly what it contributes.</td></tr>
+</table></div>
+<p class="small muted">Not now because it only works with scale and a trust record. Selling data without explicit opt-in is the drunk rung's version and is ruled out.</p>
+
+<h2>5. Naive takes and cheapest checks</h2>
+<div class="wrap"><table>
+<tr><th>Naive take</th><th>Cheapest check</th></tr>
+<tr><td>People will pay for the fresh agent feed even though the code is free.</td><td>Ask ten Umami or Plausible users which paid piece (feed, briefings, agency boards) they'd actually pay for. Free.</td></tr>
+<tr><td>Hosting is a race to zero for Kokumi.</td><td>Same ten users: would they pay someone else to run it, or self-host on the free plan?</td></tr>
+<tr><td>Cross-site benchmarks create a network effect people value.</td><td>Show a mock "beat 80% of similar blogs" line in the same interviews; ask if it changes what they'd pay for.</td></tr>
+<tr><td>Agencies will pay per client site for white-label boards.</td><td>Ask three agencies (or freelancers who report to clients) how they report traffic today.</td></tr>
+<tr><td>Site-count pricing beats event pricing for this audience.</td><td>Ask which bill they'd rather get after a viral post. Free.</td></tr>
+<tr><td>Agent builders would buy aggregate agent-side insight.</td><td>Later: one conversation with someone running a crawler or assistant product.</td></tr>
+</table></div>
+
+<h2>6. Open decisions</h2>
+<ol>
+<li>Is there a hosted option at all at launch, or only self-host plus paid data and services?</li>
+<li>Price points and the free snapshot cadence for the agent feed (placeholders until the interviews).</li>
+<li>Licence for the agent directory data: MIT like the code, or a separate data licence so the fresh feed can be sold.</li>
+<li>Minimum pool size and anonymisation rules before any cross-site benchmark is shown.</li>
+<li>Who the first ten interviewees are, and whether Mackenzie or an assistant runs them.</li>
+</ol>
+</main></body></html>

@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { FeatureLead } from "../../components/feature-lead";
-import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { Breadcrumbs } from "../../components/route-lists";
 import { AiTrafficPage } from "../../components/ai-traffic-page";
 import { featureByKey } from "../../content/features";
 import { aiTrafficPath } from "../../content/ai-traffic";
@@ -20,6 +20,5 @@ const description = featureByKey("ai-traffic").oneLiner;
     <div class="mt-8" data-slot="content">
       <AiTrafficPage />
     </div>
-    <RouteLists path={route.path} />
   </article>
 </Base>

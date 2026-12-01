@@ -32,7 +32,7 @@ export function PostTable({ posts, median }: { posts: PostScore[]; median: numbe
           day is not in the counts payload. Zero means the day is in the payload and the beacon counted no one.
         </p>
       </div>
-      <div className="overflow-hidden rounded-lg border">
+      <div className="overflow-x-auto rounded-lg border">
         <Table>
           <TableHeader className="bg-muted">
             <TableRow>

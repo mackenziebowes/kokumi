@@ -67,7 +67,7 @@ test("pages render registry status, sources, one cue, and no hypothesis", () => 
     expect(page).toContain(statusLabel.planned);
     expect(page).toContain(statusLabel.building);
     expect(page).toContain(statusLabel.deciding);
-    expect(page).toContain("Raw IP in reader views is undecided.");
+    expect(page).toContain("Enforced in src/privacy.rs; verified via GET /api/v1/privacy.");
     for (const phrase of hidden) expect(page).not.toContain(phrase);
     for (const phrase of banned) expect(page).not.toContain(phrase);
   }
@@ -86,7 +86,7 @@ test("pages render registry status, sources, one cue, and no hypothesis", () => 
   const gaHtml = html[3] ?? "";
   expect(gaHtml).toContain("What you give up");
   expect(gaHtml).toContain("data-kokumi-event=\"deploy_click\"");
-  expect(gaHtml).toContain("Kokumi does not claim that no consent banner is needed");
+  expect(gaHtml).toContain("Kokumi drops raw IPs by default");
   for (const page of pages) expect(comparisonMarkdown(page.doc)).toContain("Importer: Live.");
   expect(cueAttrs(umamiCue.prefix, umamiCue.slot, "hero")).toEqual({});
   expect(cueId(gaCue.prefix, gaCue.slot)).toBe("vs-google-analytics-proof");

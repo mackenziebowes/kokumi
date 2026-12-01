@@ -31,13 +31,13 @@ export function MedianMeter({
           }
         >
           <MeterLabel className="sr-only">Latest full day against the median</MeterLabel>
-          <MeterTrack className="h-1.5 overflow-hidden rounded-full bg-foreground/10">
-            <MeterIndicator className="block h-full rounded-full bg-foreground" />
+          <MeterTrack className="h-1.5 overflow-hidden rounded-full bg-border">
+            <MeterIndicator className="block h-full rounded-full bg-[var(--band-human-ink)]" />
           </MeterTrack>
         </Meter>
         <span
           aria-hidden="true"
-          className="absolute -top-1 h-3.5 w-px bg-foreground"
+          className="absolute -top-1 h-3.5 w-0.5 bg-[var(--band-claimed-ink)]"
           style={{ left: `${tick}%` }}
         />
       </div>

@@ -6,6 +6,7 @@ import { DataTable, type DetailView } from "@/components/data-table.tsx"
 import { PostTable } from "@/components/post-table.tsx"
 import { SectionCards } from "@/components/section-cards.tsx"
 import { SiteHeader } from "@/components/site-header.tsx"
+import { WhatMovedStrip } from "@/components/what-moved-strip.tsx"
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { Board, RangeDays } from "@/lib/aggregate.ts"
@@ -16,45 +17,53 @@ type LoadState = {
   refreshing: boolean
 }
 
+const VIEWS = ["pages", "sources", "agents"] as const
+function initialView(): DetailView {
+  if (typeof window === "undefined") return "pages"
+  const v = new URLSearchParams(window.location.search).get("view") as DetailView | null
+  return v && VIEWS.includes(v) ? v : "pages"
+}
+
+const LOADING = (
+  <div className="grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @4xl/main:grid-cols-4">
+    {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-36 rounded-xl" />)}
+    <Skeleton className="h-80 rounded-xl @xl/main:col-span-2 @4xl/main:col-span-4" />
+  </div>
+)
+
 export function Dashboard() {
   const [days, setDays] = useState<RangeDays>(14)
-  const [view, setView] = useState<DetailView>("pages")
+  const [view, setView] = useState<DetailView>(initialView)
   const [state, setState] = useState<LoadState>({ board: null, error: null, refreshing: true })
 
   useEffect(() => {
-    const controller = new AbortController()
-    void fetch(`/api/board?days=${days}`, { signal: controller.signal })
-      .then(async (response) => {
-        const body = (await response.json()) as Board | { error?: string }
-        if (!response.ok) {
-          const message = "error" in body && body.error ? body.error : `Board request failed (${response.status})`
-          throw new Error(message)
-        }
+    const ac = new AbortController()
+    void fetch(`/api/board?days=${days}`, { signal: ac.signal })
+      .then(async (res) => {
+        const body = (await res.json()) as Board | { error?: string }
+        if (!res.ok) throw new Error("error" in body && body.error ? body.error : `Board request failed (${res.status})`)
         setState({ board: body as Board, error: null, refreshing: false })
       })
-      .catch((error: unknown) => {
-        if (error instanceof DOMException && error.name === "AbortError") return
-        const message = error instanceof Error ? error.message : "Board request failed"
-        setState((current) => ({ ...current, error: message, refreshing: false }))
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return
+        setState((cur) => ({ ...cur, error: err instanceof Error ? err.message : "Board request failed", refreshing: false }))
       })
-    return () => controller.abort()
+    return () => ac.abort()
   }, [days])
 
   const board = state.board
+  const dim = state.refreshing ? "opacity-70" : ""
 
   function onDays(next: RangeDays) {
     setDays(next)
-    setState((current) => ({ ...current, refreshing: true, error: null }))
+    setState((cur) => ({ ...cur, refreshing: true, error: null }))
   }
 
   function onSelect(id: string) {
-    if (id === "overview") {
-      document.getElementById("overview")?.scrollIntoView({ behavior: "smooth", block: "start" })
-      return
-    }
-    if (id === "pages" || id === "sources" || id === "agents") {
-      setView(id)
-      document.getElementById("detail")?.scrollIntoView({ behavior: "smooth", block: "start" })
+    if (id === "overview") document.getElementById("overview")?.scrollIntoView({ behavior: "smooth" })
+    else if (VIEWS.includes(id as DetailView)) {
+      setView(id as DetailView)
+      document.getElementById("detail")?.scrollIntoView({ behavior: "smooth" })
     }
   }
 
@@ -68,7 +77,7 @@ export function Dashboard() {
       }
     >
       <AppSidebar variant="inset" site={board?.site ?? "mackenziebowes.com"} active={view} onSelect={onSelect} />
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <SiteHeader site={board?.site ?? "mackenziebowes.com"} source={board?.source ?? null} refreshing={state.refreshing && board !== null} />
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
@@ -87,35 +96,27 @@ export function Dashboard() {
                       ))}
                     </ul>
                   ) : null}
-                  <div className={state.refreshing ? "opacity-70" : undefined}>
+                  <div className={dim}>
+                    <WhatMovedStrip board={board} />
+                  </div>
+                  <div className={dim}>
                     <SectionCards board={board} />
                   </div>
-                  <div className={`px-4 lg:px-6 ${state.refreshing ? "opacity-70" : ""}`}>
+                  <div className={`px-4 lg:px-6 ${dim}`}>
                     <ChartAreaInteractive board={board} onDays={onDays} />
                   </div>
-                  <div className={`px-4 lg:px-6 ${state.refreshing ? "opacity-70" : ""}`}>
+                  <div className={`px-4 lg:px-6 ${dim}`}>
                     <PostTable posts={board.posts} median={board.medianPeople} />
                   </div>
                   <DataTable board={board} view={view} onView={setView} />
                 </>
               ) : (
-                <Loading />
+                LOADING
               )}
             </div>
           </div>
         </div>
       </SidebarInset>
     </SidebarProvider>
-  )
-}
-
-function Loading() {
-  return (
-    <div className="grid grid-cols-1 gap-4 px-4 lg:px-6 @xl/main:grid-cols-2 @4xl/main:grid-cols-4">
-      {Array.from({ length: 4 }, (_, index) => (
-        <Skeleton key={index} className="h-36 rounded-xl" />
-      ))}
-      <Skeleton className="h-80 rounded-xl @xl/main:col-span-2 @4xl/main:col-span-4" />
-    </div>
   )
 }

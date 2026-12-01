@@ -9,9 +9,12 @@ interface Props {
   path: string;
   indexable: boolean;
   description?: string;
+  surface?: "washi" | "basalt";
+  headerSurface?: "washi" | "basalt";
+  footerFlush?: boolean;
 }
 
-const { title, path, indexable, description } = Astro.props;
+const { title, path, indexable, description, surface = "washi", headerSurface = surface, footerFlush = false } = Astro.props;
 const fullTitle = path === "/" ? "Kokumi" : `${title} · Kokumi`;
 const canonical = new URL(path, Astro.site);
 const markdown = path === "/" ? "/index.md" : `${path}.md`;
@@ -44,11 +47,63 @@ const breadcrumbLd = crumbs.length > 1
     {breadcrumbLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />}
   </head>
   <body>
+    <svg class="pointer-events-none fixed h-0 w-0" aria-hidden="true">
+      <filter id="stone-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch" />
+      </filter>
+      <filter id="paper-grain">
+        <feTurbulence type="fractalNoise" baseFrequency="0.88" numOctaves="4" stitchTiles="stitch" />
+      </filter>
+    </svg>
     <a class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-background focus:px-3 focus:py-2" href="#content">Skip to content</a>
-    <SiteHeader client:load pathname={path} />
-    <main id="content">
+    <SiteHeader client:load pathname={path} surface={headerSurface} />
+    <main id="content" data-surface={surface}>
       <slot />
     </main>
-    <SiteFooter client:load />
+    <SiteFooter client:load flush={footerFlush} />
+    <div id="copy-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <script is:inline>
+      (() => {
+        const timers = new WeakMap();
+        const setCopyState = (btn, block, state, labelText) => {
+          btn.setAttribute("data-copy-state", state);
+          if (block) block.setAttribute("data-copy-state", state);
+          const label = btn.querySelector("[data-copy-label]");
+          if (label) label.textContent = labelText;
+        };
+        document.addEventListener("click", async (e) => {
+          const anchor = e.target instanceof Element ? e.target.closest("[data-copy-anchor]") : null;
+          if (anchor instanceof HTMLElement) {
+            const id = anchor.getAttribute("data-copy-anchor") ?? "";
+            const url = `${window.location.origin}${window.location.pathname}#${id}`;
+            if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(url).catch(() => {});
+            const prev = anchor.textContent ?? "#";
+            anchor.textContent = "✓";
+            window.clearTimeout(timers.get(anchor));
+            timers.set(anchor, window.setTimeout(() => { anchor.textContent = prev; }, 1400));
+            return;
+          }
+          const btn = e.target instanceof Element ? e.target.closest("[data-copy-code]") : null;
+          if (!(btn instanceof HTMLElement)) return;
+          const text = btn.getAttribute("data-copy-code") ?? "";
+          const block = btn.closest("[data-copy-block]");
+          const live = document.getElementById("copy-live");
+          window.clearTimeout(timers.get(btn));
+          try {
+            if (!navigator.clipboard?.writeText) throw new Error("unavailable");
+            await navigator.clipboard.writeText(text);
+            setCopyState(btn, block, "confirmed", "Copied");
+            if (live) live.textContent = "Snippet copied";
+            const objId = btn.getAttribute("data-objective-id");
+            if (objId) window.dispatchEvent(new CustomEvent("kokumi:code-copied", { detail: { id: objId } }));
+            timers.set(btn, window.setTimeout(() => setCopyState(btn, block, "staged", "Copied"), 1600));
+          } catch {
+            setCopyState(btn, block, "failed", "Copy failed");
+            if (live) live.textContent = "Copy failed";
+            timers.set(btn, window.setTimeout(() => setCopyState(btn, block, "idle", "Copy"), 1800));
+          }
+        });
+      })();
+    </script>
   </body>
 </html>

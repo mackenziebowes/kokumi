@@ -40,7 +40,7 @@ export const architecture = {
     },
     {
       title: "People",
-      body: "A page script sends a beacon when JavaScript runs. That beacon is the person count. The reader row keeps the IP, a salted visitor key, rough location, network, and device class. A reader can be forgotten. Whether that storage needs a consent banner is not decided.",
+      body: "A page script sends a beacon when JavaScript runs. That beacon is the person count. Reader views drop raw IPs by default (RAW_IP_OPT_IN=false), compute a daily UTC rotating salted key, and detach city totals into geo_hits. A reader can be forgotten.",
     },
     {
       title: "One site, one database",
