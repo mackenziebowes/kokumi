@@ -1,8 +1,9 @@
 {
-  // Face of one Kokumi site. Separate from the collector Worker. This spike does not deploy it.
+  // Face of one Kokumi site. Separate from the collector Worker. Deploy: bun run deploy
   // Secret (not a var): KOKUMI_READ_TOKEN
-  //   npx wrangler secret put KOKUMI_READ_TOKEN
-  // Without that secret, /api/board serves the bundled fixture and the page says Fixture.
+  //   bunx wrangler secret put KOKUMI_READ_TOKEN
+  // Without that secret, /api/board serves the bundled fixtures and the page says Fixture.
+  // With the secret, KOKUMI_ORIGIN must name the collector, or /api/board answers with a setup error.
   "name": "kokumi-dashboard",
   "main": "worker/index.ts",
   "compatibility_date": "2026-11-30",
@@ -16,6 +17,9 @@
   },
   "vars": {
     "KOKUMI_ORIGIN": "https://www.mackenziebowes.com",
-    "KOKUMI_SITE": "mackenziebowes.com"
+    "KOKUMI_SITE": "mackenziebowes.com",
+    // IANA zone for "today" and post publish days. Match the collector's day: it counts
+    // British Columbia days, which are UTC-7 all year from November 2026. Unset means UTC.
+    "KOKUMI_TIMEZONE": "Etc/GMT+7"
   }
 }

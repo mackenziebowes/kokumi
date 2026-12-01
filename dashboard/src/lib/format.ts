@@ -25,13 +25,24 @@ export function addDays(day: string, delta: number): string {
   return date.toISOString().slice(0, 10)
 }
 
-export function vancouverDay(now: Date): string {
+// The calendar day of `now` in an IANA zone. Defaults to UTC, set by KOKUMI_TIMEZONE.
+export function zonedDay(now: Date, timeZone = "UTC"): string {
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "America/Vancouver",
+    timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(now)
+}
+
+// Returns the zone when the runtime knows it, or null when it is not a valid IANA name.
+export function checkTimeZone(timeZone: string): string | null {
+  try {
+    new Intl.DateTimeFormat("en-CA", { timeZone })
+    return timeZone
+  } catch {
+    return null
+  }
 }
 
 export function formatDay(day: string): string {

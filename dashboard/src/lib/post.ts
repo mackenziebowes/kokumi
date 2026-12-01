@@ -1,4 +1,4 @@
-import { addDays, parseDay, vancouverDay } from "./format.ts"
+import { addDays, parseDay, zonedDay } from "./format.ts"
 
 export const POST_LABELS = ["post", "product", "offer"] as const
 export type PostLabel = (typeof POST_LABELS)[number]
@@ -40,10 +40,10 @@ const OFFSET: Record<CheckpointName, number> = { day1: 0, day7: 6, day30: 29 }
 
 type DayRow = { path: string; day: string; n: number }
 
-export function publishState(publishedAt: string): PublishState {
+export function publishState(publishedAt: string, timeZone = "UTC"): PublishState {
   const instant = new Date(publishedAt)
   if (Number.isNaN(instant.getTime())) return { state: "undated" }
-  return { state: "dated", day: vancouverDay(instant) }
+  return { state: "dated", day: zonedDay(instant, timeZone) }
 }
 
 export function againstMedian(people: number, median: number): MedianMark {
@@ -79,6 +79,7 @@ export function scorePosts(
   posts: readonly Post[],
   counts: { from?: string; beacon_by_day: DayRow[] },
   medianPeople: number,
+  timeZone = "UTC",
 ): PostScore[] {
   const span = countsSpan(counts)
   const people = new Map<string, number>()
@@ -87,7 +88,7 @@ export function scorePosts(
     people.set(key, (people.get(key) ?? 0) + countOf(row.n))
   }
   return posts.map((post) => {
-    const publish = publishState(post.publishedAt)
+    const publish = publishState(post.publishedAt, timeZone)
     const onDay = (day: string) => people.get(`${post.path}\0${day}`) ?? 0
     const at = (name: CheckpointName) => checkpoint(name, publish, span, onDay, medianPeople)
     return { ...post, publish, day1: at("day1"), day7: at("day7"), day30: at("day30") }

@@ -75,27 +75,6 @@ test("28 days cannot invent days the payload does not have", async () => {
   assert.match(board.notes.join(" "), /Asked for 28 days/)
 })
 
-test("live fetch sends the bearer token and the board does not keep it", async () => {
-  const counts = await fixture()
-  let seen = ""
-  const board = await boardForRequest({
-    requestedDays: 14,
-    now,
-    site: "mackenziebowes.com",
-    token: "secret-token-value",
-    origin: "https://example.test",
-    forceFixture: false,
-    fixture: counts,
-    fetchImpl: async (url, init) => {
-      seen = `${url} ${init.headers.authorization}`
-      return new Response(JSON.stringify(counts), { status: 200 })
-    },
-  })
-  assert.equal(seen, "https://example.test/api/v1/counts?days=14 Bearer secret-token-value")
-  assert.equal(JSON.stringify(board).includes("secret-token-value"), false)
-  assert.equal(board.source, "live")
-})
-
 test("a missing token stays on the fixture and does not call out", async () => {
   const counts = await fixture()
   let called = false

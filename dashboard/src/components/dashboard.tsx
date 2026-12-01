@@ -76,9 +76,9 @@ export function Dashboard() {
         } as CSSProperties
       }
     >
-      <AppSidebar variant="inset" site={board?.site ?? "mackenziebowes.com"} active={view} onSelect={onSelect} />
+      <AppSidebar variant="inset" site={board?.site ?? ""} active={view} onSelect={onSelect} />
       <SidebarInset className="min-w-0">
-        <SiteHeader site={board?.site ?? "mackenziebowes.com"} source={board?.source ?? null} refreshing={state.refreshing && board !== null} />
+        <SiteHeader site={board?.site ?? ""} source={board?.source ?? null} refreshing={state.refreshing && board !== null} />
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="@container/main flex flex-1 flex-col gap-2">
             <div className="flex flex-col gap-4 py-4 md:gap-6 md:py-6">
@@ -106,7 +106,7 @@ export function Dashboard() {
                     <ChartAreaInteractive board={board} onDays={onDays} />
                   </div>
                   <div className={`px-4 lg:px-6 ${dim}`}>
-                    <PostTable posts={board.posts} median={board.medianPeople} />
+                    <PostTable posts={board.posts} median={board.medianPeople} timeZone={board.timeZone} />
                   </div>
                   <DataTable board={board} view={view} onView={setView} />
                 </>

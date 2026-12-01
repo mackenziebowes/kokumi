@@ -1,35 +1,12 @@
 import { breakdown } from "./breakdown.ts"
 import { daySeries } from "./day-series.ts"
-import { addDays, formatDay, formatRange, vancouverDay } from "./format.ts"
+import { unavailable, type Feed, type HealthReport, type PrivacyReport } from "./feeds.ts"
+import { addDays, formatDay, formatRange, zonedDay } from "./format.ts"
 import { scorePosts, type Post, type PostScore } from "./post.ts"
 
-export type EdgeRow = {
-  path: string
-  kind: string
-  ref: string
-  referrer_host: string
-  audience: string
-  operator: string
-  product: string
-  n: number
-}
+import type { Counts } from "./counts.ts"
 
-export type BeaconRow = {
-  path: string
-  ref: string
-  referrer_host: string
-  n: number
-}
-
-export type BeaconDayRow = BeaconRow & { day: string }
-
-export type Counts = {
-  from?: string
-  note?: string
-  edge: EdgeRow[]
-  beacon: BeaconRow[]
-  beacon_by_day: BeaconDayRow[]
-}
+export type { BeaconDayRow, BeaconRow, Counts, EdgeRow } from "./counts.ts"
 
 export type PageRow = {
   path: string
@@ -82,6 +59,9 @@ export type Board = {
   tags: SourceRow[]
   agentProducts: AgentRow[]
   posts: PostScore[]
+  health: Feed<HealthReport>
+  privacy: Feed<PrivacyReport>
+  timeZone: string
 }
 
 export const RANGE_DAYS = [7, 14, 28] as const
@@ -99,18 +79,22 @@ export function boardFromCounts(
     source: "fixture" | "live"
     site: string
     posts?: Post[]
+    health?: Feed<HealthReport>
+    privacy?: Feed<PrivacyReport>
+    timeZone?: string
   },
 ): Board {
+  const timeZone = options.timeZone ?? "UTC"
   const requestedDays = rangeDays(options.requestedDays)
   const daysInPayload = counts.beacon_by_day.map((row) => row.day).filter(Boolean).sort()
-  const payloadFrom = counts.from || daysInPayload[0] || vancouverDay(options.now)
+  const payloadFrom = counts.from || daysInPayload[0] || zonedDay(options.now, timeZone)
   const payloadTo = daysInPayload.at(-1) || payloadFrom
   const askedFrom = addDays(payloadTo, -(requestedDays - 1))
   const seriesFrom = askedFrom > payloadFrom ? askedFrom : payloadFrom
   const seriesTo = payloadTo
   const totalsMatchSeries = seriesFrom === payloadFrom
   const shortfall = askedFrom < payloadFrom
-  const today = vancouverDay(options.now)
+  const today = zonedDay(options.now, timeZone)
   const { series, people, medianPeople, latestCompletePoint, partialPoint } = daySeries(
     counts.beacon_by_day,
     seriesFrom,
@@ -118,7 +102,7 @@ export function boardFromCounts(
     today,
   )
   const { agents, pages, referrers, tags, agentProducts } = breakdown(counts)
-  const posts = scorePosts(options.posts ?? [], counts, medianPeople)
+  const posts = scorePosts(options.posts ?? [], counts, medianPeople, timeZone)
 
   const notes: string[] = []
   if (!totalsMatchSeries) {
@@ -157,5 +141,8 @@ export function boardFromCounts(
     tags,
     agentProducts,
     posts,
+    health: options.health ?? unavailable("Health was not requested"),
+    privacy: options.privacy ?? unavailable("Privacy was not requested"),
+    timeZone,
   }
 }

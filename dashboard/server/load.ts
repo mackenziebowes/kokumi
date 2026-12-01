@@ -2,38 +2,32 @@ import { readFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 
 import type { Counts } from "../src/lib/aggregate.ts"
-import { parsePosts, type Post } from "../src/lib/post.ts"
+import { parseHealth, parsePrivacy } from "../src/lib/feeds.ts"
+import { parsePosts } from "../src/lib/post.ts"
+import { readConfig } from "./config.ts"
 import { boardForRequest } from "./source.ts"
 
-const fixturePath = fileURLToPath(new URL("../fixtures/counts14.json", import.meta.url))
-const postsPath = fileURLToPath(new URL("../fixtures/posts.json", import.meta.url))
+const json = (name: string) =>
+  readFile(fileURLToPath(new URL(`../fixtures/${name}`, import.meta.url)), "utf8").then((text) => JSON.parse(text) as unknown)
 
-let fixturePromise: Promise<Counts> | undefined
-let postsPromise: Promise<Post[]> | undefined
+let fixturesPromise: ReturnType<typeof loadFixtures> | undefined
 
-function fixture(): Promise<Counts> {
-  fixturePromise ??= readFile(fixturePath, "utf8").then((text) => JSON.parse(text) as Counts)
-  return fixturePromise
+async function loadFixtures() {
+  const [counts, posts, health, privacy] = await Promise.all(
+    ["counts14.json", "posts.json", "health.json", "privacy.json"].map(json),
+  )
+  return {
+    fixture: counts as Counts,
+    posts: parsePosts(posts),
+    fixtureHealth: parseHealth(health),
+    fixturePrivacy: parsePrivacy(privacy),
+  }
 }
 
-function posts(): Promise<Post[]> {
-  postsPromise ??= readFile(postsPath, "utf8").then((text) => parsePosts(JSON.parse(text)))
-  return postsPromise
-}
-
-// Local dev and `vite preview`. Reads KOKUMI_READ_TOKEN from the process environment.
-// With no token, or with KOKUMI_USE_FIXTURE=1, the bundled fixture is the data.
+// Local dev and `vite preview`. Reads KOKUMI_* from the process environment.
+// With no token, or with KOKUMI_USE_FIXTURE=1, the bundled fixtures are the data.
 export async function loadBoard(requestedDays: number) {
-  const token = process.env.KOKUMI_READ_TOKEN
-  const site = process.env.KOKUMI_SITE || "mackenziebowes.com"
-  return boardForRequest({
-    requestedDays,
-    now: new Date(),
-    site,
-    token,
-    origin: process.env.KOKUMI_ORIGIN,
-    forceFixture: process.env.KOKUMI_USE_FIXTURE === "1" || !token?.trim(),
-    fixture: await fixture(),
-    posts: await posts(),
-  })
+  const config = readConfig(process.env)
+  fixturesPromise ??= loadFixtures()
+  return boardForRequest({ requestedDays, now: new Date(), ...config, ...(await fixturesPromise) })
 }

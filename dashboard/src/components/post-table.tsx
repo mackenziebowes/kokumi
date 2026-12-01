@@ -10,14 +10,11 @@ import {
 import { formatCount, formatDay, formatNumber, vsMedianLabel } from "@/lib/format.ts"
 import type { Checkpoint, PostLabel, PostScore } from "@/lib/post.ts"
 
-const vancouverTime = new Intl.DateTimeFormat("en-GB", {
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-  timeZone: "America/Vancouver",
-})
+function clock(iso: string, timeZone: string): string {
+  return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }).format(new Date(iso))
+}
 
-export function PostTable({ posts, median }: { posts: PostScore[]; median: number }) {
+export function PostTable({ posts, median, timeZone }: { posts: PostScore[]; median: number; timeZone: string }) {
   if (posts.length === 0) return null
   return (
     <section className="flex flex-col gap-3" aria-labelledby="posts-heading">
@@ -26,7 +23,7 @@ export function PostTable({ posts, median }: { posts: PostScore[]; median: numbe
           Posts
         </h2>
         <p className="text-sm text-muted-foreground">
-          Each row is a record: path, title, publish time and one label. Day 1 is the Vancouver day of that
+          Each row is a record: path, title, publish time and one label. Day 1 is the {timeZone} day of that
           time. Day 7 and day 30 are 6 and 29 days later. People are the beacon for that path on that day,
           against the median of full days in this range ({formatCount(median)}). Outside means that
           day is not in the counts payload. Zero means the day is in the payload and the beacon counted no one.
@@ -51,7 +48,7 @@ export function PostTable({ posts, median }: { posts: PostScore[]; median: numbe
                 <TableCell>{post.title}</TableCell>
                 <TableCell className="font-mono text-xs whitespace-nowrap">{post.path}</TableCell>
                 <TableCell>
-                  <Published post={post} />
+                  <Published post={post} timeZone={timeZone} />
                 </TableCell>
                 <TableCell>
                   <Badge variant="outline">{labelText(post.label)}</Badge>
@@ -74,13 +71,13 @@ export function PostTable({ posts, median }: { posts: PostScore[]; median: numbe
   )
 }
 
-function Published({ post }: { post: PostScore }) {
+function Published({ post, timeZone }: { post: PostScore; timeZone: string }) {
   if (post.publish.state === "undated") return <span>No publish day</span>
-  const time = vancouverTime.format(new Date(post.publishedAt))
+  const time = clock(post.publishedAt, timeZone)
   return (
     <span className="block whitespace-nowrap">
       {formatDay(post.publish.day)}
-      <span className="block text-xs text-muted-foreground">{time} Vancouver</span>
+      <span className="block text-xs text-muted-foreground">{time} {timeZone}</span>
     </span>
   )
 }

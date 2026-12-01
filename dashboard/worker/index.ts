@@ -1,24 +1,30 @@
 import fixture from "../fixtures/counts14.json" with { type: "json" }
+import healthFixture from "../fixtures/health.json" with { type: "json" }
 import postsFixture from "../fixtures/posts.json" with { type: "json" }
+import privacyFixture from "../fixtures/privacy.json" with { type: "json" }
 
 import type { Counts } from "../src/lib/aggregate.ts"
+import { parseHealth, parsePrivacy } from "../src/lib/feeds.ts"
 import { parsePosts } from "../src/lib/post.ts"
-import { boardForRequest } from "../server/source.ts"
+import { readConfig, type DashboardVars } from "../server/config.ts"
+import { boardForRequest, SetupError } from "../server/source.ts"
 
-const posts = parsePosts(postsFixture)
+const fixtures = {
+  fixture: fixture as Counts,
+  posts: parsePosts(postsFixture),
+  fixtureHealth: parseHealth(healthFixture),
+  fixturePrivacy: parsePrivacy(privacyFixture),
+}
 
-// Separate Worker for the dashboard. Not part of the collector, and not deployed by this spike.
-// Secret: KOKUMI_READ_TOKEN (wrangler secret put KOKUMI_READ_TOKEN).
-// Vars: KOKUMI_ORIGIN, KOKUMI_SITE. Set KOKUMI_USE_FIXTURE=1 to ignore the secret and serve the fixture.
+// Separate Worker for the dashboard. Not part of the collector.
+// Secret: KOKUMI_READ_TOKEN (bunx wrangler secret put KOKUMI_READ_TOKEN).
+// Vars: KOKUMI_ORIGIN, KOKUMI_SITE, KOKUMI_TIMEZONE (IANA name, default UTC).
+// Set KOKUMI_USE_FIXTURE=1 to ignore the secret and serve the fixtures.
 interface AssetBinding {
   fetch(input: Request): Promise<Response>
 }
 
-export interface DashboardEnv {
-  KOKUMI_READ_TOKEN?: string
-  KOKUMI_ORIGIN?: string
-  KOKUMI_SITE?: string
-  KOKUMI_USE_FIXTURE?: string
+export interface DashboardEnv extends DashboardVars {
   ASSETS: AssetBinding
 }
 
@@ -40,16 +46,12 @@ async function boardResponse(url: URL, env: DashboardEnv): Promise<Response> {
     const board = await boardForRequest({
       requestedDays: Number(url.searchParams.get("days") ?? "14"),
       now: new Date(),
-      site: env.KOKUMI_SITE || "mackenziebowes.com",
-      token: env.KOKUMI_READ_TOKEN,
-      origin: env.KOKUMI_ORIGIN,
-      forceFixture: env.KOKUMI_USE_FIXTURE === "1" || !env.KOKUMI_READ_TOKEN?.trim(),
-      fixture: fixture as Counts,
-      posts,
+      ...readConfig(env),
+      ...fixtures,
     })
     return Response.json(board, { headers: { "cache-control": "no-store" } })
   } catch (error) {
     const message = error instanceof Error ? error.message : "Board request failed"
-    return Response.json({ error: message }, { status: 502 })
+    return Response.json({ error: message }, { status: error instanceof SetupError ? 500 : 502 })
   }
 }

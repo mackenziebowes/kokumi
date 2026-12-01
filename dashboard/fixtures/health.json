@@ -1,0 +1,14 @@
+{
+  "note": "Fixture in the shape of /api/v1/health (src/read/health.rs). The canary runs the same 5 classifier vectors; the gauge numbers are examples.",
+  "canary": { "ok": true, "checked": 5, "failures": [] },
+  "limits": {
+    "level": "ok",
+    "dropped_writes": 0,
+    "last_drop_reason": null,
+    "gauges": [
+      { "resource": "d1_writes_today", "used": 1840, "limit": 100000, "pct": 1, "level": "ok" },
+      { "resource": "d1_storage_bytes", "used": 6291456, "limit": 524288000, "pct": 1, "level": "ok" },
+      { "resource": "worker_requests_est", "used": 2310, "limit": 100000, "pct": 2, "level": "ok" }
+    ]
+  }
+}

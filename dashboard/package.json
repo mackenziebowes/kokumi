@@ -8,7 +8,11 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test server/aggregate.test.ts server/post.test.ts server/post-fixture.test.ts server/post-live.test.ts server/what-moved.test.ts"
+    "test": "bun test",
+    "deploy": "bun run build && bunx wrangler deploy",
+    "lint:css": "bun ../tools/lint-css.ts",
+    "lint:font": "bun ../tools/lint-font-floor.ts",
+    "lint:contrast": "bun test ../site/src/domain/contrast.test.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -1,0 +1,13 @@
+{
+  "note": "Fixture in the shape of /api/v1/privacy with RAW_IP_OPT_IN unset. Row text is copied from src/privacy.rs.",
+  "config": { "raw_ip_opt_in": false },
+  "rows": [
+    { "name": "Edge counts", "keeps": "Day, path, kind (page/twin/llms.txt), tag, referring host, caller class.", "omits": "No IP, no user-agent text, no cookie, no id. IP list check runs in memory only." },
+    { "name": "Same-site clicks", "keeps": "Day, destination path, source path on this site, count.", "omits": "No host, no query, no fragment, nothing about the visitor." },
+    { "name": "Beacon totals", "keeps": "Day, path, tag, referring host, count when the script runs.", "omits": "No IP, no user-agent text, no cookie, no id." },
+    { "name": "Daily geo totals", "keeps": "Day, country, region, city, count in an unlinked daily table.", "omits": "No path, no timestamp, no IP, no visitor key, no link to views." },
+    { "name": "Reader views", "keeps": "Daily key, country, device class (phone/desktop), screen/language, path, tag, referring host, time, dwell, scroll, memory view id.", "omits": "No raw IP, no cookie, no user-agent text, no region/city, no ASN/network, and no cross-day key." },
+    { "name": "Component events", "keeps": "Page-load id, day, path, component, area, section, interaction, count, ms.", "omits": "No new id, no IP, no cookie." },
+    { "name": "Tool calls", "keeps": "Day, time, tool, typed site name, outcome, verdict, Turnstile, caller, daily key, country.", "omits": "No IP stored; IP is used only in memory for rate limiting." }
+  ]
+}

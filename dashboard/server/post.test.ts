@@ -3,10 +3,11 @@ import test from "node:test"
 
 import { againstMedian, checkpoint, countsSpan, parsePosts, publishState, scorePosts } from "../src/lib/post.ts"
 
-test("publish time becomes the Vancouver day, or undated", () => {
+test("publish time becomes the day in the configured zone, or undated", () => {
   assert.deepEqual(publishState("nope"), { state: "undated" })
-  assert.deepEqual(publishState("2026-11-18T06:30:00.000Z"), { state: "dated", day: "2026-11-17" })
-  assert.deepEqual(publishState("2026-11-18T08:30:00.000Z"), { state: "dated", day: "2026-11-18" })
+  assert.deepEqual(publishState("2026-11-18T06:30:00.000Z", "Etc/GMT+8"), { state: "dated", day: "2026-11-17" })
+  assert.deepEqual(publishState("2026-11-18T08:30:00.000Z", "Etc/GMT+8"), { state: "dated", day: "2026-11-18" })
+  assert.deepEqual(publishState("2026-11-18T06:30:00.000Z"), { state: "dated", day: "2026-11-18" })
 })
 
 test("an undated publish does not read counts", () => {
