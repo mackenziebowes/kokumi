@@ -27,7 +27,7 @@ export const architecture = {
   flow: [
     ["Page, .md, or llms.txt", "Worker", "D1 edge row"],
     ["Page script", "Beacon", "D1 reader row"],
-    ["D1", "Read API", "Local dashboard, not deployed"],
+    ["D1", "Read API", "Self-hosted dashboard Worker"],
   ],
   steps: [
     {
@@ -48,7 +48,7 @@ export const architecture = {
     },
     {
       title: "The read API",
-      body: "JSON routes return counts, hits, views, links, internal clicks, and tools to a caller that sends the read token. The dashboard that draws those totals is a local spike. It is not deployed, and the token stays off the page.",
+      body: "JSON routes return counts, hits, views, links, internal clicks, and tools to a caller that sends the read token. The self-hosted dashboard Worker in dashboard/ draws those totals server-side so the token stays off the page.",
     },
   ],
 };
