@@ -23,10 +23,8 @@ const them: Record<CriterionId, ReturnType<typeof cited>> = {
     "The homepage says Plausible does not use cookies or persistent identifiers, and that no cookie banner is needed.",
     [home],
   ),
-  hosted: cited(
-    "Hosted in the EU, or Community Edition on a server you run. Community Edition is AGPL and is published twice a year, behind the cloud release.",
-    [home, ce],
-  ),
+  selfhost: cited("AGPL Community Edition published twice a year behind Cloud; run on your own server.", [ce]),
+  hosted: cited("Managed hosting in the EU.", [home]),
   sites: cited(
     "Cloud is the managed product and the homepage shows plans for more than one site. Community Edition is an install you run.",
     [home, ce],
@@ -54,6 +52,7 @@ export const plausibleDoc = {
     vsRow("screen", "dashboard", them.screen, "split"),
     vsRow("goals", "goals", them.goals, "split"),
     vsRow("privacy", "privacy", them.privacy, "split"),
+    vsRow("selfhost", "self-hosting", them.selfhost, "kokumi"),
     vsRow("hosted", "hosted", them.hosted, "them"),
     vsRow("sites", "multi-site", them.sites, "them"),
     vsRow("history", "import", them.history, "split"),

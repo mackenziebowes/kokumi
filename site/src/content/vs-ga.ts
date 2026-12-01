@@ -22,10 +22,8 @@ const them: Record<CriterionId, ReturnType<typeof cited>> = {
     "The JavaScript tags set first-party cookies _ga and _ga_ plus the measurement id, for 2 years by default, to distinguish users and sessions. Consent mode is separate and does not include a banner. With analytics_storage denied, those cookies are not read or written, and cookieless pings can still be sent.",
     [cookies, consent],
   ),
-  hosted: cited(
-    "The about page presents Google Analytics as Google's product, alongside Google Ads, Search Ads 360, Display & Video 360, Google Cloud, and Search Console.",
-    [about],
-  ),
+  selfhost: cited("Closed-source hosted service; cannot be self-hosted.", [about]),
+  hosted: cited("Hosted by Google with Google Ads, Search Ads 360, Google Cloud, and Search Console.", [about]),
   sites: cited("The about page describes measurement across sites and apps.", [about]),
   history: cited(
     "There is nothing to import into. Umami's features page lists an import from Google Analytics. Kokumi's importer does not.",
@@ -66,6 +64,7 @@ export const gaDoc = {
     vsRow("screen", "dashboard", them.screen, "split"),
     vsRow("goals", "goals", them.goals, "them"),
     vsRow("privacy", "privacy", them.privacy, "kokumi"),
+    vsRow("selfhost", "self-hosting", them.selfhost, "kokumi"),
     vsRow("hosted", "hosted", them.hosted, "them"),
     vsRow("sites", "multi-site", them.sites, "them"),
     vsRow("history", "import", them.history, "them"),
