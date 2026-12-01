@@ -51,7 +51,7 @@ export function VsDecisionBox({
         <h2 className="font-heading text-base font-semibold text-[var(--sumi)]">
           Switch to Kokumi if
         </h2>
-        <p className="text-sm leading-6 text-[var(--sumi)]">{doc.summary}</p>
+        <p className="text-sm leading-6 text-[var(--sumi)]">{doc.switchTo}</p>
         <p className="border-t border-border/60 pt-2.5 text-xs leading-5 text-[var(--sumi-muted)]">
           {registryRule}
         </p>

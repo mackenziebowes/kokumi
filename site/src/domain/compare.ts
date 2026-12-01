@@ -27,6 +27,7 @@ export type VsDoc = {
   description: string;
   summary: string;
   stay: string;
+  switchTo: string;
   rows: CompareRow[];
   faqs: VsFaq[];
   giveUp?: Sourced[];

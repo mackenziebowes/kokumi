@@ -34,19 +34,21 @@ const them: Record<CriterionId, ReturnType<typeof cited>> = {
 export const umamiDoc = {
   path: "/vs/umami",
   name: "Umami",
-  description: "How Kokumi compares with Umami: crawlers and IP checks, and the dashboard Umami already has.",
+  description: "Edge AI crawlers, Markdown twins, and $0 Cloudflare self-hosting vs Umami's classic visitor dashboard.",
   summary:
-    "Umami is the closer product if you want a dashboard you can open today. It has realtime numbers, goals, funnels, revenue, UTM links, share links, email reports, teams, and a cloud or self-hosted install. It drops bot hits by default, and that check is the user agent. Kokumi is the edge count asked for in Umami issue 4815, including markdown twins, with agents checked against published IP lists. The screen for those counts is still in progress.",
-  stay: "Stay with Umami if you need the dashboard, the goals, and the reports this week. Kokumi does not ship those. Switch only if the missing piece is the crawler record.",
+    "Umami drops bots by default using user-agent checks and only sees requests that run JavaScript. Kokumi counts people and edge requests on your own Cloudflare Worker and D1 at $0 SaaS cost, verifying AI crawlers against published IP lists and shipping a self-hosted dashboard and CLI.",
+  stay: "You need multi-site team workspaces, conversion funnels, revenue tracking, public share links, or scheduled email reports today without building custom Worker routes.",
+  switchTo:
+    "You want what Umami issue 4815 asks for: IP-verified AI crawlers alongside Markdown twin and llms.txt counts, a $0 Cloudflare Worker + D1 self-hosted dashboard, and a JSON CLI built for coding agents (`kokumi import umami` brings your daily history over).",
   rows: [
     vsRow("ai", "ai-traffic", them.ai, "kokumi"),
     vsRow("markdown", "edge-analytics", them.markdown, "kokumi"),
-    vsRow("screen", "dashboard", them.screen, "them"),
-    vsRow("goals", "goals", them.goals, "them"),
-    vsRow("privacy", "privacy", them.privacy, "them"),
+    vsRow("screen", "dashboard", them.screen, "split"),
+    vsRow("goals", "goals", them.goals, "split"),
+    vsRow("privacy", "privacy", them.privacy, "split"),
     vsRow("hosted", "hosted", them.hosted, "them"),
     vsRow("sites", "multi-site", them.sites, "them"),
-    vsRow("history", "import", them.history, "them"),
+    vsRow("history", "import", them.history, "split"),
     vsRow("links", "campaign-links", them.links, "them"),
     vsRow("scorecard", "post-scorecard", them.scorecard, "split"),
   ],

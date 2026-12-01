@@ -42,19 +42,21 @@ const them: Record<CriterionId, ReturnType<typeof cited>> = {
 export const plausibleDoc = {
   path: "/vs/plausible",
   name: "Plausible",
-  description: "How Kokumi compares with Plausible: crawler requests versus clicks from AI assistants.",
+  description: "Edge AI crawler verification, Markdown twin counts, and $0 Cloudflare self-hosting vs Plausible.",
   summary:
-    "Plausible is a hosted, privacy-friendly dashboard, with a Community Edition you can run yourself. It keeps human visits, filters crawlers out, and groups clicks from AI assistants. It does not keep the crawler requests. Kokumi counts those requests at the edge and checks the IP against the operator's published list. Kokumi has no hosted service, and its dashboard is not deployed.",
-  stay: "Stay with Plausible if you want someone else to run it, a one-page dashboard, and goals you can use now. Stay on Community Edition if you want to self-host under the AGPL on your own server. Kokumi fits when you want the crawler counts on your Cloudflare account and you can wait on the screen.",
+    "Plausible tracks human script visits and filters crawlers out, grouping AI assistant clicks without keeping crawler reads. Kokumi counts people and edge bots on your own Cloudflare Worker and D1, ships a self-hosted dashboard and JSON CLI, and verifies crawler IPs against operator lists.",
+  stay: "You want managed EU SaaS hosting, multi-site team plans, or funnels without deploying anything to Cloudflare yourself, and Plausible Community Edition's semi-annual AGPL releases fit your workflow.",
+  switchTo:
+    "You want $0 MIT self-hosting on your own Cloudflare Worker + D1, IP-verified AI crawler and Markdown twin counts in one self-hosted dashboard, and a CLI for agents (`kokumi import plausible` brings your daily history over).",
   rows: [
     vsRow("ai", "ai-traffic", them.ai, "split"),
     vsRow("markdown", "edge-analytics", them.markdown, "kokumi"),
-    vsRow("screen", "dashboard", them.screen, "them"),
-    vsRow("goals", "goals", them.goals, "them"),
-    vsRow("privacy", "privacy", them.privacy, "them"),
+    vsRow("screen", "dashboard", them.screen, "split"),
+    vsRow("goals", "goals", them.goals, "split"),
+    vsRow("privacy", "privacy", them.privacy, "split"),
     vsRow("hosted", "hosted", them.hosted, "them"),
     vsRow("sites", "multi-site", them.sites, "them"),
-    vsRow("history", "import", them.history, "them"),
+    vsRow("history", "import", them.history, "split"),
     vsRow("links", "campaign-links", them.links, "them"),
     vsRow("scorecard", "post-scorecard", them.scorecard, "split"),
   ],

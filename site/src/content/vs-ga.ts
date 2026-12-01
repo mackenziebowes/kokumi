@@ -44,10 +44,12 @@ const them: Record<CriterionId, ReturnType<typeof cited>> = {
 export const gaDoc = {
   path: "/vs/google-analytics",
   name: "Google Analytics",
-  description: "How Kokumi compares with Google Analytics, including the Google tools you would give up.",
+  description: "Cookie-free Cloudflare edge analytics and AI crawler proof vs Google Analytics.",
   summary:
-    "Google Analytics is Google's hosted measurement product. The website tag is JavaScript, and by default it sets first-party cookies to tell users and sessions apart. It connects to the advertising and publisher tools Google lists on the Analytics page. Kokumi does not replace that. It counts people and agents on your Cloudflare account, and it does not send conversions to Google Ads.",
-  stay: "Stay if you bid in Google Ads, build audiences from Analytics, or rely on key events and the advertising reports. You would give those up, and you would give up a finished reporting product. Kokumi drops raw IPs by default (RAW_IP_OPT_IN=false) and detaches geo totals, though compliance decisions still stay on your own legal assessment.",
+    "Google Analytics ties JS browser tracking and 2-year _ga cookies into Google Ads and publisher suites. Kokumi counts people and AI crawlers on your own Cloudflare Worker + D1 at $0 SaaS cost, with a live self-hosted dashboard and zero cookies.",
+  stay: "You bid in Google Ads, build ad audiences, or rely on cross-platform app+web attribution and Search Console linking inside Google's suite.",
+  switchTo:
+    "You want cookie-free analytics on your own Cloudflare account with IP-verified AI crawler and Markdown twin counts, a live self-hosted dashboard, and a CLI for agents. Kokumi drops raw IPs by default (RAW_IP_OPT_IN=false) and detaches geo totals, though compliance decisions stay on your own legal assessment.",
   giveUp: [
     cited(
       "Key events turned into Google Ads conversions, and the Advertising reports that credit touchpoints.",
@@ -61,9 +63,9 @@ export const gaDoc = {
   rows: [
     vsRow("ai", "ai-traffic", them.ai, "kokumi"),
     vsRow("markdown", "edge-analytics", them.markdown, "kokumi"),
-    vsRow("screen", "dashboard", them.screen, "them"),
+    vsRow("screen", "dashboard", them.screen, "split"),
     vsRow("goals", "goals", them.goals, "them"),
-    vsRow("privacy", "privacy", them.privacy, "split"),
+    vsRow("privacy", "privacy", them.privacy, "kokumi"),
     vsRow("hosted", "hosted", them.hosted, "them"),
     vsRow("sites", "multi-site", them.sites, "them"),
     vsRow("history", "import", them.history, "them"),

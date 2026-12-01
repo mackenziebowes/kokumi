@@ -14,7 +14,20 @@ function kokumiBlock(key: string): string[] {
 }
 
 export function comparisonMarkdown(doc: VsDoc): string {
-  const lines = [registryRule, "", doc.summary, "", doc.stay, ""];
+  const lines = [
+    registryRule,
+    "",
+    doc.summary,
+    "",
+    `## Stay on ${doc.name} if`,
+    "",
+    doc.stay,
+    "",
+    "## Switch to Kokumi if",
+    "",
+    doc.switchTo,
+    "",
+  ];
   if (doc.giveUp?.length) {
     lines.push("## What you give up", "");
     for (const item of doc.giveUp) {
