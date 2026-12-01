@@ -11,8 +11,8 @@ export function CtaBand({ audience = "default", currentPath }: { audience?: CtaA
     : { href: secondary.href, label: secondary.label, event: secondary.event };
   return (
     <aside className="mt-12 flex flex-wrap items-center gap-3 border-t border-border pt-6">
-      <PrimaryCta audience={audience} />
-      <Button variant="ghost" asChild>
+      <PrimaryCta audience={audience} className="rounded-none" />
+      <Button variant="ghost" className="rounded-none" asChild>
         <a href={alt.href} {...eventAttrs({ name: alt.event, label: alt.label })}>
           {alt.label}
         </a>
