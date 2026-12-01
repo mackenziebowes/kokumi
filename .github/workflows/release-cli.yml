@@ -1,0 +1,70 @@
+name: Release Kokumi CLI
+
+on:
+  push:
+    tags:
+      - 'cli-v*'
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-latest
+            archive: kokumi-linux-x86_64.tar.gz
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            archive: kokumi-linux-arm64.tar.gz
+          - target: x86_64-apple-darwin
+            os: macos-latest
+            archive: kokumi-macos-x86_64.tar.gz
+          - target: aarch64-apple-darwin
+            os: macos-latest
+            archive: kokumi-macos-arm64.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Run CLI tests on host
+        run: cargo test --manifest-path cli/Cargo.toml --locked
+      - name: Build release binary
+        run: cargo build --manifest-path cli/Cargo.toml --locked --release --target ${{ matrix.target }}
+      - name: Package tarball
+        run: |
+          mkdir -p dist
+          cp "cli/target/${{ matrix.target }}/release/kokumi" dist/kokumi
+          tar -C dist -czf "${{ matrix.archive }}" kokumi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.archive }}
+          path: ${{ matrix.archive }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: sigstore/cosign-installer@v3
+      - name: Generate and sign SHA256SUMS
+        working-directory: artifacts
+        run: |
+          sha256sum *.tar.gz > SHA256SUMS
+          cosign sign-blob --yes --output-signature SHA256SUMS.sig --output-certificate SHA256SUMS.pem SHA256SUMS
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/*.tar.gz
+            artifacts/SHA256SUMS
+            artifacts/SHA256SUMS.sig
+            artifacts/SHA256SUMS.pem

@@ -43,6 +43,8 @@ function excluded(rel: string): boolean {
 const files = new Set<string>();
 const ts = (rel: string) => rel.endsWith(".ts") || rel.endsWith(".tsx");
 walk(join(root, "src"), (rel) => rel.endsWith(".rs"), files);
+walk(join(root, "cli/src"), (rel) => rel.endsWith(".rs"), files);
+walk(join(root, "cli/tests"), (rel) => rel.endsWith(".rs"), files);
 walk(join(root, "dashboard/src"), (rel) => ts(rel) && !rel.startsWith("dashboard/src/components/ui/"), files);
 walk(join(root, "dashboard/server"), (rel) => rel.endsWith(".ts"), files);
 walk(join(root, "tools"), (rel) => rel.endsWith(".ts"), files);
