@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { Breadcrumbs } from "../components/route-lists";
+import { InsideHeader } from "../components/inside-header";
 import { PricingPage } from "../components/pricing-page";
 import { pricingDescription, pricingFaqs, pricingPath } from "../content/pricing";
 import { routeByPath } from "../content/routes";
@@ -20,10 +20,14 @@ const faqLd = {
 ---
 
 <Base title={route.title} path={route.path} indexable={route.indexable} description={pricingDescription}>
-  <article class="mx-auto w-full max-w-3xl px-4 py-10">
+  <article class="mx-auto w-full max-w-5xl px-4 py-10">
     <script type="application/ld+json" set:html={JSON.stringify(faqLd)} />
-    <Breadcrumbs path={route.path} />
-    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+    <InsideHeader
+      path={route.path}
+      title={route.title}
+      lead={pricingDescription}
+      action={{ href: "/deploy", label: "Deploy free" }}
+    />
     <div class="mt-8" data-slot="content">
       <PricingPage />
     </div>

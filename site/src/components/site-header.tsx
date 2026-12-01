@@ -90,8 +90,8 @@ export function SiteHeader({
             <MobileNav pathname={pathname} />
           </div>
         </div>
-        <StickyCta pathname={pathname} />
       </header>
+      <StickyCta pathname={pathname} />
       <CommandPalette />
     </>
   );

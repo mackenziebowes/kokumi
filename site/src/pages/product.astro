@@ -1,6 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
-import { Breadcrumbs } from "../components/route-lists";
+import { InsideHeader } from "../components/inside-header";
 import { ProductPage } from "../components/product-page";
 import { productDescription, productPath } from "../content/product";
 import { routeByPath } from "../content/routes";
@@ -10,9 +10,13 @@ if (!route) throw new Error("Missing product route");
 ---
 
 <Base title={route.title} path={route.path} indexable={route.indexable} description={productDescription}>
-  <article class="mx-auto w-full max-w-3xl px-4 py-10">
-    <Breadcrumbs path={route.path} />
-    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+  <article class="mx-auto w-full max-w-5xl px-4 py-10">
+    <InsideHeader
+      path={route.path}
+      title={route.title}
+      lead={productDescription}
+      action={{ href: "/docs/quickstart", label: "Quickstart" }}
+    />
     <div class="mt-8" data-slot="content">
       <ProductPage />
     </div>

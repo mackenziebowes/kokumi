@@ -1,6 +1,6 @@
 ---
 import Base from "../../layouts/Base.astro";
-import { Breadcrumbs } from "../../components/route-lists";
+import { InsideHeader } from "../../components/inside-header";
 import { VsPage } from "../../components/vs-page";
 import { umamiDoc } from "../../content/vs-umami";
 import { umamiCue } from "../../content/vs-hypotheses";
@@ -12,8 +12,12 @@ if (!route) throw new Error("Missing Umami comparison");
 
 <Base title={route.title} path={route.path} indexable={route.indexable} description={umamiDoc.description}>
   <article class="mx-auto w-full max-w-5xl px-4 py-10">
-    <Breadcrumbs path={route.path} />
-    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+    <InsideHeader
+      path={route.path}
+      title={route.title}
+      lead={umamiDoc.description}
+      action={{ href: "/deploy", label: "Deploy free" }}
+    />
     <div class="mt-8">
       <VsPage doc={umamiDoc} cue={umamiCue.slot} prefix={umamiCue.prefix} />
     </div>

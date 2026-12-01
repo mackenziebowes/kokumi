@@ -1,21 +1,28 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { DocPage } from "../../components/doc-page";
-import { FeatureLead } from "../../components/feature-lead";
-import { Breadcrumbs } from "../../components/route-lists";
+import { InsideHeader } from "../../components/inside-header";
 import { edgeAnalyticsPath, edgeAnalyticsSpec } from "../../content/edge-analytics";
 import { edgeAnalyticsCue } from "../../content/edge-analytics-hypothesis";
+import { featureByKey } from "../../content/features";
 import { routeByPath } from "../../content/routes";
 
 const route = routeByPath(edgeAnalyticsPath);
 if (!route) throw new Error("Missing edge-analytics route");
+const item = featureByKey("edge-analytics");
 ---
 
 <Base title={route.title} path={route.path} indexable={route.indexable} description={edgeAnalyticsSpec.description}>
-  <article class="mx-auto w-full max-w-3xl px-4 py-10">
-    <Breadcrumbs path={route.path} />
-    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
-    <FeatureLead feature="edge-analytics" />
+  <article class="mx-auto w-full max-w-5xl px-4 py-10">
+    <InsideHeader
+      path={route.path}
+      title={route.title}
+      feature={item.key}
+      lead={item.oneLiner}
+      note={item.statusNote}
+      prUrl={item.prUrl}
+      action={{ href: "/docs/quickstart", label: "Quickstart" }}
+    />
     <div class="mt-8" data-slot="content">
       <DocPage spec={edgeAnalyticsSpec} cue={edgeAnalyticsCue} />
     </div>
