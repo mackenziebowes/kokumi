@@ -15,7 +15,7 @@ function kinds(k: KindSums): string {
 }
 
 function clean(text: string): string {
-  return text.replace(/—/g, ", ").replace(/–/g, "-")
+  return text.replace(/\u2014/g, ", ").replace(/\u2013/g, "-")
 }
 
 export function formatWhatMovedMarkdown(board: Board): string {

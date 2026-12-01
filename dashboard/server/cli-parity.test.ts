@@ -64,7 +64,7 @@ test("every (days, view, filter, alert) state maps to a shipped command with rea
         for (const healthAlert of [false, true]) {
           const out = cliParity({ ...base, days, view, filter, healthAlert })
           assertShipped(out.command)
-          expect(out.command).not.toMatch(/[–—]/)
+          expect(out.command).not.toMatch(/[\u2013\u2014]/)
           n++
         }
   expect(n).toBe(RANGE_DAYS.length * DETAIL_VIEWS.length * filters.length * 2)

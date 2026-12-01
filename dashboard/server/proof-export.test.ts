@@ -27,7 +27,7 @@ const all = () => [
 
 test("exports are deterministic and carry no em or en dash", () => {
   expect(all()).toEqual(all())
-  for (const text of all()) expect(text).not.toMatch(/[–—]/)
+  for (const text of all()) expect(text).not.toMatch(/[\u2013\u2014]/)
 })
 
 test("what moved names the site, range, source and the fixture dip day", () => {
