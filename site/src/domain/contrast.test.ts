@@ -85,7 +85,9 @@ describe("WCAG AA contrast & surface isolation", () => {
       ["--foreground", "--muted-foreground", "--band-verified-ink", "--band-claimed-ink", "--band-human-ink", "--band-moved"],
       ["--background", "--card", "--muted"],
     );
-    checkPairs("dashboard/basalt", dashVars, ["--basalt-ink", "--basalt-muted", "--band-verified", "--band-claimed", "--band-human"], ["--basalt"]);
+    checkPairs("dashboard/basalt", dashVars, ["--basalt-ink", "--basalt-muted", "--band-verified", "--band-claimed", "--band-human"], ["--basalt", "--basalt-elevated", "--basalt-deep"]);
+    checkPairs("dashboard/alert-label", dashVars, ["--vermilion-ink"], ["--vermilion"]);
+    checkPairs("dashboard/warn-label", dashVars, ["--basalt"], ["--band-claimed"]);
   });
 
   it("uses semantic CSS vars for surfaces without descendant overrides", () => {

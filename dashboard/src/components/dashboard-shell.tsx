@@ -1,6 +1,7 @@
 import { ChartAreaInteractive } from "@/components/chart-area-interactive.tsx"
 import type { LoadState } from "@/components/dashboard.tsx"
 import { DashboardViews } from "@/components/dashboard-views.tsx"
+import { HealthBanner } from "@/components/health-banner.tsx"
 import { PostTable } from "@/components/post-table.tsx"
 import { SectionCards } from "@/components/section-cards.tsx"
 import { SiteHeader } from "@/components/site-header.tsx"
@@ -43,7 +44,6 @@ export function DashboardShell({
         view={view}
         onView={onView}
       />
-      <div />
       <main className="dash-main">
         {load.state === "failed" ? (
           <p className="border border-destructive px-4 py-3 text-sm text-destructive" role="alert">
@@ -52,6 +52,7 @@ export function DashboardShell({
         ) : null}
         {board ? (
           <>
+            <HealthBanner board={board} />
             {board.notes.length > 0 ? (
               <ul className="grid gap-1 text-sm text-muted-foreground">
                 {board.notes.map((note) => (
@@ -79,7 +80,6 @@ export function DashboardShell({
           LOADING
         ) : null}
       </main>
-      <div />
     </div>
   )
 }
