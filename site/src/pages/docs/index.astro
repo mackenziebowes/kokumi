@@ -1,0 +1,30 @@
+---
+import Base from "../../layouts/Base.astro";
+import { InsideHeader } from "../../components/inside-header";
+import { CtaBand } from "../../components/cta-band";
+import { TriageRouter } from "../../components/docs-hub-page";
+import { DocsHubResume } from "../../components/docs-hub-resume";
+import { DocsDispatcher } from "../../components/docs-dispatcher";
+import { AuditTrack, CodexJumps, MachineStrip, OnboardingTrack } from "../../components/docs-hub-tracks";
+import { docsHubAction, docsHubLead, docsHubPath } from "../../content/docs-hub";
+import { machineTokenSizes } from "../../content/docs-hub-tokens";
+import { routeByPath } from "../../content/routes";
+
+const route = routeByPath(docsHubPath);
+if (!route) throw new Error("Missing docs route");
+const tokens = await machineTokenSizes();
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={docsHubLead}>
+  <article class="mx-auto grid w-full max-w-5xl gap-10 px-4 py-10">
+    <InsideHeader path={route.path} title={route.title} lead={docsHubLead} action={docsHubAction} />
+    <DocsHubResume client:load />
+    <TriageRouter />
+    <OnboardingTrack />
+    <AuditTrack />
+    <CodexJumps />
+    <DocsDispatcher client:load />
+    <MachineStrip tokens={tokens} />
+    <CtaBand audience={route.audience ?? "default"} currentPath={route.path} />
+  </article>
+</Base>
