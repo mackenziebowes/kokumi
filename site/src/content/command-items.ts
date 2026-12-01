@@ -108,10 +108,10 @@ export const COMMAND_ITEMS: readonly CommandItem[] = [
   {
     id: "cli-report",
     group: "CLI",
-    label: "Copy: kokumi report --window 14d --format json",
-    hint: "Emit human vs verified AI report as structured JSON",
-    keywords: ["cli", "copy", "report", "json", "14d"],
-    action: { kind: "copy", command: "kokumi report --window 14d --format json" },
+    label: "Copy: kokumi moved --since 7d --budget 2k",
+    hint: "Report pages that moved vs completed-day median as JSON",
+    keywords: ["cli", "copy", "moved", "json", "7d"],
+    action: { kind: "copy", command: "kokumi moved --since 7d --budget 2k" },
   },
   {
     id: "cli-agents",
