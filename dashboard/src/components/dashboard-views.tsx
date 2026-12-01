@@ -3,6 +3,7 @@ import { usePageTable } from "@/components/page-columns.tsx"
 import { PagePagination } from "@/components/page-pagination.tsx"
 import { PageTable } from "@/components/page-table.tsx"
 import { PageTools } from "@/components/page-tools.tsx"
+import { PrivacyPanel } from "@/components/privacy-panel.tsx"
 import { SourceList } from "@/components/source-list.tsx"
 import type { Board } from "@/lib/aggregate.ts"
 import { DETAIL_VIEWS, type DetailView } from "@/lib/views.ts"
@@ -37,6 +38,7 @@ export function DashboardViews({ board, view }: { board: Board; view: DetailView
         </div>
       ) : null}
       {view === "agents" ? <AgentPanel ledger={board.agentLedger} /> : null}
+      {view === "privacy" ? <PrivacyPanel privacy={board.privacy} source={board.source} /> : null}
     </section>
   )
 }
