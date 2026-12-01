@@ -1,4 +1,5 @@
 import { ChartAreaInteractive } from "@/components/chart-area-interactive.tsx"
+import { CliParityBar } from "@/components/cli-parity-bar.tsx"
 import type { LoadState } from "@/components/dashboard.tsx"
 import { DashboardViews } from "@/components/dashboard-views.tsx"
 import { FilterBar } from "@/components/filter-bar.tsx"
@@ -8,8 +9,10 @@ import { SectionCards } from "@/components/section-cards.tsx"
 import { SiteHeader } from "@/components/site-header.tsx"
 import { WhatMovedStrip } from "@/components/what-moved-strip.tsx"
 import { Skeleton } from "@/components/ui/skeleton"
-import type { Board, RangeDays } from "@/lib/aggregate.ts"
+import { rangeDays, type Board, type RangeDays } from "@/lib/aggregate.ts"
 import { sliceBoard, type ActiveFilter, type BoardFilter } from "@/lib/board-filter.ts"
+import { cliParity } from "@/lib/cli-parity.ts"
+import { evaluateHealth } from "@/lib/health-alert.ts"
 import type { DetailView } from "@/lib/views.ts"
 
 const LOADING = (
@@ -96,6 +99,17 @@ export function DashboardShell({
           LOADING
         ) : null}
       </main>
+      {board ? (
+        <CliParityBar
+          parity={cliParity({
+            days: rangeDays(board.requestedDays),
+            view,
+            filter,
+            postPaths: board.posts.map((p) => p.path),
+            healthAlert: evaluateHealth(board).state === "alert",
+          })}
+        />
+      ) : null}
     </div>
   )
 }
