@@ -27,12 +27,12 @@
 - **Done-when:** `dashboard/package-lock.json` is deleted; `bun test --cwd dashboard` and `build` pass with zero `npx`, `node --experimental-strip-types`, or hardcoded `America/Vancouver`.
 
 ### Task 3: Kokumi Sharp `0px` Layered CSS Grid Chrome & Shell Split
-- **Environment:** Read `site/src/styles/{tokens,surfaces}.css`, `site/src/domain/css-architecture.ts`, `tools/lint-css.ts`, `dashboard/src/index.css`, `components/{dashboard,section-cards,what-moved-strip,site-header,data-table}.tsx`. Write `index.css`, split `dashboard.tsx` (`4,924` chars) into thin `dashboard.tsx` + `dashboard-shell.tsx` + `dashboard-views.tsx`, update `section-cards.tsx`, `what-moved-strip.tsx`, `site-header.tsx`, `tools/lint-css.ts`.
+- **Environment:** Read `site/src/styles/{tokens,surfaces}.css`, `site/src/domain/css-architecture.ts`, `tools/lint-css.ts`, `dashboard/src/index.css`, `components/{dashboard,section-cards,what-moved-strip,site-header,data-table}.tsx`. Write `index.css`, split `dashboard.tsx` (`4,924` chars) into thin `dashboard.tsx` + `dashboard-shell.tsx` + `dashboard-views.tsx`, update `section-cards.tsx`, `what-moved-strip.tsx`, `site-header.tsx`, `tools/lint-css.ts`, `site/src/domain/css-architecture.ts` (+ test).
 - **Process:**
   1. Split `dashboard.tsx` (`4,924` chars) into a thin data shell + `dashboard-shell.tsx` + `dashboard-views.tsx` first so Tasks 4-9 work cleanly in parallel under the `5,000`-char ceiling (splitting `data-table.tsx` if needed).
   2. Replace shadcn `SidebarProvider` / `AppSidebar` and `rounded-xl` gradient cards with a sharp `0px` CSS Grid Washi/Basalt telemetry layout (`--radius: 0px`, `Sora`, `Geist`, tabular mono, `>= 12px`).
-  3. Layer `dashboard/src/index.css` inside `@layer base` / `@layer components` using `--surface-*` tokens, and add `dashboard/src/index.css` to `tools/lint-css.ts`.
-- **Done-when:** `lint:css`, `lint:font`, and `lint:contrast` pass across `site/` and `dashboard/`, `dashboard.tsx` is split well below `5,000` chars, and zero rounded container classes remain.
+  3. Layer `dashboard/src/index.css` inside `@layer base` / `@layer components` using `--surface-*` tokens, add the directory `"dashboard/src"` (NOT a file path, since `tools/lint-css.ts` uses `readdirSync`) to `scanCssArchitecture`, and add a mechanical sharp-corner check in `tools/lint-css.ts` scanning `dashboard/src` `.tsx` files (excluding `components/ui/**`) for `rounded-(md|lg|xl|2xl)`.
+- **Done-when:** `lint:css` (enforcing both layered CSS and zero rounded container classes outside `components/ui/**`), `lint:font`, and `lint:contrast` pass across `site/` and `dashboard/`, and `dashboard.tsx` is split well below `5,000` chars.
 
 ### Task 4: Exception-First Health & Quota Fuse Banner
 - **Environment:** Read `src/read/health.rs`, `src/limits.rs`, `dashboard/src/lib/what-moved.ts`, `components/dashboard-shell.tsx`. Write `src/lib/health-alert.ts` (new), `server/health-alert.test.ts` (new), `components/health-banner.tsx` (new), `components/dashboard-shell.tsx`.
