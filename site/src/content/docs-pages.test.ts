@@ -22,7 +22,7 @@ test("doc specs render non-empty markdown with valid related links and no em das
   for (const spec of specs) {
     const md = docMarkdown(spec);
     expect(md.length).toBeGreaterThan(200);
-    expect(md.includes("\u2014")).toBe(false);
+    expect(md.includes(String.fromCharCode(0x2014))).toBe(false);
     for (const rel of spec.related) {
       expect(routeByPath(rel.href)).toBeDefined();
     }
@@ -45,5 +45,30 @@ test("cli and api docs stay grounded in shipped commands, exit codes, and privac
   const privMd = docMarkdown(docsPrivacySpec);
   for (const row of privacyRows) {
     expect(privMd).toContain(row.name);
+  }
+});
+
+test("docs hub markdown keeps parity with the HTML hub", async () => {
+  const { docsHubMarkdown } = await import("./docs-hub");
+  const { triageCards, onboardingTrack, codexJumps, machineLinks } = await import("./docs-hub");
+  const md = docsHubMarkdown();
+  expect(md).not.toContain(String.fromCharCode(8212));
+  expect(md).toContain("external CMS using visit.js over CORS");
+  expect(md).toContain("Cloudflare-proxied Worker");
+  expect(md).toContain("kokumi describe --format onboarding-skill");
+  for (const c of triageCards) expect(md).toContain(c.title);
+  for (const s of onboardingTrack) expect(md).toContain(`0${s.step}. [${s.title}](${s.href}.md)`);
+  for (const j of codexJumps) expect(md).toContain(j.href);
+  for (const l of machineLinks) expect(md).toContain(l);
+});
+
+test("docs hub codex jumps hit real Codex entries", async () => {
+  const { codexJumps } = await import("./docs-hub");
+  const { findCodexEntry } = await import("../domain/reference-codex");
+  const groups = { "/docs/cli": docsCliSpec, "/docs/api": docsApiSpec };
+  for (const j of codexJumps) {
+    const [path, id] = j.href.split("#") as [keyof typeof groups, string];
+    const codex = groups[path].sections.flatMap((s) => (s.codex ? [s.codex] : []));
+    expect(findCodexEntry(codex, id)?.id).toBe(id);
   }
 });
