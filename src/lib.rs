@@ -1,13 +1,16 @@
-//! Kokumi: counts visits to pages, markdown twins and llms.txt at the edge, then serves the
-//! static site. Adapters here turn a request into facts; classify.rs decides; store writes.
+//! Kokumi: edge analytics + static site server.
+mod auth;
 mod classify;
 mod days;
+mod limits;
 mod page;
+mod privacy;
 mod ranges;
 mod read;
 mod store;
 mod tool;
 mod types;
+mod write;
 
 use std::net::IpAddr;
 use std::sync::OnceLock;
@@ -18,14 +21,13 @@ use types::*;
 use worker::wasm_bindgen::JsValue;
 use worker::*;
 
-// A referrer on the host this Worker serves (with or without www.) is an internal click; any other site,
-// including our other sites, is a referral. One Worker serves one site, so no host list is needed.
+// Same-site clicks strip www.; cross-site links remain referrals.
 pub(crate) fn own_host(url: &Url) -> String {
     let h = url.host_str().unwrap_or("").to_ascii_lowercase();
     h.strip_prefix("www.").unwrap_or(&h).to_string()
 }
 
-fn book() -> &'static ranges::Book {
+pub(crate) fn book() -> &'static ranges::Book {
     static BOOK: OnceLock<ranges::Book> = OnceLock::new();
     BOOK.get_or_init(ranges::Book::build)
 }
@@ -63,8 +65,7 @@ fn hit_of(req: &Request, url: &Url, kind: PageKind) -> Hit {
     Hit { day: today(), path: url.path().chars().take(200).collect(), kind, ref_tag, referrer_host, referrer_path, audience: classify::audience(&caller), operator, product }
 }
 
-/// /projects and /projects/* go to the PROJECTS Worker (#3086), which fills the page from the feed and answers the
-/// static page itself when the feed is slow. Only if the binding is missing or errors does this serve the static asset.
+// Route /projects* through PROJECTS service binding when configured; fall back to ASSETS.
 fn is_projects(path: &str) -> bool {
     path == "/projects" || path.starts_with("/projects/")
 }
@@ -88,6 +89,12 @@ async fn serve(req: Request, env: &Env, path: &str) -> Result<Response> {
 pub async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     let url = req.url()?;
     let path = url.path().to_string();
+    if path == "/visit.js" && req.method() == Method::Get {
+        let h = Headers::new();
+        h.set("content-type", "application/javascript; charset=utf-8")?;
+        h.set("cache-control", "public, max-age=3600")?;
+        return Ok(Response::ok(include_str!("../assets/visit.js"))?.with_headers(h));
+    }
     if matches!(path.as_str(), "/api/hit" | "/api/engaged" | "/api/events") {
         return page::page_event(req, &env, &path).await;
     }
@@ -95,21 +102,24 @@ pub async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
         return tool::forward(req, &env, &ctx, tool).await;
     }
     if path.starts_with("/api/v1/") {
-        return read_api(&req, &url, &env).await;
+        return match req.method() {
+            Method::Post => write::write_api(req, &url, &env, &ctx).await,
+            _ => read_api(&req, &url, &env, &ctx).await,
+        };
     }
     let counted = if req.method() == Method::Get { classify::kind_of(&path) } else { None };
     let hit = counted.map(|kind| hit_of(&req, &url, kind));
     let resp = serve(req, &env, &path).await?;
-    if let Some(hit) = hit {
-        // only a served file counts: a 404 is not a visit
-        if resp.status_code() == 200 {
-            let db = db_of(&env)?;
-            ctx.wait_until(async move {
-                if let Err(e) = record(&db, &hit).await {
-                    console_error!("kokumi: dropped a hit ({}): {e}", hit.path);
-                }
-            });
-        }
+    if let Some(hit) = hit
+        && resp.status_code() == 200
+    {
+        let db = db_of(&env)?;
+        ctx.wait_until(async move {
+            if let Err(e) = record(&db, &hit).await {
+                limits::note_write_failure(&e.to_string());
+                console_error!("kokumi: dropped a hit ({}): {e}", hit.path);
+            }
+        });
     }
     Ok(resp)
 }

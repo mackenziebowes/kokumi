@@ -5,10 +5,8 @@ use super::*;
 pub(super) fn record(env: &Env, ctx: &Context, e: ToolEvent) {
     let Ok(db) = db_of(env) else { return };
     ctx.wait_until(async move {
-        let (visitor, country) = match &e.visitor {
-            Visitor::Keyed { key, place, .. } => (s(key), place.country.clone()),
-            Visitor::Anonymous { country } => (worker::wasm_bindgen::JsValue::NULL, country.clone()),
-        };
+        let visitor = e.visitor.key.as_deref().map(s).unwrap_or(worker::wasm_bindgen::JsValue::NULL);
+        let country = e.visitor.geo.country.clone();
         let r = e.reported;
         let run = db
             .prepare("INSERT INTO tool_events (day, at, tool, input, outcome, verdict, turnstile, audience, operator, product, visitor, country) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)")

@@ -1,36 +1,30 @@
 //! The page script's reports (/api/hit, /api/engaged, /api/events): a view keyed by IP, how long and how far it was read,
 //! and every component it showed and what was done with each.
+mod cors;
 mod store;
 
 use crate::types::*;
 use crate::{classify, db_of, own_host, s};
+use cors::cors_headers;
 use worker::wasm_bindgen::JsValue;
 use worker::*;
 
-/// EU, EEA and UK visitors are counted without their IP or a device key (design #1508 rev 6, assumption 4).
-pub(crate) fn visitor_of(req: &Request, salt: &str) -> Visitor {
+/// Derive daily-salted visitor key and unlinked geo uniformly across all regions; raw IP only on opt-in.
+pub(crate) fn visitor_of(req: &Request, salt: &str, day: &str, raw_ip_opt_in: bool) -> Visitor {
     // read request.cf field by field: the crate's accessors unwrap and can abort the Worker
     let cf = worker::js_sys::Reflect::get(req.inner(), &s("cf")).unwrap_or(JsValue::UNDEFINED);
     let field = |k: &str| worker::js_sys::Reflect::get(&cf, &s(k)).ok().filter(|v| !v.is_undefined() && !v.is_null());
     let text_of = |k: &str| field(k).and_then(|v| v.as_string()).unwrap_or_default();
-    let country = text_of("country");
-    let protected = text_of("isEUCountry") == "1" || matches!(country.as_str(), "GB" | "IS" | "LI" | "NO" | "CH");
-    let ip = req.headers().get("cf-connecting-ip").ok().flatten().unwrap_or_default();
-    if protected || ip.is_empty() || salt.is_empty() {
-        return Visitor::Anonymous { country };
-    }
-    use sha2::{Digest, Sha256};
-    let ua = req.headers().get("user-agent").ok().flatten().unwrap_or_default();
-    let digest = Sha256::digest(format!("{salt}\n{ip}\n{ua}").as_bytes());
-    let key: String = digest.iter().take(12).map(|b| format!("{b:02x}")).collect();
-    let place = Place {
-        country,
+    let geo = Geo {
+        country: text_of("country"),
         region: text_of("region"),
         city: text_of("city"),
-        asn: field("asn").and_then(|v| v.as_f64()).unwrap_or(0.0) as u32,
-        network: text_of("asOrganization"),
     };
-    Visitor::Keyed { ip, key, place }
+    let ip = req.headers().get("cf-connecting-ip").ok().flatten().unwrap_or_default();
+    let ua = req.headers().get("user-agent").ok().flatten().unwrap_or_default();
+    let key = crate::privacy::daily_visitor_key(salt, day, &ip, &ua);
+    let raw_ip = if raw_ip_opt_in && !ip.is_empty() { Some(ip) } else { None };
+    Visitor { key, raw_ip, geo }
 }
 
 fn text(v: &serde_json::Value, k: &str, max: usize) -> String {
@@ -39,13 +33,18 @@ fn text(v: &serde_json::Value, k: &str, max: usize) -> String {
 
 /// The page script's three reports. Viewed keeps Pane's visits count (same contract as visits.ts) and adds a view row.
 pub async fn page_event(mut req: Request, env: &Env, route: &str) -> Result<Response> {
+    let cors = cors_headers(&req, env)?;
+    if req.method() == Method::Options {
+        return Ok(Response::empty()?.with_status(204).with_headers(cors));
+    }
     if req.method() != Method::Post {
         let h = Headers::new();
-        h.set("allow", "POST")?;
+        h.set("allow", "POST, OPTIONS")?;
         return Ok(Response::empty()?.with_status(405).with_headers(h));
     }
     let salt = env.secret("VISITOR_SALT").map(|s| s.to_string()).unwrap_or_default();
-    let visitor = visitor_of(&req, &salt);
+    let cfg = crate::privacy::config_from_env(env);
+    let visitor = visitor_of(&req, &salt, &crate::today(), cfg.raw_ip_opt_in);
     let body: serde_json::Value = req.json().await.unwrap_or(serde_json::Value::Null);
     let own = req.url().map(|u| own_host(&u)).unwrap_or_default();
     let view = text(&body, "view", 40);
@@ -53,7 +52,7 @@ pub async fn page_event(mut req: Request, env: &Env, route: &str) -> Result<Resp
         "/api/hit" => {
             let path = match body["path"].as_str() {
                 Some(p) if p.starts_with('/') => p.split(['?', '#']).next().unwrap_or("").chars().take(200).collect::<String>(),
-                _ => return Ok(Response::empty()?.with_status(204)),
+                _ => return Ok(Response::empty()?.with_status(204).with_headers(cors)),
             };
             PageEvent::Viewed {
                 view,
@@ -83,12 +82,12 @@ pub async fn page_event(mut req: Request, env: &Env, route: &str) -> Result<Resp
                     n: e["n"].as_u64().unwrap_or(1).min(1000) as u32,
                 })
             }).filter(|e| !e.component.is_empty() && (e.n > 0 || e.interaction.parts().1 > 0)).collect();
-            if events.is_empty() || view.is_empty() { return Ok(Response::empty()?.with_status(204)); }
+            if events.is_empty() || view.is_empty() { return Ok(Response::empty()?.with_status(204).with_headers(cors)); }
             PageEvent::Components { view, path, events }
         }
     };
     let db = db_of(env)?;
     store::store_page_event(&db, &event, &visitor).await?;
-    Ok(Response::empty()?.with_status(204))
+    Ok(Response::empty()?.with_status(204).with_headers(cors))
 }
 

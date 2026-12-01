@@ -20,16 +20,27 @@ pub(super) async fn store_page_event(db: &D1Database, e: &PageEvent, v: &Visitor
                     Err(err) => Err(err),
                 };
                 if let Err(err) = saved {
-                    console_error!("kokumi: post not stored ({err}); run migrations/2026-11-30-posts.sql");
+                    crate::limits::note_write_failure(&err.to_string());
+                    console_error!("kokumi: post not stored ({err})");
+                }
+            }
+            if !v.geo.country.is_empty() {
+                if let Ok(q) = db
+                    .prepare("INSERT INTO geo_hits (day, country, region, city, n) VALUES (?1,?2,?3,?4,1) ON CONFLICT (day, country, region, city) DO UPDATE SET n = n + 1")
+                    .bind(&[s(&today()), s(&v.geo.country), s(&v.geo.region), s(&v.geo.city)])
+                {
+                    if let Err(err) = q.run().await {
+                        crate::limits::note_write_failure(&err.to_string());
+                        console_error!("kokumi: geo_hits not stored ({err})");
+                    }
                 }
             }
             if view.is_empty() { return Ok(()); } // the old script sends no view id
             let null = JsValue::NULL;
-            let (ip, key, country, region, city, asn, network) = match v {
-                Visitor::Keyed { ip, key, place } => (s(ip), s(key), s(&place.country), s(&place.region), s(&place.city), JsValue::from_f64(place.asn as f64), s(&place.network)),
-                Visitor::Anonymous { country } => (null.clone(), null.clone(), s(country), null.clone(), null.clone(), null.clone(), null),
-            };
-            let row = [s(view), s(&today()), at, s(path), s(ref_tag), s(referrer_host), s(screen), s(language), ip, key, country, region, city, asn, network];
+            let ip = v.raw_ip.as_deref().map(s).unwrap_or_else(|| null.clone());
+            let key = v.key.as_deref().map(s).unwrap_or_else(|| null.clone());
+            let country = s(&v.geo.country);
+            let row = [s(view), s(&today()), at, s(path), s(ref_tag), s(referrer_host), s(screen), s(language), ip, key, country, null.clone(), null.clone(), null.clone(), null];
             let mut with_device = row.to_vec();
             with_device.push(device.map(|d| s(d.name())).unwrap_or(JsValue::NULL));
             let stored = db.prepare("INSERT OR IGNORE INTO views (view, day, at, path, ref, referrer_host, screen, language, ip, visitor, country, region, city, asn, network, device) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)")

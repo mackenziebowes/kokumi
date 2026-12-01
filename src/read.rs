@@ -1,20 +1,22 @@
-//! The read API: bearer-token reads of what Kokumi holds, one route per report (counts, hits, internal,
-//! views, links, components, tools). pagebook pulls these daily.
+//! The read API: bearer-token reads of what Kokumi holds, one route per report.
+//! Authenticated via scoped tokens (`src/auth.rs`).
 
 mod components;
 mod counts;
+mod geo;
+mod goals;
+mod health;
 mod hits;
 mod internal;
 mod links;
+mod posts;
+mod privacy;
 mod tools;
 mod views;
 
+use crate::auth::{TokenScope, authenticate};
 use crate::db_of;
 use worker::*;
-
-fn same(a: &str, b: &str) -> bool {
-    a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0u8, |acc, (x, y)| acc | (x ^ y)) == 0
-}
 
 /// `?day=`: empty when absent, the day when it is YYYY-MM-DD, a 400 answer otherwise.
 pub(super) fn one_day_of(given: Option<String>) -> std::result::Result<String, Response> {
@@ -26,19 +28,15 @@ pub(super) fn one_day_of(given: Option<String>) -> std::result::Result<String, R
     }
 }
 
-pub(crate) async fn read_api(req: &Request, url: &Url, env: &Env) -> Result<Response> {
-    let secret = match env.secret("READ_TOKEN") {
-        Ok(t) => t.to_string(),
-        Err(_) => return Response::error("the read token is not set", 503),
+pub(crate) async fn read_api(req: &Request, url: &Url, env: &Env, ctx: &Context) -> Result<Response> {
+    let route = url.path();
+    let _auth = match authenticate(req, env, ctx, route, TokenScope::Read).await? {
+        Ok(state) => state,
+        Err(resp) => return Ok(resp),
     };
-    let given = req.headers().get("authorization")?.unwrap_or_default();
-    let given = given.strip_prefix("Bearer ").unwrap_or("");
-    if secret.is_empty() || !same(given, &secret) {
-        return Response::error("send the read token as: Authorization: Bearer <token>", 401);
-    }
     let q = |k: &str| url.query_pairs().find(|(a, _)| a == k).map(|(_, v)| v.to_string());
-    let db = db_of(&env)?;
-    match url.path() {
+    let db = db_of(env)?;
+    match route {
         "/api/v1/counts" => counts::report(&db, &q).await,
         "/api/v1/hits" => hits::report(&db, &q).await,
         "/api/v1/internal" => internal::report(&db, &q).await,
@@ -46,6 +44,11 @@ pub(crate) async fn read_api(req: &Request, url: &Url, env: &Env) -> Result<Resp
         "/api/v1/links" => links::report(&db, &q).await,
         "/api/v1/components" => components::report(&db, &q).await,
         "/api/v1/tools" => tools::report(&db, &q).await,
-        _ => Response::error("not found: /api/v1/counts, /api/v1/hits, /api/v1/internal, /api/v1/views, /api/v1/links, /api/v1/components or /api/v1/tools (?days=7, ?day=YYYY-MM-DD, &path=, &tool=)", 404),
+        "/api/v1/geo" => geo::report(&db, &q).await,
+        "/api/v1/goals" => goals::report(&db).await,
+        "/api/v1/posts" => posts::report(&db, &q).await,
+        "/api/v1/privacy" => privacy::report(env).await,
+        "/api/v1/health" => health::report(&db).await,
+        _ => Response::error("not found: /api/v1/counts, /api/v1/hits, /api/v1/internal, /api/v1/views, /api/v1/links, /api/v1/components, /api/v1/tools, /api/v1/geo, /api/v1/posts, /api/v1/privacy, or /api/v1/health", 404),
     }
 }

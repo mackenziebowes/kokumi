@@ -30,7 +30,7 @@ pub async fn forward(req: Request, env: &Env, ctx: &Context, tool: usize) -> Res
         return Ok(Response::empty()?.with_status(405).with_headers(h));
     }
     let salt = env.secret("VISITOR_SALT").map(|s| s.to_string()).unwrap_or_default();
-    let visitor = page::visitor_of(&req, &salt);
+    let visitor = page::visitor_of(&req, &salt, &today(), false);
     let ua = req.headers().get("user-agent").ok().flatten();
     let ip_text = req.headers().get("cf-connecting-ip").ok().flatten();
     let caller = classify::caller(crate::book(), ua.as_deref(), ip_text.as_deref().and_then(|v| v.parse::<IpAddr>().ok()));

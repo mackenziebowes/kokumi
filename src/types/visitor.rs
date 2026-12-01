@@ -1,37 +1,42 @@
 use super::component::ComponentEvent;
 use super::post::PostRecord;
 
-/// Visitors whose data protection law needs consent for this: EU, EEA and UK. They are counted, never keyed.
+/// Coarse geographic tuple stored strictly in the unlinked daily `geo_hits` table.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum Visitor {
-    /// The IP is kept, with a key for the device: sha256(salt, ip, user agent), so one IP with two browsers is two visitors.
-    Keyed { ip: String, key: String, place: Place },
-    Anonymous { country: String },
-}
-
-/// What Cloudflare says about the IP, at no cost: no third-party lookup.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Place {
+pub struct Geo {
     pub country: String,
     pub region: String,
     pub city: String,
-    pub asn: u32,
-    pub network: String, // the AS organisation: an ISP, a company, or a cloud
+}
+
+/// Privacy-first visitor context: daily-rotating key, optional opt-in raw IP (default None), and geo.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Visitor {
+    pub key: Option<String>,
+    pub raw_ip: Option<String>,
+    pub geo: Geo,
 }
 
 /// What the page script sends. The view id is random per page load, held only in the page's memory.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum PageEvent {
-    Viewed { view: String, path: String, ref_tag: String, referrer_host: String, screen: String, language: String, device: Option<Device>, post: Option<PostRecord> },
+    Viewed {
+        view: String,
+        path: String,
+        ref_tag: String,
+        referrer_host: String,
+        screen: String,
+        language: String,
+        device: Option<Device>,
+        post: Option<PostRecord>,
+    },
     /// Sent each time the page is hidden; the totals so far, so the server keeps the largest.
     Engaged { view: String, visible_ms: u32, deepest_scroll: u8 },
     /// Component reports since the last batch: deltas, so the server adds them.
     Components { view: String, path: String, events: Vec<ComponentEvent> },
 }
 
-/// Phone or computer, as the page saw it: desktop when `(hover:hover) and (pointer:fine)` matches, the same test the
-/// page uses to show the text link or the QR (#meduri-pentri). Only this coarse class is kept about the device.
-/// None: a page script that sends no class (older scripts), or a value that is neither.
+/// Phone or computer, as the page saw it: desktop when `(hover:hover) and (pointer:fine)` matches.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Device {
     Phone,
