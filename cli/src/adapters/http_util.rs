@@ -33,11 +33,23 @@ pub fn validate_url(url: &str) -> Result<(), ApiError> {
     }
 }
 
-/// Reject tokens that could break out of curl `-K` header syntax.
+/// Reject tokens that could break out of a header line.
 pub fn validate_token(token: &str) -> Result<(), ApiError> {
     if token.is_empty() || token.chars().any(|c| matches!(c, '\r' | '\n' | '\0' | '"' | '\\')) {
         Err(ApiError::Unauthorized)
     } else {
         Ok(())
     }
+}
+
+/// Write request headers to a mode-600 file for curl's `--header @file`, which keeps a
+/// bearer token off the process list. The caller removes the file after curl exits.
+pub fn write_header_file(headers: &[(String, String)]) -> Result<std::path::PathBuf, ApiError> {
+    use std::os::unix::fs::PermissionsExt;
+    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.subsec_nanos()).unwrap_or(0);
+    let path = std::env::temp_dir().join(format!("kokumi-h-{}-{nanos}", std::process::id()));
+    let body: String = headers.iter().map(|(k, v)| format!("{k}: {v}\n")).collect();
+    std::fs::write(&path, body).map_err(|e| ApiError::Unreachable(format!("header file: {e}")))?;
+    std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).map_err(|e| ApiError::Unreachable(format!("header file chmod: {e}")))?;
+    Ok(path)
 }

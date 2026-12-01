@@ -40,6 +40,21 @@ fn fetches_counts_and_sends_bearer_header_over_stdin() {
 }
 
 #[test]
+fn posts_the_body_as_the_body_not_as_curl_config() {
+    // The real bug this catches: `-K -` and `--data-binary @-` cannot share one stdin,
+    // so the JSON payload was being read as curl config options and the request never went out.
+    let (url, req_handle) = serve_once("200 OK", r#"{"ok":true}"#);
+    let s = site(url, "tok-123");
+    CurlApiAdapter.send_synthetic_hit(&s, "view-9", "/probe").unwrap();
+    let req = req_handle.join().unwrap();
+    assert!(req.contains("POST /api/hit"));
+    assert!(req.contains("\"view\":\"view-9\""));
+    assert!(req.to_ascii_lowercase().contains("content-type: application/json"));
+    // The beacon takes no bearer: the assertion is that none leaks, not that one is present.
+    assert!(!req.to_ascii_lowercase().contains("authorization:"));
+}
+
+#[test]
 fn maps_401_500_and_bad_json_errors() {
     let (u401, h1) = serve_once("401 Unauthorized", "nope");
     assert_eq!(CurlApiAdapter.fetch_views(&site(u401, "tok"), 7), Err(ApiError::Unauthorized));
