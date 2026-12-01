@@ -5,6 +5,7 @@ use crate::domain::config::{CliConfig, ConfigError, SiteEntry};
 use crate::domain::goals::GoalDef;
 use crate::domain::import::{ImportRow, ImportSource};
 use crate::domain::onboard::OnboardStateFile;
+use crate::domain::onboard_report::LocalPrereqs;
 use crate::domain::privacy::PrivacyResponse;
 
 /// Output port separating CLI domain logic from stdio or test buffers.
@@ -65,4 +66,7 @@ pub trait ApiPort {
 pub trait DeployPort {
     fn check_wrangler_auth(&self) -> Result<bool, String>;
     fn run_deploy(&self, config_file: Option<&str>) -> Result<String, String>;
+    fn check_local_prereqs(&self) -> LocalPrereqs {
+        LocalPrereqs::default()
+    }
 }

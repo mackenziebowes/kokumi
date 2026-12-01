@@ -29,22 +29,36 @@ pub fn run_snippet(
     success_out("snippet", Some(site.into()), None, data, None, vec!["kokumi verify"], warnings, ExitCode::Ok)
 }
 
-pub fn run_verify(config: &dyn ConfigPort, api: &dyn ApiPort, site_req: Option<&str>, path: &str, opts: WriteOptions, now: i64) -> CliOutput {
+pub fn run_verify(config: &dyn ConfigPort, api: &dyn ApiPort, site_req: Option<&str>, path: Option<&str>, opts: WriteOptions, now: i64) -> CliOutput {
     let (cfg, warnings) = match config.load() { Ok(v) => v, Err(e) => return config_err(e) };
     let (site, entry) = match resolve_site(&cfg, site_req) { Ok(v) => v, Err(e) => return config_err(e) };
     let idem = resolve_idempotency_key(opts.idempotency_key.as_deref(), "verify", now, site);
+    let probe_path = path.map(String::from).unwrap_or_else(|| format!("/__kokumi_verify_{now}"));
     if opts.dry_run {
-        let data = serde_json::json!({ "dry_run": true, "idempotency_key": idem, "planned": ["POST /api/hit", "GET /api/v1/views?days=1"], "path": path });
+        let data = serde_json::json!({ "dry_run": true, "idempotency_key": idem, "planned": ["POST /api/hit", "GET /api/v1/views?days=1"], "path": probe_path });
         return success_out("verify", Some(site.into()), None, data, None, vec!["kokumi goal add"], warnings, ExitCode::Ok);
     }
     let view_id = format!("verify-{now}");
-    if let Err(e) = api.send_synthetic_hit(entry, &view_id, path) {
-        return api_err(e, FailedCommand::Other);
+    if let Err(e) = api.send_synthetic_hit(entry, &view_id, &probe_path) {
+        return api_err(e, FailedCommand::Verify);
     }
-    let views = match api.fetch_views(entry, 1) { Ok(v) => v, Err(e) => return api_err(e, FailedCommand::Other) };
+    let views = match api.fetch_views(entry, 1) { Ok(v) => v, Err(e) => return api_err(e, FailedCommand::Verify) };
+    let matched = views.views.iter().any(|v| v.path.as_deref() == Some(probe_path.as_str()));
+    if !matched {
+        let data = serde_json::json!({
+            "dry_run": false,
+            "idempotency_key": idem,
+            "verified": false,
+            "matched_path": probe_path,
+            "views_observed": views.views.len(),
+            "human": true,
+            "diagnosis": "POST /api/hit succeeded, but GET /api/v1/views?days=1 did not return the synthetic path. Verify schema.sql was applied to remote D1 and your Worker D1 binding matches."
+        });
+        return success_out("verify", Some(site.into()), None, data, None, vec!["kokumi verify", "kokumi onboard"], warnings, ExitCode::Error);
+    }
     let mut state = config.load_state(site).unwrap_or_else(|_| OnboardStateFile::new(site, None));
     advance_stage(&mut state, OnboardStage::Verified, "verify");
     let _ = config.save_state(&state);
-    let data = serde_json::json!({ "dry_run": false, "idempotency_key": idem, "verified": true, "views_observed": views.views.len(), "stage": state.stage });
+    let data = serde_json::json!({ "dry_run": false, "idempotency_key": idem, "verified": true, "matched_path": probe_path, "views_observed": views.views.len(), "stage": state.stage });
     success_out("verify", Some(site.into()), None, data, None, vec!["kokumi goal add", "kokumi handover"], warnings, ExitCode::Ok)
 }

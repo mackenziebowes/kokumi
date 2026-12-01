@@ -11,26 +11,6 @@ pub(crate) fn take_write_flag(rest: &[String], i: &mut usize, opts: &mut WriteOp
     }
 }
 
-pub fn parse_init(rest: &[String]) -> CliCommand {
-    let (mut site, mut url, mut token, mut write_token, mut opts, mut i) = ("main".to_string(), None, None, None, WriteOptions::default(), 0);
-    let fix = "kokumi init --url <url> --token <tok>";
-    while i < rest.len() {
-        if rest[i] == "-h" || rest[i] == "--help" { return CliCommand::SubcommandHelp { name: "init" }; }
-        if let Some(res) = take_write_flag(rest, &mut i, &mut opts, fix) { if let Err(e) = res { return e; } continue; }
-        match rest[i].as_str() {
-            "--site" => match take_val(rest, &mut i, "--site", fix) { Ok(v) => site = v.into(), Err(e) => return e },
-            "--url" => match take_val(rest, &mut i, "--url", fix) { Ok(v) => url = Some(v.into()), Err(e) => return e },
-            "--token" => match take_val(rest, &mut i, "--token", fix) { Ok(v) => token = Some(v.into()), Err(e) => return e },
-            "--write-token" => match take_val(rest, &mut i, "--write-token", fix) { Ok(v) => write_token = Some(v.into()), Err(e) => return e },
-            other => return bad("unknown_flag", format!("Unknown flag `{other}` for `init`."), fix),
-        }
-    }
-    match (url, token) {
-        (Some(url), Some(token)) => CliCommand::Init { site, url, token, write_token, opts },
-        _ => bad("missing_args", "Command `init` requires `--url` and `--token`.", fix),
-    }
-}
-
 pub fn parse_deploy(rest: &[String]) -> CliCommand {
     let (mut site, mut config_file, mut opts, mut i) = (None, None, WriteOptions::default(), 0);
     while i < rest.len() {

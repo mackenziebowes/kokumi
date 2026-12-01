@@ -1,0 +1,22 @@
+{
+  "name": "kokumi-analytics",
+  "main": "build/worker/shim.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "build": { "command": "worker-build --release" },
+  "assets": {
+    "directory": "assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": "https://your-site.example"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kokumi",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+    }
+  ]
+}

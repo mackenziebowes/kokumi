@@ -14,6 +14,18 @@ pub enum DescribeFormat {
     OnboardingSkill,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum OnboardFormat {
+    Json,
+    Human,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum TokenInput {
+    Literal(String),
+    EnvVar(String),
+}
+
 /// Parsed CLI command variants.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CliCommand {
@@ -23,10 +35,11 @@ pub enum CliCommand {
     Post { site: Option<String>, slug: String },
     Agents { site: Option<String>, since: SinceWindow, cited: bool },
     Privacy { site: Option<String>, table: bool, format: PrivacyFormat },
-    Init { site: String, url: String, token: String, write_token: Option<String>, opts: WriteOptions },
+    Onboard { site: Option<String>, format: OnboardFormat },
+    Init { site: String, url: String, token: TokenInput, write_token: Option<TokenInput>, opts: WriteOptions },
     Deploy { site: Option<String>, config_file: Option<String>, opts: WriteOptions },
     Snippet { site: Option<String>, platform: Platform, cloudflare_proxied: bool, opts: WriteOptions },
-    Verify { site: Option<String>, path: String, opts: WriteOptions },
+    Verify { site: Option<String>, path: Option<String>, opts: WriteOptions },
     Import { site: Option<String>, source: ImportSource, file: String, opts: WriteOptions },
     GoalAdd { site: Option<String>, name: String, kind: GoalKind, target: String, opts: WriteOptions },
     DigestOn { site: Option<String>, schedule: DigestSchedule, opts: WriteOptions },

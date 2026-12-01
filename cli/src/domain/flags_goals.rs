@@ -8,11 +8,11 @@ use crate::domain::write_opts::WriteOptions;
 pub fn parse_goal(rest: &[String]) -> CliCommand {
     let fix = "kokumi goal add <name> --kind page_reached --target /thanks";
     let Some(sub) = rest.first().map(String::as_str) else { return bad("missing_subcommand", "Expected `kokumi goal add ...`.", fix); };
-    if matches!(sub, "-h" | "--help") { return CliCommand::SubcommandHelp { name: "goal" }; }
+    if matches!(sub, "-h" | "--help") { return CliCommand::SubcommandHelp { name: "goal add" }; }
     if sub != "add" { return bad("unknown_subcommand", format!("Unknown `goal` subcommand `{sub}`."), fix); }
     let (mut site, mut name, mut kind, mut target, mut opts, mut i) = (None, None, GoalKind::PageReached, None, WriteOptions::default(), 1);
     while i < rest.len() {
-        if rest[i] == "-h" || rest[i] == "--help" { return CliCommand::SubcommandHelp { name: "goal" }; }
+        if rest[i] == "-h" || rest[i] == "--help" { return CliCommand::SubcommandHelp { name: "goal add" }; }
         if let Some(res) = take_write_flag(rest, &mut i, &mut opts, fix) { if let Err(e) = res { return e; } continue; }
         match rest[i].as_str() {
             "--site" => match take_val(rest, &mut i, "--site", fix) { Ok(v) => site = Some(v.into()), Err(e) => return e },
@@ -34,11 +34,11 @@ pub fn parse_goal(rest: &[String]) -> CliCommand {
 
 pub fn parse_digest(rest: &[String]) -> CliCommand {
     let Some(sub) = rest.first().map(String::as_str) else { return bad("missing_subcommand", "Expected `kokumi digest on`.", "kokumi digest on"); };
-    if matches!(sub, "-h" | "--help") { return CliCommand::SubcommandHelp { name: "digest" }; }
+    if matches!(sub, "-h" | "--help") { return CliCommand::SubcommandHelp { name: "digest on" }; }
     if sub != "on" { return bad("unknown_subcommand", format!("Unknown `digest` subcommand `{sub}`."), "kokumi digest on"); }
     let (mut site, mut schedule, mut opts, mut i) = (None, DigestSchedule::Daily, WriteOptions::default(), 1);
     while i < rest.len() {
-        if rest[i] == "-h" || rest[i] == "--help" { return CliCommand::SubcommandHelp { name: "digest" }; }
+        if rest[i] == "-h" || rest[i] == "--help" { return CliCommand::SubcommandHelp { name: "digest on" }; }
         if let Some(res) = take_write_flag(rest, &mut i, &mut opts, "kokumi digest on") { if let Err(e) = res { return e; } continue; }
         match rest[i].as_str() {
             "--site" => match take_val(rest, &mut i, "--site", "kokumi digest on --site <name>") { Ok(v) => site = Some(v.into()), Err(e) => return e },

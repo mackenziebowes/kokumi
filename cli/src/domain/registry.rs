@@ -97,10 +97,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn registry_marks_all_fourteen_commands_live() {
+    fn registry_marks_all_fifteen_commands_live() {
         let p = describe_payload();
         assert_eq!(p.exit_codes.iter().map(|e| e.code).collect::<Vec<_>>(), vec![0, 1, 2, 3, 4, 5]);
-        assert_eq!(p.commands.len(), 14);
+        assert_eq!(p.commands.len(), 15);
         assert!(p.commands.iter().all(|c| c.status == "live"));
     }
 }

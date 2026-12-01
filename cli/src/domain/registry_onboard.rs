@@ -10,10 +10,16 @@ fn cmd(name: &'static str, summary: &'static str, when_to_use: &'static str, out
 
 pub fn onboarding_commands() -> Vec<CommandSpec> {
     vec![
+        cmd("onboard", "Check onboarding stage, wrangler readiness, and next step.", "Start here or resume onboarding at any time.", "SuccessEnvelope<OnboardReport>", vec![
+            arg("--site <name>", "Target site key.", false),
+            arg("--format json|human", "Output JSON envelope (default) or terminal checklist.", false),
+        ]),
         cmd("init", "Save mode-600 site endpoint and tokens.", "Step 1 of onboarding.", "SuccessEnvelope<InitState>", vec![
-            arg("--url <url>", "Worker base URL.", true),
-            arg("--token <tok>", "Worker READ_TOKEN secret (`openssl rand -hex 32 && wrangler secret put READ_TOKEN`), not a CF API key.", true),
-            arg("--write-token <tok>", "Temporary bootstrap write token.", false),
+            arg("--url <url>", "Worker base URL (https:// or http://localhost).", true),
+            arg("--token <tok>", "Worker READ_TOKEN literal (or use --token-env).", false),
+            arg("--token-env <var>", "Read READ_TOKEN from environment variable.", false),
+            arg("--write-token <tok>", "Temporary bootstrap write token literal.", false),
+            arg("--write-token-env <var>", "Read temporary WRITE_TOKEN from env var.", false),
             arg("--site <name>", "Target site key.", false),
             arg("--dry-run", "Plan without writing config.", false),
             arg("--idempotency-key <key>", "Idempotency key echoed in envelope.", false),

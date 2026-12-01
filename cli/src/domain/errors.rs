@@ -8,6 +8,7 @@ use crate::domain::contract::{ErrorEnvelope, ExitCode, SCHEMA_VERSION};
 pub enum FailedCommand {
     Health,
     Moved,
+    Verify,
     Other,
 }
 
@@ -32,9 +33,9 @@ pub fn err_out(
 /// Map configuration loading or site-resolution errors to CLI output.
 pub fn config_err(err: ConfigError) -> CliOutput {
     match err {
-        ConfigError::NotFound { path } => err_out("missing_config", format!("Config file not found at {path}."), "kokumi describe", true, ExitCode::Auth),
-        ConfigError::InvalidJson(msg) => err_out("invalid_config", format!("Invalid config JSON: {msg}"), "kokumi describe", true, ExitCode::Auth),
-        ConfigError::MissingSite(name) => err_out("unknown_site", format!("Site `{name}` is not in config."), "kokumi describe", false, ExitCode::BadUsage),
+        ConfigError::NotFound { path } => err_out("missing_config", format!("Config file not found at {path}."), "kokumi onboard", true, ExitCode::Auth),
+        ConfigError::InvalidJson(msg) => err_out("invalid_config", format!("Invalid config JSON: {msg}"), "kokumi onboard", true, ExitCode::Auth),
+        ConfigError::MissingSite(name) => err_out("unknown_site", format!("Site `{name}` is not in config."), "kokumi onboard", false, ExitCode::BadUsage),
         ConfigError::NoDefaultSite => err_out("ambiguous_site", "Multiple sites configured; pass `--site <name>`.", "kokumi health --site <name>", false, ExitCode::BadUsage),
     }
 }
@@ -43,11 +44,19 @@ pub fn config_err(err: ConfigError) -> CliOutput {
 pub fn api_err(err: ApiError, origin: FailedCommand) -> CliOutput {
     let fallback = match origin {
         FailedCommand::Health => "kokumi describe",
+        FailedCommand::Verify => "kokumi onboard",
         FailedCommand::Moved | FailedCommand::Other => "kokumi health",
     };
-    let needs_human = origin == FailedCommand::Health;
+    let needs_human = matches!(origin, FailedCommand::Health | FailedCommand::Verify);
     match err {
-        ApiError::Unauthorized => err_out("token_invalid", "Bearer token rejected by Kokumi Worker.", "kokumi describe", true, ExitCode::Auth),
+        ApiError::Unauthorized => {
+            let msg = if origin == FailedCommand::Verify {
+                "Bearer token rejected by Kokumi Worker. Verify local token matches `wrangler secret put READ_TOKEN`."
+            } else {
+                "Bearer token rejected by Kokumi Worker."
+            };
+            err_out("token_invalid", msg, if origin == FailedCommand::Verify { "kokumi onboard" } else { "kokumi describe" }, true, ExitCode::Auth)
+        }
         ApiError::ForbiddenScope => err_out("insufficient_scope", "Token scope is not permitted for this route.", "kokumi describe", true, ExitCode::Auth),
         ApiError::RateLimited => err_out("rate_limited", "API rate limit hit for this token. Wait and retry.", "kokumi describe", false, ExitCode::Limit),
         ApiError::HttpStatus { status, body } => err_out("api_error", format!("Kokumi API returned HTTP {status}: {body}"), fallback, needs_human, ExitCode::Error),

@@ -5,13 +5,13 @@ use crate::domain::parse::CliCommand;
 use crate::domain::write_opts::WriteOptions;
 
 pub fn parse_verify(rest: &[String]) -> CliCommand {
-    let (mut site, mut path, mut opts, mut i) = (None, "/".to_string(), WriteOptions::default(), 0);
+    let (mut site, mut path, mut opts, mut i) = (None, None, WriteOptions::default(), 0);
     while i < rest.len() {
         if rest[i] == "-h" || rest[i] == "--help" { return CliCommand::SubcommandHelp { name: "verify" }; }
         if let Some(res) = take_write_flag(rest, &mut i, &mut opts, "kokumi verify") { if let Err(e) = res { return e; } continue; }
         match rest[i].as_str() {
             "--site" => match take_val(rest, &mut i, "--site", "kokumi verify --site <name>") { Ok(v) => site = Some(v.into()), Err(e) => return e },
-            "--path" => match take_val(rest, &mut i, "--path", "kokumi verify --path /") { Ok(v) => path = v.into(), Err(e) => return e },
+            "--path" => match take_val(rest, &mut i, "--path", "kokumi verify --path /__kokumi_verify") { Ok(v) => path = Some(v.into()), Err(e) => return e },
             other => return bad("unknown_flag", format!("Unknown flag `{other}` for `verify`."), "kokumi verify"),
         }
     }

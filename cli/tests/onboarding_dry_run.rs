@@ -38,5 +38,17 @@ fn dry_run_and_dual_skills_work_without_side_effects() {
     let mut onb_out = BufOut::default();
     assert_eq!(run_with_args(&s(&["describe", "--format", "onboarding-skill"]), &mut onb_out), ExitCode::Ok);
     assert!(onb_out.stdout.contains("kokumi handover"));
+    assert!(onb_out.stdout.contains("kokumi onboard"));
+
+    let mut goal_help = BufOut::default();
+    assert_eq!(run_with_args(&s(&["goal", "--help"]), &mut goal_help), ExitCode::Ok);
+    let goal_json: serde_json::Value = serde_json::from_str(&goal_help.stdout).unwrap();
+    assert_eq!(goal_json["data"]["name"], "goal add");
+
+    let mut digest_help = BufOut::default();
+    assert_eq!(run_with_args(&s(&["digest", "--help"]), &mut digest_help), ExitCode::Ok);
+    let digest_json: serde_json::Value = serde_json::from_str(&digest_help.stdout).unwrap();
+    assert_eq!(digest_json["data"]["name"], "digest on");
+
     let _ = std::fs::remove_file(csv_path);
 }

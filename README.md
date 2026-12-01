@@ -2,6 +2,14 @@
 
 Counts visits to pages, markdown twins and `llms.txt` at Cloudflare's edge, so agents count as visitors, then serves the static site. Rust on Cloudflare Workers (workers-rs) plus D1. MIT.
 
+## Quickstart (with an AI agent or terminal)
+
+1. Build the CLI: `cargo build --manifest-path cli/Cargo.toml --release` (or run directly with `cargo run --manifest-path cli/Cargo.toml -- onboard --format human`).
+2. Hand your AI assistant the onboarding runbook: `kokumi describe --format onboarding-skill`.
+3. Follow `kokumi onboard` step by step: copy `wrangler.example.jsonc` to `wrangler.jsonc`, create D1 and apply `schema.sql`, set `VISITOR_SALT` + `READ_TOKEN` (or `api_tokens`), run `kokumi deploy`, save your Worker URL with `kokumi init`, paste `kokumi snippet`, verify with `kokumi verify`, and finish with `kokumi handover`.
+
+## Worker & API notes
+
 Slice 1 stores per day, path, `?ref=` tag, referrer host and who asked (person / verified agent / claimed agent / unconfirmed browser / unrecognised). It stores no IP, no user-agent text, no cookie and no id. Reader views (`views`, from the page beacon) are different: each keeps the visitor's IP, a salted visitor key (SHA-256 of salt, IP and user agent), country, region, city and network, and the device class, so a reader can be counted once and later forgotten (`pagebook forget-reader`). An agent is verified by its IP being in the operator's published list (`ranges/`, see `ranges/SOURCES.md`), never by ASN.
 
 Internal clicks (#4286): a counted page request whose Referer is another page of the same site (with or without www.) also adds one to `internal_hits` for that day, the page and the page it came from. The source is a path on our own site: no host, no query, no fragment, at most 200 characters; nothing about the person. Referers from other sites are still host only, and an agent or a browser that sends no Referer adds nothing. `GET /api/v1/internal?days=N` (read token) returns the rows, `truncated` says when the 50,000-row cap cut them. A deploy needs the new table first: `wrangler d1 execute <database> --remote --file schema.sql` (every statement is `IF NOT EXISTS`).

@@ -3,14 +3,15 @@ pub use crate::domain::cmd_types::{CliCommand, DescribeFormat};
 use crate::domain::flags::{bad, parse_since, take_budget, take_val};
 use crate::domain::flags_cmd::{parse_agents, parse_describe, parse_health, parse_post, parse_privacy};
 use crate::domain::flags_goals::{parse_digest, parse_goal, parse_handover};
-use crate::domain::flags_onboard::{parse_deploy, parse_init, parse_snippet};
+use crate::domain::flags_init::{parse_init, parse_onboard};
+use crate::domain::flags_onboard::{parse_deploy, parse_snippet};
 use crate::domain::flags_verify::{parse_import, parse_verify};
 use crate::domain::window::SinceWindow;
 
 /// Parse CLI arguments into an explicit command state.
 pub fn parse_args(args: &[String]) -> CliCommand {
     let Some(first) = args.first().map(String::as_str) else {
-        return bad("missing_command", "No command provided.", "kokumi describe");
+        return bad("missing_command", "No command provided.", "kokumi onboard");
     };
     match first {
         "-V" | "--version" if args.len() == 1 => CliCommand::Version,
@@ -22,6 +23,7 @@ pub fn parse_args(args: &[String]) -> CliCommand {
         "post" => parse_post(&args[1..]),
         "agents" => parse_agents(&args[1..]),
         "privacy" => parse_privacy(&args[1..]),
+        "onboard" => parse_onboard(&args[1..]),
         "init" => parse_init(&args[1..]),
         "deploy" => parse_deploy(&args[1..]),
         "snippet" => parse_snippet(&args[1..]),
