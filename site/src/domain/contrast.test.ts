@@ -5,9 +5,11 @@ import {
   compositeOver,
   contrastRatio,
   extractCssVars,
+  extractSurfaceVars,
   oklchToLinearRgb,
   parseOklch,
   relativeLuminance,
+  resolveCssVars,
 } from "./contrast";
 
 const repo = resolve(import.meta.dir, "../../..");
@@ -31,49 +33,48 @@ function checkPairs(scope: string, vars: Record<string, string>, fgs: string[], 
 }
 
 describe("WCAG AA contrast & surface isolation", () => {
-  const ring = read("site/src/styles/ring-of-fire.css");
+  const tokens = read("site/src/styles/tokens.css");
+  const surfaces = read("site/src/styles/surfaces.css");
   const globalCss = read("site/src/styles/global.css");
-  const siteVars = { ...extractCssVars(globalCss), ...extractCssVars(ring) };
+  const siteVars = resolveCssVars({ ...extractCssVars(globalCss), ...extractCssVars(tokens) });
+  const washiVars = resolveCssVars({ ...siteVars, ...extractSurfaceVars(tokens, "washi") });
+  const basaltVars = resolveCssVars({ ...siteVars, ...extractSurfaceVars(tokens, "basalt") });
 
   it("checks site Washi ink and surface pairs", () => {
     checkPairs(
       "site/washi",
-      siteVars,
-      ["--sumi", "--sumi-muted", "--band-human-ink", "--band-verified-ink", "--band-claimed-ink", "--band-moved"],
+      washiVars,
+      ["--sumi", "--sumi-muted", "--band-human-ink", "--band-verified-ink", "--band-claimed-ink", "--band-moved", "--surface-link"],
       ["--washi", "--washi-card"],
     );
     checkPairs("site/theme", siteVars, ["--foreground", "--muted-foreground"], ["--background", "--card", "--popover", "--muted"]);
   });
 
-  it("checks site status badges", () => {
-    const re = /\.(status-(?:live|partial|building|planned|deciding))\s*\{\s*color:\s*(oklch\([^;]+\));[^}]*background:\s*(oklch\([^;]+\));/g;
-    const matches = [...globalCss.matchAll(re)];
-    expect(matches.length).toBe(5);
+  it("checks site status badges on both surfaces", () => {
+    const re = /\.(status-(?:partial|building|planned|deciding))\s*\{\s*color:\s*(oklch\([^;]+\));[^}]*background:\s*(oklch\([^;]+\));/g;
+    const matches = [...surfaces.matchAll(re)];
+    expect(matches.length).toBe(4);
     for (const m of matches) expectAa(`site .${m[1]}`, m[2], m[3]);
-  });
 
-  it("checks site Basalt ink and badge pairs", () => {
-    checkPairs(
-      "site/basalt",
-      siteVars,
-      ["--basalt-ink", "--basalt-muted", "--band-verified", "--band-claimed", "--band-human"],
-      ["--basalt", "--basalt-elevated"],
-    );
-    const link = ring.match(/\[data-surface="basalt"\] a:not\(\[data-slot="button"\]\)\s*\{\s*color:\s*(oklch\([^;]+\));/);
-    expect(link).not.toBeNull();
-    expectAa("site/basalt link on --basalt", link![1], siteVars["--basalt"]);
-    expectAa("site/basalt link on --basalt-elevated", link![1], siteVars["--basalt-elevated"]);
+    expectAa("site/washi .status-live", washiVars["--status-live-fg"], washiVars["--status-live-bg"]);
 
-    const badge = ring.match(/\[data-surface="basalt"\] \.status-live\s*\{[^}]*background:\s*(oklch\([^;]+\));/);
-    expect(badge).not.toBeNull();
-    const ov = parseOklch(badge![1]);
-    const base = parseOklch(siteVars["--basalt"]);
+    const ov = parseOklch(basaltVars["--status-live-bg"]);
+    const base = parseOklch(basaltVars["--basalt"]);
     const chipBg = compositeOver(oklchToLinearRgb(ov.l, ov.c, ov.h), oklchToLinearRgb(base.l, base.c, base.h), ov.alpha);
-    const fg = parseOklch(siteVars["--band-verified"]);
+    const fg = parseOklch(basaltVars["--status-live-fg"]);
     const lFg = relativeLuminance(oklchToLinearRgb(fg.l, fg.c, fg.h));
     const lBg = relativeLuminance(chipBg);
     const ratio = (Math.max(lFg, lBg) + 0.05) / (Math.min(lFg, lBg) + 0.05);
     expect(ratio, `site/basalt .status-live = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("checks site Basalt ink and link pairs", () => {
+    checkPairs(
+      "site/basalt",
+      basaltVars,
+      ["--basalt-ink", "--basalt-muted", "--band-verified", "--band-claimed", "--band-human", "--surface-link"],
+      ["--basalt", "--basalt-elevated"],
+    );
   });
 
   it("checks dashboard Washi and Basalt tokens", () => {
@@ -87,19 +88,16 @@ describe("WCAG AA contrast & surface isolation", () => {
     checkPairs("dashboard/basalt", dashVars, ["--basalt-ink", "--basalt-muted", "--band-verified", "--band-claimed", "--band-human"], ["--basalt"]);
   });
 
-  it("isolates light overlays inside basalt headers and orders washi rules last", () => {
+  it("uses semantic CSS vars for surfaces without descendant overrides", () => {
     expect(read("site/src/components/mega-menu.tsx")).toContain('data-surface="washi"');
     expect(read("site/src/components/mobile-nav.tsx")).toContain('data-surface="washi"');
-
-    const bLink = ring.indexOf('[data-surface="basalt"] a:not([data-slot="button"])');
-    const wLink = ring.indexOf('[data-surface="washi"] a:not([data-slot="button"])');
-    expect(bLink).toBeGreaterThan(-1);
-    expect(wLink).toBeGreaterThan(bLink);
-
-    const bBadge = ring.indexOf('[data-surface="basalt"] .status-live');
-    const wBadge = ring.indexOf('[data-surface="washi"] .status-live');
-    expect(bBadge).toBeGreaterThan(-1);
-    expect(wBadge).toBeGreaterThan(bBadge);
+    for (const s of [washiVars, basaltVars]) {
+      expect(s["--surface-link"]).toBeDefined();
+      expect(s["--status-live-fg"]).toBeDefined();
+      expect(s["--status-live-bg"]).toBeDefined();
+    }
+    const combined = `${tokens}\n${surfaces}\n${globalCss}`;
+    expect(combined).not.toMatch(/\[data-surface=["'](?:washi|basalt)["']\]\s+(?:a\b|\.status-)/);
   });
 
   it("enforces >=12px text and full-ink anchors in docs UI", () => {

@@ -63,11 +63,7 @@ export function oklchToLinearRgb(l: number, c: number, h: number): LinearRgb {
 export function compositeOver(fg: LinearRgb, bg: LinearRgb, alpha: number): LinearRgb {
   const a = clamp01(alpha);
   const inv = 1 - a;
-  return [
-    fg[0] * a + bg[0] * inv,
-    fg[1] * a + bg[1] * inv,
-    fg[2] * a + bg[2] * inv,
-  ];
+  return [fg[0] * a + bg[0] * inv, fg[1] * a + bg[1] * inv, fg[2] * a + bg[2] * inv];
 }
 
 export function relativeLuminance([r, g, b]: LinearRgb): number {
@@ -77,24 +73,39 @@ export function relativeLuminance([r, g, b]: LinearRgb): number {
 export function contrastRatio(fgOklch: string, bgOklch: string): number {
   const fgParsed = parseOklch(fgOklch);
   const bgParsed = parseOklch(bgOklch);
-
   const bgRgb = oklchToLinearRgb(bgParsed.l, bgParsed.c, bgParsed.h);
   const fgRaw = oklchToLinearRgb(fgParsed.l, fgParsed.c, fgParsed.h);
   const fgRgb = fgParsed.alpha < 1 ? compositeOver(fgRaw, bgRgb, fgParsed.alpha) : fgRaw;
-
   const lFg = relativeLuminance(fgRgb);
   const lBg = relativeLuminance(bgRgb);
-  const lighter = Math.max(lFg, lBg);
-  const darker = Math.min(lFg, lBg);
-
-  return (lighter + 0.05) / (darker + 0.05);
+  return (Math.max(lFg, lBg) + 0.05) / (Math.min(lFg, lBg) + 0.05);
 }
 
 export function extractCssVars(css: string): Record<string, string> {
   const vars: Record<string, string> = {};
-  const re = /(--[a-z0-9-]+)\s*:\s*(oklch\([^)]+\))\s*;/gi;
+  const re = /(--[a-z0-9-]+)\s*:\s*((?:oklch|var)\([^)]+\))\s*;/gi;
   for (const match of css.matchAll(re)) {
     vars[match[1]] = match[2].trim();
   }
   return vars;
+}
+
+export function extractSurfaceVars(css: string, surface: string): Record<string, string> {
+  const re = new RegExp(`\\[data-surface=["']${surface}["']\\]\\s*\\{([^}]*)\\}`);
+  const match = css.match(re);
+  return match ? extractCssVars(match[1]) : {};
+}
+
+export function resolveCssVars(vars: Record<string, string>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of Object.keys(vars)) {
+    let val = vars[key];
+    for (let i = 0; i < 8 && val?.startsWith("var("); i++) {
+      const m = val.match(/^var\(\s*(--[a-z0-9-]+)\s*\)$/i);
+      if (!m || !vars[m[1]]) break;
+      val = vars[m[1]];
+    }
+    out[key] = val;
+  }
+  return out;
 }

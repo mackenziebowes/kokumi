@@ -3,7 +3,8 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 @import "@fontsource-variable/sora";
-@import "./ring-of-fire.css";
+@import "./tokens.css";
+@import "./surfaces.css";
 @import "./command-header.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -48,47 +49,42 @@
 }
 
 :root {
-  --background: oklch(0.962 0.009 84);
-  --foreground: oklch(0.205 0.016 258);
-  --card: oklch(0.985 0.005 84);
-  --card-foreground: oklch(0.205 0.016 258);
-  --popover: oklch(0.985 0.005 84);
-  --popover-foreground: oklch(0.205 0.016 258);
-  --primary: oklch(0.205 0.016 258);
-  --primary-foreground: oklch(0.962 0.009 84);
+  --background: var(--washi);
+  --foreground: var(--sumi);
+  --card: var(--washi-card);
+  --card-foreground: var(--sumi);
+  --popover: var(--washi-card);
+  --popover-foreground: var(--sumi);
+  --primary: var(--sumi);
+  --primary-foreground: var(--washi);
   --secondary: oklch(0.938 0.01 82);
-  --secondary-foreground: oklch(0.205 0.016 258);
+  --secondary-foreground: var(--sumi);
   --muted: oklch(0.938 0.01 82);
-  --muted-foreground: oklch(0.40 0.016 258);
+  --muted-foreground: var(--sumi-muted);
   --accent: oklch(0.938 0.01 82);
-  --accent-foreground: oklch(0.205 0.016 258);
-  --destructive: oklch(0.53 0.155 29);
+  --accent-foreground: var(--sumi);
+  --destructive: var(--band-moved);
   --border: oklch(0.875 0.011 82);
   --input: oklch(0.875 0.011 82);
-  --ring: oklch(0.46 0.082 245);
-  --radius: 0.5rem;
+  --ring: var(--band-human-ink);
+  --radius: 0px;
   --chart-1: oklch(0.51 0.095 162);
   --chart-2: oklch(0.54 0.088 76);
-  --chart-3: oklch(0.46 0.082 245);
-  --chart-4: oklch(0.53 0.155 29);
+  --chart-3: var(--band-human-ink);
+  --chart-4: var(--band-moved);
   --chart-5: oklch(0.32 0.015 258);
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground antialiased;
-  }
   html {
     @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: var(--font-sans);
   }
   h1, h2, h3, h4 {
     font-family: var(--font-heading);
@@ -100,27 +96,16 @@ body {
     text-decoration: none;
   }
   main a:not([data-slot="button"]) {
-    color: oklch(0.44 0.085 245);
+    color: var(--surface-link, var(--band-human-ink));
   }
   main a:not([data-slot="button"]):hover {
     text-decoration: underline;
   }
 }
 
-.status-badge {
-  display: inline-flex;
-  width: fit-content;
-  align-items: center;
-  border: 1px solid;
-  border-radius: 999px;
-  padding: 0 0.45rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.4;
-  white-space: nowrap;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
-.status-live { color: oklch(0.45 0.11 150); border-color: oklch(0.8 0.07 150); background: oklch(0.97 0.02 150); }
-.status-partial { color: oklch(0.45 0.08 200); border-color: oklch(0.8 0.05 200); background: oklch(0.97 0.015 200); }
-.status-building { color: oklch(0.45 0.1 250); border-color: oklch(0.8 0.06 250); background: oklch(0.97 0.015 250); }
-.status-planned { color: oklch(0.45 0.01 255); border-color: oklch(0.82 0.005 255); background: oklch(0.97 0.002 255); }
-.status-deciding { color: oklch(0.48 0.12 30); border-color: oklch(0.82 0.06 30); background: oklch(0.97 0.015 30); }

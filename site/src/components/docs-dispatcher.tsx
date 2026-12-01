@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import {
   compileDispatchEnvelope,
   dispatchHaves,
@@ -30,21 +30,35 @@ const off = "border-border bg-[var(--washi-card)] text-[var(--sumi)] hover:borde
 export function DocsDispatcher() {
   const [state, send] = useReducer(reduceDispatch, undefined, initialDispatch);
   const [origin, setOrigin] = useState("https://kokumi.dev");
-  useEffect(() => setOrigin(window.location.origin), []);
+  const timer = useRef<number | null>(null);
+  useEffect(() => {
+    setOrigin(window.location.origin);
+    return () => {
+      if (timer.current !== null) window.clearTimeout(timer.current);
+    };
+  }, []);
   const envelope = compileDispatchEnvelope(state, origin);
   const tokens = estimateTokens(envelope);
 
   async function onCopy() {
+    if (timer.current !== null) {
+      window.clearTimeout(timer.current);
+      timer.current = null;
+    }
     try {
       await navigator.clipboard.writeText(envelope);
       send({ type: "copy_ok" });
+      timer.current = window.setTimeout(() => {
+        send({ type: "copy_reset" });
+        timer.current = null;
+      }, 1800);
     } catch {
       send({ type: "copy_failed" });
     }
   }
 
   const label =
-    state.copy === "copied" ? "Copied" : state.copy === "failed" ? "Copy blocked. Select and copy the brief." : "Copy Dispatch Envelope";
+    state.copy === "copied" ? "Copied" : state.copy === "failed" ? "Clipboard blocked. Allow clipboard access and retry." : "Copy Dispatch Envelope";
 
   return (
     <section aria-labelledby="dispatch-h" className="grid gap-4 border border-border p-5">

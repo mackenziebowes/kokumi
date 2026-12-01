@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "lint:contrast": "bun test src/domain/contrast.test.ts",
+    "lint:css": "bun ../tools/lint-css.ts",
     "lint:font": "bun ../tools/lint-font-floor.ts",
     "test": "bun test"
   },
