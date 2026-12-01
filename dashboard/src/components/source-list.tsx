@@ -13,10 +13,14 @@ export function SourceList({
   title,
   hint,
   rows,
+  active,
+  onSource,
 }: {
   title: string
   hint: string
   rows: Board["referrers"]
+  active: string | null
+  onSource: (name: string) => void
 }) {
   return (
     <div className="grid gap-2">
@@ -37,7 +41,16 @@ export function SourceList({
             {rows.length ? (
               rows.map((row) => (
                 <TableRow key={row.name}>
-                  <TableCell className="max-w-56 whitespace-normal break-all">{row.name}</TableCell>
+                  <TableCell className="max-w-56 whitespace-normal break-all">
+                    <button
+                      type="button"
+                      aria-pressed={active === row.name}
+                      onClick={() => onSource(row.name)}
+                      className="text-left underline-offset-4 hover:underline aria-pressed:text-[var(--vermilion)]"
+                    >
+                      {row.name}
+                    </button>
+                  </TableCell>
                   <TableCell className="text-right tabular-nums">{formatNumber(row.people)}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatNumber(row.edge)}</TableCell>
                 </TableRow>

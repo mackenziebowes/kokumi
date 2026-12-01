@@ -5,7 +5,7 @@ import { unavailable, type Feed, type HealthReport, type PrivacyReport } from ".
 import { addDays, formatDay, formatRange, zonedDay } from "./format.ts"
 import { scorePosts, type Post, type PostScore } from "./post.ts"
 
-import type { Counts } from "./counts.ts"
+import type { BeaconDayRow, Counts } from "./counts.ts"
 
 export type { BeaconDayRow, BeaconRow, Counts, EdgeRow } from "./counts.ts"
 
@@ -60,6 +60,7 @@ export type Board = {
   tags: SourceRow[]
   agentProducts: AgentRow[]
   agentLedger: AgentLedger
+  beaconByDay: BeaconDayRow[]
   posts: PostScore[]
   health: Feed<HealthReport>
   privacy: Feed<PrivacyReport>
@@ -143,6 +144,7 @@ export function boardFromCounts(
     tags,
     agentProducts,
     agentLedger: agentLedger(counts.edge),
+    beaconByDay: counts.beacon_by_day.filter((r) => r.day >= seriesFrom && r.day <= seriesTo),
     posts,
     health: options.health ?? unavailable("Health was not requested"),
     privacy: options.privacy ?? unavailable("Privacy was not requested"),

@@ -13,14 +13,18 @@ import {
 export function PageTable({
   table,
   totalsMatchSeries,
+  activePath,
+  onPath,
 }: {
   table: PagesTable
   totalsMatchSeries: boolean
+  activePath: string | null
+  onPath: (path: string) => void
 }) {
   return (
     <>
       <p className="text-sm text-muted-foreground">
-        People is the script. Browser is an unconfirmed browser hit on the page. Twin is the .md file.
+        People is the script. Browser is an unconfirmed browser hit on the page. Twin is the .md file. Click a path to filter by it.
         {totalsMatchSeries ? "" : " These totals cover the whole response, not the day switch."}
       </p>
       <div className="dash-panel overflow-x-auto">
@@ -59,7 +63,18 @@ export function PageTable({
                 <TableRow key={row.id}>
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>
-                      <FlexRender cell={cell} />
+                      {cell.column.id === "path" ? (
+                        <button
+                          type="button"
+                          aria-pressed={activePath === row.original.path}
+                          onClick={() => onPath(row.original.path)}
+                          className="text-left underline-offset-4 hover:underline aria-pressed:text-[var(--vermilion)]"
+                        >
+                          <FlexRender cell={cell} />
+                        </button>
+                      ) : (
+                        <FlexRender cell={cell} />
+                      )}
                     </TableCell>
                   ))}
                 </TableRow>

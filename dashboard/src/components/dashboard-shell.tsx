@@ -1,6 +1,7 @@
 import { ChartAreaInteractive } from "@/components/chart-area-interactive.tsx"
 import type { LoadState } from "@/components/dashboard.tsx"
 import { DashboardViews } from "@/components/dashboard-views.tsx"
+import { FilterBar } from "@/components/filter-bar.tsx"
 import { HealthBanner } from "@/components/health-banner.tsx"
 import { PostTable } from "@/components/post-table.tsx"
 import { SectionCards } from "@/components/section-cards.tsx"
@@ -8,6 +9,7 @@ import { SiteHeader } from "@/components/site-header.tsx"
 import { WhatMovedStrip } from "@/components/what-moved-strip.tsx"
 import { Skeleton } from "@/components/ui/skeleton"
 import type { Board, RangeDays } from "@/lib/aggregate.ts"
+import { sliceBoard, type ActiveFilter, type BoardFilter } from "@/lib/board-filter.ts"
 import type { DetailView } from "@/lib/views.ts"
 
 const LOADING = (
@@ -23,17 +25,24 @@ const LOADING = (
 export function DashboardShell({
   load,
   view,
+  filter,
   onDays,
   onView,
+  onFilter,
+  onReset,
 }: {
   load: LoadState
   view: DetailView
+  filter: BoardFilter
   onDays: (days: RangeDays) => void
   onView: (view: DetailView) => void
+  onFilter: (filter: ActiveFilter) => void
+  onReset: () => void
 }) {
   const board: Board | null = load.state === "loading" ? null : load.board
   const refreshing = load.state === "ready" && load.refreshing
   const dim = refreshing ? "opacity-70" : ""
+  const slice = board ? sliceBoard(board, filter) : null
 
   return (
     <div data-surface="washi" className="dash-shell surface">
@@ -66,14 +75,21 @@ export function DashboardShell({
             <div className={dim}>
               <SectionCards board={board} />
             </div>
+            <FilterBar filter={filter} note={slice?.note ?? null} onReset={onReset} />
             <div className={dim}>
-              <ChartAreaInteractive board={board} onDays={onDays} />
+              <ChartAreaInteractive
+                board={board}
+                series={slice?.series ?? board.series}
+                filter={filter}
+                onDays={onDays}
+                onDay={(day) => onFilter({ kind: "day", day })}
+              />
             </div>
             <div className={dim}>
               <PostTable posts={board.posts} median={board.medianPeople} timeZone={board.timeZone} />
             </div>
             <div className={dim}>
-              <DashboardViews board={board} view={view} />
+              {slice ? <DashboardViews board={board} slice={slice} filter={filter} view={view} onFilter={onFilter} /> : null}
             </div>
           </>
         ) : load.state === "loading" ? (

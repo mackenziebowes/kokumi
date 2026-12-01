@@ -1,4 +1,4 @@
-import { Badge } from "@/components/ui/badge"
+import { clock, DayCell, LabelTag, PostCardsMobile } from "@/components/post-cards-mobile.tsx"
 import {
   Table,
   TableBody,
@@ -7,12 +7,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { formatCount, formatDay, formatNumber, vsMedianLabel } from "@/lib/format.ts"
-import type { Checkpoint, PostLabel, PostScore } from "@/lib/post.ts"
-
-function clock(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone }).format(new Date(iso))
-}
+import { formatCount, formatDay } from "@/lib/format.ts"
+import type { PostScore } from "@/lib/post.ts"
 
 export function PostTable({ posts, median, timeZone }: { posts: PostScore[]; median: number; timeZone: string }) {
   if (posts.length === 0) return null
@@ -29,7 +25,8 @@ export function PostTable({ posts, median, timeZone }: { posts: PostScore[]; med
           day is not in the counts payload. Zero means the day is in the payload and the beacon counted no one.
         </p>
       </div>
-      <div className="dash-panel overflow-x-auto">
+      <PostCardsMobile posts={posts} median={median} timeZone={timeZone} />
+      <div className="dash-panel hidden overflow-x-auto md:block">
         <Table>
           <TableHeader className="bg-muted">
             <TableRow>
@@ -51,7 +48,7 @@ export function PostTable({ posts, median, timeZone }: { posts: PostScore[]; med
                   <Published post={post} timeZone={timeZone} />
                 </TableCell>
                 <TableCell>
-                  <Badge variant="outline">{labelText(post.label)}</Badge>
+                  <LabelTag label={post.label} />
                 </TableCell>
                 <TableCell>
                   <DayCell point={post.day1} median={median} />
@@ -80,28 +77,4 @@ function Published({ post, timeZone }: { post: PostScore; timeZone: string }) {
       <span className="block text-xs text-muted-foreground">{time} {timeZone}</span>
     </span>
   )
-}
-
-function DayCell({ point, median }: { point: Checkpoint; median: number }) {
-  if (point.state === "undated") return <span className="block text-right text-muted-foreground">No day</span>
-  if (point.state === "outside") {
-    return (
-      <span className="block text-right text-muted-foreground">
-        Outside
-        <span className="block text-xs">{formatDay(point.day)}</span>
-      </span>
-    )
-  }
-  return (
-    <span className="block text-right tabular-nums">
-      {formatNumber(point.people)}
-      <span className="block text-xs text-muted-foreground">{vsMedianLabel(point.people, median)}</span>
-    </span>
-  )
-}
-
-function labelText(label: PostLabel): string {
-  if (label === "post") return "Post"
-  if (label === "product") return "Product"
-  return "Offer"
 }
