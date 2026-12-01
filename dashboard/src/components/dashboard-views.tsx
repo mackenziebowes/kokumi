@@ -36,7 +36,7 @@ export function DashboardViews({ board, view }: { board: Board; view: DetailView
           <SourceList title="Tags" hint="ref= and utm_source=, stored as one tag." rows={board.tags} />
         </div>
       ) : null}
-      {view === "agents" ? <AgentPanel products={board.agentProducts} /> : null}
+      {view === "agents" ? <AgentPanel ledger={board.agentLedger} /> : null}
     </section>
   )
 }

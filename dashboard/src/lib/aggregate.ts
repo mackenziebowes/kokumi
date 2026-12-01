@@ -1,3 +1,4 @@
+import { agentLedger, type AgentLedger } from "./agent-ledger.ts"
 import { breakdown } from "./breakdown.ts"
 import { daySeries } from "./day-series.ts"
 import { unavailable, type Feed, type HealthReport, type PrivacyReport } from "./feeds.ts"
@@ -58,6 +59,7 @@ export type Board = {
   referrers: SourceRow[]
   tags: SourceRow[]
   agentProducts: AgentRow[]
+  agentLedger: AgentLedger
   posts: PostScore[]
   health: Feed<HealthReport>
   privacy: Feed<PrivacyReport>
@@ -140,6 +142,7 @@ export function boardFromCounts(
     referrers,
     tags,
     agentProducts,
+    agentLedger: agentLedger(counts.edge),
     posts,
     health: options.health ?? unavailable("Health was not requested"),
     privacy: options.privacy ?? unavailable("Privacy was not requested"),
