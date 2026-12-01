@@ -87,7 +87,7 @@ test("pages render registry status, sources, one cue, and no hypothesis", () => 
   expect(gaHtml).toContain("What you give up");
   expect(gaHtml).toContain("data-kokumi-event=\"deploy_click\"");
   expect(gaHtml).toContain("Kokumi does not claim that no consent banner is needed");
-  for (const page of pages) expect(comparisonMarkdown(page.doc)).toContain("Importer: Planned.");
+  for (const page of pages) expect(comparisonMarkdown(page.doc)).toContain("Importer: Live.");
   expect(cueAttrs(umamiCue.prefix, umamiCue.slot, "hero")).toEqual({});
   expect(cueId(gaCue.prefix, gaCue.slot)).toBe("vs-google-analytics-proof");
 });

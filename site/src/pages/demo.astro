@@ -1,0 +1,29 @@
+---
+import Base from "../layouts/Base.astro";
+import { CtaBand } from "../components/cta-band";
+import { DemoBoard } from "../components/demo-board";
+import { Breadcrumbs, RouteLists } from "../components/route-lists";
+import { demoDescription, demoPath } from "../content/demo";
+import { demoCue } from "../content/demo-hypothesis";
+import { routeByPath } from "../content/routes";
+import { loadDemoSnapshot } from "../domain/demo-fixture";
+
+const route = routeByPath(demoPath);
+if (!route) throw new Error("Missing /demo route");
+const snapshot = loadDemoSnapshot();
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={demoDescription}>
+  <article class="mx-auto w-full max-w-4xl px-4 py-10">
+    <Breadcrumbs path={route.path} />
+    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+    <p class="mt-2 text-muted-foreground">{demoDescription}</p>
+    <div class="mt-8 grid gap-8" data-slot="content">
+      <DemoBoard client:load snapshot={snapshot} cue={demoCue} />
+      <section {...demoCue("cta")}>
+        <CtaBand />
+      </section>
+    </div>
+    <RouteLists path={route.path} />
+  </article>
+</Base>

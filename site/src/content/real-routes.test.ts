@@ -10,10 +10,24 @@ test("page files on disk are the real routes the catch-alls skip", () => {
   expect(files).toContain("product.md.ts");
   expect(files).toContain("features/ai-traffic.astro");
   expect(files).toContain("features/ai-traffic.md.ts");
+  expect(files).toContain("features/edge-analytics.astro");
+  expect(files).toContain("features/edge-analytics.md.ts");
+  expect(files).toContain("features/dashboard.astro");
+  expect(files).toContain("features/dashboard.md.ts");
   expect(files).toContain("features/privacy.astro");
   expect(files).toContain("features/privacy.md.ts");
+  expect(files).toContain("demo.astro");
+  expect(files).toContain("demo.md.ts");
   expect(files).toContain("docs/quickstart.astro");
   expect(files).toContain("docs/quickstart.md.ts");
+  expect(files).toContain("docs/cli.astro");
+  expect(files).toContain("docs/cli.md.ts");
+  expect(files).toContain("docs/self-hosting.astro");
+  expect(files).toContain("docs/self-hosting.md.ts");
+  expect(files).toContain("docs/api.astro");
+  expect(files).toContain("docs/api.md.ts");
+  expect(files).toContain("docs/data-and-privacy.astro");
+  expect(files).toContain("docs/data-and-privacy.md.ts");
   expect(files).toContain("pricing.astro");
   expect(files).toContain("pricing.md.ts");
   expect(files).toContain("vs/index.astro");
@@ -29,7 +43,12 @@ test("page files on disk are the real routes the catch-alls skip", () => {
 
   const html = realRoutes("html");
   const markdown = realRoutes("markdown");
-  for (const path of ["/", "/product", "/features/ai-traffic", "/features/privacy", "/docs/quickstart", "/pricing", "/vs", "/vs/umami", "/vs/plausible", "/vs/google-analytics"]) {
+  for (const path of [
+    "/", "/product", "/demo", "/features/ai-traffic", "/features/edge-analytics",
+    "/features/dashboard", "/features/privacy", "/docs/quickstart", "/docs/cli",
+    "/docs/self-hosting", "/docs/api", "/docs/data-and-privacy",
+    "/pricing", "/vs", "/vs/umami", "/vs/plausible", "/vs/google-analytics",
+  ]) {
     expect(html.has(path)).toBe(true);
     expect(markdown.has(path)).toBe(path !== "/");
   }

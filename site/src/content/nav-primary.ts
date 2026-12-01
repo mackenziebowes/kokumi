@@ -27,7 +27,7 @@ export const primaryMenus: MegaMenuData[] = [
         heading: "Plug in",
         links: [
           { href: "/features/api", label: "Read API", note: "JSON routes behind a read token" },
-          { href: "/features/mcp", label: "MCP server", note: "Ask your agent about your traffic" },
+          { href: "/features/cli", label: "CLI and skills", note: "JSON CLI and read skill for your assistant" },
           { href: "/features/share-links", label: "Share links", note: "Read-only boards for posts and clients" },
           { href: "/features/multi-site", label: "Many sites", note: "One deploy for every site" },
           { href: "/features/import", label: "Importer", note: "Bring Umami or Plausible history" },

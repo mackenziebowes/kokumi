@@ -77,7 +77,7 @@ export const gaDoc = {
     },
     {
       q: "Will Kokumi import my Google Analytics history?",
-      a: "No. The importer names Umami and Plausible, and it is Planned. The registry has no Google Analytics import.",
+      a: "No. The Live importer supports Umami and Plausible exports. Kokumi has no Google Analytics importer.",
     },
   ],
   switchPath: "/switch/google-analytics",

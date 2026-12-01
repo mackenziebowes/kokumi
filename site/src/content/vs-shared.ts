@@ -9,7 +9,7 @@ export const partialWin =
 export const switchNow = [
   "Deploy with the quickstart. Today that is wrangler and the schema, not a one-click button.",
   "Leave the old tracker in place until you trust the Kokumi counts.",
-  "There is no import step. The importer badge is the status.",
+  "Use kokumi import umami or kokumi import plausible to load CSV or JSON history into visits.",
 ];
 
 export const criteria = {

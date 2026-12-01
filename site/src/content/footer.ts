@@ -21,7 +21,7 @@ export const footerColumns: FooterColumn[] = [
       { href: "/features/goals", label: "Goals" },
       { href: "/features/digest", label: "Digest" },
       { href: "/features/share-links", label: "Share links" },
-      { href: "/features/mcp", label: "MCP server" },
+      { href: "/features/cli", label: "CLI and skills" },
       { href: "/product", label: "All features" },
       { href: "/demo", label: "Live demo" },
       { href: "/pricing", label: "Pricing" },

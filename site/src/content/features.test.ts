@@ -16,3 +16,8 @@ test("post scorecard records a page label, not a crawl", () => {
   expect(feature.statusNote).toContain("A page that sends nothing stays a page.");
   expect(feature.statusNote.toLowerCase().includes("pagebook")).toBe(false);
 });
+
+test("mcp is cut and cli feature points to /features/cli", () => {
+  expect(features.some((f) => f.key === "mcp")).toBe(false);
+  expect(featureByKey("cli").path).toBe("/features/cli");
+});

@@ -16,5 +16,5 @@ export const integrations: IntegrationRecord[] = [
   { slug: "cloudflare-pages", name: "Cloudflare Pages", kind: "framework" },
   { slug: "slack", name: "Slack", kind: "notify" },
   { slug: "email", name: "Email", kind: "notify" },
-  { slug: "mcp", name: "MCP", kind: "agent" },
+  { slug: "cli", name: "CLI & Skills", kind: "agent" },
 ];

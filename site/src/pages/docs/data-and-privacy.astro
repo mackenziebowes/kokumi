@@ -1,0 +1,22 @@
+---
+import Base from "../../layouts/Base.astro";
+import { DocPage } from "../../components/doc-page";
+import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { docsPrivacyPath, docsPrivacySpec } from "../../content/docs-privacy";
+import { docsPrivacyCue } from "../../content/docs-privacy-hypothesis";
+import { routeByPath } from "../../content/routes";
+
+const route = routeByPath(docsPrivacyPath);
+if (!route) throw new Error("Missing docs/data-and-privacy route");
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={docsPrivacySpec.description}>
+  <article class="mx-auto w-full max-w-3xl px-4 py-10">
+    <Breadcrumbs path={route.path} />
+    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+    <div class="mt-8" data-slot="content">
+      <DocPage spec={docsPrivacySpec} cue={docsPrivacyCue} />
+    </div>
+    <RouteLists path={route.path} />
+  </article>
+</Base>

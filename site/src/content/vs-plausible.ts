@@ -65,7 +65,7 @@ export const plausibleDoc = {
     },
     {
       q: "Will Kokumi import my Plausible history?",
-      a: "Not today. The importer is Planned. It names Plausible, and nothing moves until that status changes.",
+      a: "Yes. Run kokumi import plausible --file <export.csv|json> (with --dry-run first) to load daily history into visits.",
     },
   ],
   switchPath: "/switch/plausible",

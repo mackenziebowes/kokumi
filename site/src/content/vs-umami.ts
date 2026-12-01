@@ -57,7 +57,7 @@ export const umamiDoc = {
     },
     {
       q: "Will Kokumi import my Umami history?",
-      a: "Not today. The importer is Planned. It names Umami, and nothing moves until that status changes.",
+      a: "Yes. Run kokumi import umami --file <export.csv|json> (with --dry-run first) to load daily history into visits.",
     },
   ],
   switchPath: "/switch/umami",
