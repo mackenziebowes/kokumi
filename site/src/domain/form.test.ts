@@ -1,4 +1,8 @@
 import { expect, test } from "bun:test";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { createFetchLead } from "../adapters/fetch-lead";
+import { FormStatus } from "../components/shell-form";
 import { formIdle, formTransition } from "./form";
 
 test("invalid submit stops before sending", () => {
@@ -32,4 +36,31 @@ test("success and failure do nothing until a submit", () => {
     status: "error",
     reason: "invalid",
   });
+});
+
+test("createFetchLead maps 400 to invalid and other failures to unavailable", async () => {
+  const payload = { kind: "contact", email: "a@b.co", message: "hi" };
+  const bad = createFetchLead((async () => new Response("{}", { status: 400 })) as unknown as typeof fetch);
+  expect(await bad.submit("/api/lead", payload)).toEqual({ ok: false, reason: "invalid" });
+
+  for (const status of [429, 500, 503]) {
+    const port = createFetchLead((async () => new Response("{}", { status })) as unknown as typeof fetch);
+    expect(await port.submit("/api/lead", payload)).toEqual({ ok: false, reason: "unavailable" });
+  }
+
+  const down = createFetchLead((async () => { throw new Error("network"); }) as unknown as typeof fetch);
+  expect(await down.submit("/api/lead", payload)).toEqual({ ok: false, reason: "unavailable" });
+});
+
+test("FormStatus distinguishes wired vs unwired unavailable errors", () => {
+  const err = { status: "error", reason: "unavailable" } as const;
+  const wired = renderToStaticMarkup(createElement(FormStatus, { state: err, wired: true }));
+  expect(wired).toContain("Could not send your message right now. Please try again or reach out on ");
+  expect(wired).not.toContain("Form delivery is not wired up during the beta");
+
+  const unwired = renderToStaticMarkup(createElement(FormStatus, { state: err, wired: false }));
+  expect(unwired).toContain("Form delivery is not wired up during the beta. Nothing was sent; open an issue on ");
+
+  const invalid = renderToStaticMarkup(createElement(FormStatus, { state: { status: "error", reason: "invalid" }, wired: true }));
+  expect(invalid).toContain("Check the fields and try again.");
 });

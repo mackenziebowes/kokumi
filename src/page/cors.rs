@@ -1,6 +1,6 @@
 use worker::*;
 
-pub(super) fn cors_headers(req: &Request, env: &Env) -> Result<Headers> {
+pub(crate) fn cors_headers(req: &Request, env: &Env) -> Result<Headers> {
     let h = Headers::new();
     let allow_all = env.var("ALLOWED_ORIGINS").ok().map(|v| v.to_string()).unwrap_or_default();
     if allow_all.trim().is_empty() {
