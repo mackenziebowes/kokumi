@@ -293,7 +293,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@mbsi/material-engine": ["@mbsi/material-engine@file:../../../../../../dev/products/mbsi/material-engine", { "dependencies": { "@fontsource-variable/geist": "^5.2.5", "@fontsource-variable/sora": "^5.2.5" }, "devDependencies": { "@types/bun": "^1.2.4", "@webgpu/types": "^0.1.51", "typescript": "^5.8.2", "vite": "^6.2.0" } }],
+    "@mbsi/material-engine": ["@mbsi/material-engine@file:../../../products/mbsi/material-engine", { "dependencies": { "@fontsource-variable/geist": "^5.2.5", "@fontsource-variable/sora": "^5.2.5" }, "devDependencies": { "@types/bun": "^1.2.4", "@webgpu/types": "^0.1.51", "typescript": "^5.8.2", "vite": "^6.2.0" } }],
 
     "@modelcontextprotocol/core": ["@modelcontextprotocol/core@2.4.0", "", { "dependencies": { "zod": "^4.2.0" } }, "sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q=="],
 
