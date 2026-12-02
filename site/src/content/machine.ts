@@ -1,6 +1,7 @@
 import type { Route } from "../domain/route";
 import { statusLabel } from "../domain/status";
 import { featureByKey } from "./features";
+import { pageCopyFor } from "./page-copy";
 import { childrenOf, indexableRoutes, routeByPath } from "./routes";
 
 function featureLine(route: Route): string {
@@ -13,6 +14,20 @@ export function markdownFor(path: string): string {
   const route = routeByPath(path);
   if (!route) return "";
   const lines = [`# ${route.title}`, "", featureLine(route)];
+  const copy = pageCopyFor(route.path);
+  if (copy) {
+    lines.push(copy.lead, "");
+    for (const section of copy.sections) {
+      lines.push(`## ${section.heading}`, "", section.body, "");
+      if (section.bullets?.length) {
+        for (const bullet of section.bullets) lines.push(`- ${bullet}`);
+        lines.push("");
+      }
+      if (section.code) {
+        lines.push(`\`\`\`${section.code.lang}`, section.code.snippet, "```", "");
+      }
+    }
+  }
   const children = childrenOf(route.path);
   if (children.length) {
     lines.push("## Routes", "");

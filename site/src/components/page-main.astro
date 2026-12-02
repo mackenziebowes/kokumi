@@ -1,11 +1,13 @@
 ---
 import { FeatureLead } from "./feature-lead";
+import { PageCopyBlocks } from "./page-copy-blocks";
 import { RegistryBlocks } from "./registry-blocks";
 import { Breadcrumbs, RouteLists } from "./route-lists";
 import { CtaBand } from "./cta-band";
 import { ShellForm } from "./shell-form";
 import { featureByKey } from "../content/features";
 import { formFor } from "../content/forms";
+import { pageCopyFor } from "../content/page-copy";
 import { routeByPath } from "../content/routes";
 import { site } from "../content/site";
 import type { Phase } from "../domain/feature";
@@ -17,6 +19,7 @@ interface Props {
 const { path } = Astro.props;
 const route = routeByPath(path);
 if (!route) throw new Error(`Missing route ${path}`);
+const copy = pageCopyFor(route.path);
 const form = formFor(path);
 const stubFeature = route.feature ? featureByKey(route.feature) : undefined;
 const phaseNote: Record<Phase, string> = {
@@ -41,10 +44,11 @@ const stubNote = stubFeature?.statusNote ?? phaseNote[route.phase];
     </dl>
   )}
   {route.integrationKind && <p class="mt-4 text-sm">Kind: {route.integrationKind}</p>}
-  <div class="mt-8" data-slot="content">
+  <div class="mt-8 grid gap-8" data-slot="content">
+    {copy && <PageCopyBlocks copy={copy} />}
     <RegistryBlocks path={route.path} />
   </div>
-  {route.kind === "stub" && (
+  {route.kind === "stub" && !copy && (
     <section class="mt-8 border border-border bg-[var(--washi-card)] p-5">
       <h2 class="text-base font-semibold">Where this stands</h2>
       <p class="mt-2 text-sm text-muted-foreground">{stubNote}</p>
