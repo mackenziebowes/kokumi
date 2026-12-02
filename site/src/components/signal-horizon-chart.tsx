@@ -15,7 +15,7 @@ export function SignalHorizonChart({ item }: { item: HorizonItem }) {
   const y30 = toY(item.day30 ?? Math.round(item.day7 * 1.18));
 
   return (
-    <div className="min-w-0 rounded-md border border-[var(--washi-hair)] bg-[#fcfaf5] p-5">
+    <div className="min-w-0 border border-[var(--washi-hair)] bg-washi-card p-5">
       <div className="flex items-start justify-between gap-3 border-b border-[var(--washi-hair)] pb-3">
         <div className="min-w-0 flex-1">
           <div className="truncate font-heading text-base font-medium text-[var(--sumi)]">{item.title}</div>
@@ -31,28 +31,28 @@ export function SignalHorizonChart({ item }: { item: HorizonItem }) {
 
       <div className="mt-4">
         <svg viewBox={`0 0 ${w} ${h}`} className="h-[136px] w-full" aria-label={`Post scorecard for ${item.title}`}>
-          <line x1="16" y1={medY} x2={w - 16} y2={medY} stroke="rgba(24,29,38,0.22)" strokeWidth="1" strokeDasharray="4 4" />
-          <text x="16" y={Math.min(h - 22, medY + 14)} fontSize="12" fill="#5a6270" fontFamily="monospace">
+          <line x1="16" y1={medY} x2={w - 16} y2={medY} stroke="var(--washi-hair)" strokeWidth="1" strokeDasharray="4 4" />
+          <text x="16" y={Math.min(h - 22, medY + 14)} fontSize="12" fill="var(--sumi-muted)" fontFamily="monospace">
             MEDIAN {item.median7d}
           </text>
 
-          <path d={`M ${x1} ${y1} L ${x7} ${y7}`} fill="none" stroke="#181d26" strokeWidth="2" />
+          <path d={`M ${x1} ${y1} L ${x7} ${y7}`} fill="none" stroke="var(--sumi)" strokeWidth="2" />
           <path
             d={`M ${x7} ${y7} L ${x30} ${y30}`}
             fill="none"
-            stroke={item.day30 === null ? "#9a7a44" : "#181d26"}
+            stroke={item.day30 === null ? "var(--band-claimed-ink)" : "var(--sumi)"}
             strokeWidth={item.day30 === null ? "1.35" : "2"}
             strokeDasharray={item.day30 === null ? "5 4" : undefined}
           />
 
-          <line x1={x7} y1={y7} x2={x7} y2={h - 18} stroke="rgba(184,68,42,0.3)" strokeWidth="1" />
-          <circle cx={x1} cy={y1} r="3.5" fill="#181d26" />
-          <circle cx={x7} cy={y7} r="4.5" fill="#b8442a" />
-          <circle cx={x30} cy={y30} r="3.5" fill={item.day30 === null ? "#9a7a44" : "#181d26"} />
+          <line x1={x7} y1={y7} x2={x7} y2={h - 18} stroke="var(--band-moved)" strokeOpacity="0.3" strokeWidth="1" />
+          <circle cx={x1} cy={y1} r="3.5" fill="var(--sumi)" />
+          <circle cx={x7} cy={y7} r="4.5" fill="var(--band-moved)" />
+          <circle cx={x30} cy={y30} r="3.5" fill={item.day30 === null ? "var(--band-claimed-ink)" : "var(--sumi)"} />
 
-          <text x={x1} y={h - 4} textAnchor="middle" fontSize="12" fill="#5a6270" fontFamily="monospace">D1</text>
-          <text x={x7} y={h - 4} textAnchor="middle" fontSize="12" fill="#181d26" fontFamily="monospace">D7</text>
-          <text x={x30} y={h - 4} textAnchor="middle" fontSize="12" fill="#5a6270" fontFamily="monospace">
+          <text x={x1} y={h - 4} textAnchor="middle" fontSize="12" fill="var(--sumi-muted)" fontFamily="monospace">D1</text>
+          <text x={x7} y={h - 4} textAnchor="middle" fontSize="12" fill="var(--sumi)" fontFamily="monospace">D7</text>
+          <text x={x30} y={h - 4} textAnchor="middle" fontSize="12" fill="var(--sumi-muted)" fontFamily="monospace">
             {item.day30 === null ? "D30 PENDING" : "D30"}
           </text>
         </svg>

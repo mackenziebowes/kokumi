@@ -18,7 +18,7 @@ export function SovereignGuardPanel({
 }) {
   const sc = guardScenario(load, quota);
   const statusColor =
-    load === "quiet" ? "var(--band-verified)" : load === "spike" ? "var(--band-claimed)" : "oklch(0.68 0.165 28)";
+    load === "quiet" ? "var(--band-verified)" : load === "spike" ? "var(--band-claimed)" : "var(--band-moved-bright)";
 
   function onKeyDown(e: React.KeyboardEvent) {
     if (e.key === "ArrowRight") {
@@ -32,13 +32,13 @@ export function SovereignGuardPanel({
 
   return (
     <div className="min-w-0 grid gap-4">
-      <div className="rounded-md border border-[var(--basalt-hair)] bg-[var(--basalt-elevated)]/75 p-4">
+      <div className="border border-[var(--basalt-hair)] bg-[var(--basalt-elevated)]/75 p-4">
         <div className="mb-3 font-mono text-xs uppercase tracking-[0.1em] text-[var(--basalt-muted)]">
           4-stage architecture in your account
         </div>
         <ol className="grid gap-2.5 sm:grid-cols-2">
           {steps.map((step, i) => (
-            <li key={step.title} className="rounded border border-[var(--basalt-hair)] bg-black/25 p-3">
+            <li key={step.title} className="border border-[var(--basalt-hair)] bg-black/25 p-3">
               <div className="font-mono text-xs font-medium text-[var(--basalt-ink)]">
                 0{i + 1} · {step.title}
               </div>
@@ -48,10 +48,10 @@ export function SovereignGuardPanel({
         </ol>
       </div>
 
-      <div className="overflow-hidden rounded-md border border-[var(--basalt-hair)] bg-[var(--basalt-elevated)]/75">
+      <div className="overflow-hidden border border-[var(--basalt-hair)] bg-[var(--basalt-elevated)]/75">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--basalt-hair)] bg-black/30 px-4 py-3">
           <div
-            className="inline-flex flex-wrap rounded border border-[var(--basalt-hair)] bg-black/45 p-0.5"
+            className="inline-flex flex-wrap border border-[var(--basalt-hair)] bg-black/45 p-0.5"
             role="tablist"
             aria-label="Free-tier load simulation"
             onKeyDown={onKeyDown}
@@ -66,7 +66,7 @@ export function SovereignGuardPanel({
                   role="tab"
                   aria-selected={active}
                   onClick={() => onSelect(id)}
-                  className={`rounded-sm px-2.5 py-1 font-mono text-xs ${
+                  className={`px-2.5 py-1 font-mono text-xs ${
                     active
                       ? "bg-[var(--basalt-ink)] font-medium text-[var(--basalt)]"
                       : "text-[var(--basalt-muted)] hover:text-[var(--basalt-ink)]"
@@ -88,7 +88,7 @@ export function SovereignGuardPanel({
               { label: "Worker req / day", used: sc.reqPerDay, limit: quota.reqLimit, pct: sc.reqPct },
               { label: "D1 writes / day", used: sc.writesPerDay, limit: quota.writeLimit, pct: sc.writePct },
             ].map((row) => (
-              <div key={row.label} className="rounded border border-[var(--basalt-hair)] bg-black/25 p-2.5">
+              <div key={row.label} className="border border-[var(--basalt-hair)] bg-black/25 p-2.5">
                 <div className="flex justify-between text-xs">
                   <span className="text-[var(--basalt-muted)]">{row.label}</span>
                   <span className="text-[var(--basalt-ink)]">

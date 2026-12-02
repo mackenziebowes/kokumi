@@ -11,9 +11,9 @@ export interface DocCodeProps {
 }
 
 const TONE_CLASS = {
-  verified: "border-[oklch(0.74_0.105_162/40%)] bg-[oklch(0.74_0.105_162/10%)] text-[var(--band-verified)]",
-  claimed: "border-[oklch(0.73_0.115_76/40%)] bg-[oklch(0.73_0.115_76/10%)] text-[var(--band-claimed)]",
-  human: "border-[oklch(0.72_0.065_245/40%)] bg-[oklch(0.72_0.065_245/10%)] text-[var(--band-human)]",
+  verified: "border-band-verified/40 bg-band-verified/10 text-[var(--band-verified)]",
+  claimed: "border-band-claimed/40 bg-band-claimed/10 text-[var(--band-claimed)]",
+  human: "border-band-human/40 bg-band-human/10 text-[var(--band-human)]",
 } as const;
 
 export function DocCode({ lang, code, scope, placeholders, expectedSignal, objectiveId }: DocCodeProps) {
@@ -24,7 +24,7 @@ export function DocCode({ lang, code, scope, placeholders, expectedSignal, objec
     <div
       data-copy-block
       data-copy-state="idle"
-      className="surface-basalt relative min-w-0 overflow-hidden border border-[var(--basalt-hair)] text-[var(--basalt-ink)] transition-colors data-[copy-state=confirmed]:border-[oklch(0.74_0.105_162/75%)] data-[copy-state=staged]:border-[oklch(0.74_0.105_162/35%)] data-[copy-state=failed]:border-[oklch(0.53_0.155_29/75%)]"
+      className="surface-basalt relative min-w-0 overflow-hidden border border-[var(--basalt-hair)] text-[var(--basalt-ink)] transition-colors data-[copy-state=confirmed]:border-band-verified/75 data-[copy-state=staged]:border-band-verified/35 data-[copy-state=failed]:border-band-moved/75"
     >
       <div className="material-grain-basalt" aria-hidden="true" />
       <div className="relative z-10 grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-3 border-b border-[var(--basalt-hair)] px-4 py-2.5 font-mono text-xs text-[var(--basalt-muted)]">
@@ -45,7 +45,7 @@ export function DocCode({ lang, code, scope, placeholders, expectedSignal, objec
           data-copy-state="idle"
           data-objective-id={objectiveId}
           aria-label={`Copy ${lang} snippet`}
-          className="group inline-flex min-w-[5.25rem] items-center justify-center gap-1.5 border border-[var(--basalt-hair)] bg-[var(--basalt-elevated)] px-2.5 py-1 text-xs text-[var(--basalt-ink)] transition-colors hover:border-[oklch(0.73_0.115_76/45%)] data-[copy-state=confirmed]:border-[oklch(0.74_0.105_162/70%)] data-[copy-state=staged]:border-[oklch(0.74_0.105_162/35%)]"
+          className="group inline-flex min-w-[5.25rem] items-center justify-center gap-1.5 border border-[var(--basalt-hair)] bg-[var(--basalt-elevated)] px-2.5 py-1 text-xs text-[var(--basalt-ink)] transition-colors hover:border-band-claimed/45 data-[copy-state=confirmed]:border-band-verified/70 data-[copy-state=staged]:border-band-verified/35"
         >
           <Copy className="size-3.5 group-data-[copy-state=confirmed]:hidden group-data-[copy-state=staged]:hidden" aria-hidden="true" />
           <Check className="hidden size-3.5 text-[var(--band-verified)] group-data-[copy-state=confirmed]:block group-data-[copy-state=staged]:block" aria-hidden="true" />

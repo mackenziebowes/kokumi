@@ -1,4 +1,4 @@
-import { Check, Copy, RotateCcw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createLocalQuestStorage, QUEST_CHANGE_EVENT } from "../adapters/local-quest-storage";
 import {
@@ -13,11 +13,11 @@ import {
   type QuestAction,
   type QuestState,
 } from "../domain/docs-quest";
+import { CopyButton } from "./copy-button";
 import { QuickstartObjectiveList } from "./quickstart-objective-list";
 
 export function QuickstartObjectives() {
   const [state, setState] = useState<QuestState>(initialQuestState);
-  const [copied, setCopied] = useState(false);
 
   function commit(action: QuestAction) {
     setState((cur) => {
@@ -51,16 +51,6 @@ export function QuickstartObjectives() {
   const phase = questPhase(state);
   const pct = Math.round((confirmed / total) * 100);
 
-  async function onCopyRemaining() {
-    const origin = typeof window !== "undefined" ? window.location.origin : "https://kokumi.dev";
-    const text = buildAgentHandoff(state, origin);
-    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text).catch(() => {});
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  }
-
   return (
     <section
       aria-label="Quickstart objectives"
@@ -77,14 +67,13 @@ export function QuickstartObjectives() {
         </div>
         <div className="flex items-center gap-2">
           {phase !== "complete" ? (
-            <button
-              type="button"
-              onClick={onCopyRemaining}
+            <CopyButton
+              text={() => buildAgentHandoff(state, typeof window !== "undefined" ? window.location.origin : "https://kokumi.dev")}
+              label="Copy remaining for agent"
+              copiedLabel="Copied brief"
+              iconClassName="size-3.5 text-[var(--sumi-muted)]"
               className="inline-flex min-w-[13.5rem] items-center justify-center gap-1.5 border border-border bg-[var(--washi)] px-2.5 py-1 font-mono text-xs text-[var(--sumi)] hover:border-[var(--sumi-muted)]"
-            >
-              {copied ? <Check className="size-3.5 text-[var(--band-verified-ink)]" aria-hidden="true" /> : <Copy className="size-3.5 text-[var(--sumi-muted)]" aria-hidden="true" />}
-              <span>{copied ? "Copied brief" : "Copy remaining for agent"}</span>
-            </button>
+            />
           ) : null}
           {phase !== "idle" ? (
             <button

@@ -16,15 +16,15 @@ export function DualSparkline({ points, median }: { points: number[]; median: nu
 
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-[76px] w-full" aria-label="7-day readers against 14-day median">
-      <line x1="0" y1={medY} x2={w} y2={medY} stroke="rgba(24,29,38,0.22)" strokeWidth="1" strokeDasharray="4 4" />
-      <text x="6" y={Math.max(14, medY - 5)} fontSize="12" fill="#5a6270" fontFamily="monospace">
+      <line x1="0" y1={medY} x2={w} y2={medY} stroke="var(--washi-hair)" strokeWidth="1" strokeDasharray="4 4" />
+      <text x="6" y={Math.max(14, medY - 5)} fontSize="12" fill="var(--sumi-muted)" fontFamily="monospace">
         MEDIAN {median}/DAY
       </text>
-      <path d={d} fill="none" stroke="#181d26" strokeWidth="1.75" />
+      <path d={d} fill="none" stroke="var(--sumi)" strokeWidth="1.75" />
       {peak ? (
         <g>
-          <line x1={peak.x} y1={peak.y} x2={peak.x} y2={h - 4} stroke="rgba(184,68,42,0.32)" strokeWidth="1" />
-          <circle cx={peak.x} cy={peak.y} r="4" fill="#b8442a" />
+          <line x1={peak.x} y1={peak.y} x2={peak.x} y2={h - 4} stroke="var(--band-moved)" strokeOpacity="0.32" strokeWidth="1" />
+          <circle cx={peak.x} cy={peak.y} r="4" fill="var(--band-moved)" />
         </g>
       ) : null}
     </svg>
@@ -33,7 +33,7 @@ export function DualSparkline({ points, median }: { points: number[]; median: nu
 
 export function DualOperatorList({ operators }: { operators: DualLensData["operators"] }) {
   return (
-    <div className="mt-4 rounded border border-[var(--washi-hair)] bg-[#fcfaf5] p-4">
+    <div className="mt-4 border border-[var(--washi-hair)] bg-washi-card p-4">
       <div className="mb-2 flex justify-between font-mono text-xs uppercase tracking-[0.08em] text-[var(--sumi-muted)]">
         <span>Top operators</span>
         <span>14d hits</span>

@@ -45,7 +45,7 @@ const stubNote = stubFeature?.statusNote ?? phaseNote[route.phase];
     <RegistryBlocks path={route.path} />
   </div>
   {route.kind === "stub" && (
-    <section class="mt-8 rounded-xl border border-border bg-[var(--washi-card)] p-5">
+    <section class="mt-8 border border-border bg-[var(--washi-card)] p-5">
       <h2 class="text-base font-semibold">Where this stands</h2>
       <p class="mt-2 text-sm text-muted-foreground">{stubNote}</p>
       <div class="mt-4 flex flex-wrap gap-4 text-sm font-medium">

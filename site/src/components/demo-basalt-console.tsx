@@ -42,7 +42,7 @@ export function DemoBasaltConsole({
               <span className="ml-2 font-mono text-xs text-[var(--basalt-muted)]">no read token in browser</span>
             </div>
           </div>
-          <div className="grid grid-cols-2 border border-[var(--basalt-hair)] bg-[oklch(0.14_0.009_258)] p-0.5" role="group" aria-label="Noise model">
+          <div className="grid grid-cols-2 border border-[var(--basalt-hair)] bg-basalt-deep p-0.5" role="group" aria-label="Noise model">
             {(
               [
                 { id: "quarantined", label: "Kokumi Truth" },
@@ -54,7 +54,7 @@ export function DemoBasaltConsole({
               </button>
             ))}
           </div>
-          <div className="grid w-fit grid-cols-2 border border-[var(--basalt-hair)] bg-[oklch(0.14_0.009_258)] p-0.5" role="group" aria-label="Window days">
+          <div className="grid w-fit grid-cols-2 border border-[var(--basalt-hair)] bg-basalt-deep p-0.5" role="group" aria-label="Window days">
             {([7, 14] as const).map((days) => (
               <button key={days} type="button" aria-pressed={windowDays === days} onClick={() => onWindowChange(days)} className={seg(windowDays === days)}>
                 {days}d

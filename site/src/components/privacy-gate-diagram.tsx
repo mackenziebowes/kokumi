@@ -20,10 +20,10 @@ export function PrivacyGateDiagram({
   }
 
   return (
-    <div className="overflow-hidden rounded-md border border-[var(--basalt-hair)] bg-[var(--basalt-elevated)]/75 backdrop-blur-sm">
+    <div className="overflow-hidden border border-[var(--basalt-hair)] bg-[var(--basalt-elevated)]/75 backdrop-blur-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--basalt-hair)] bg-black/30 px-4 py-3">
         <div
-          className="inline-flex flex-wrap rounded border border-[var(--basalt-hair)] bg-black/45 p-0.5"
+          className="inline-flex flex-wrap border border-[var(--basalt-hair)] bg-black/45 p-0.5"
           role="tablist"
           aria-label="Worker privacy trace"
           onKeyDown={onKeyDown}
@@ -38,7 +38,7 @@ export function PrivacyGateDiagram({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelect(id)}
-                className={`rounded-sm px-2.5 py-1.5 font-mono text-xs ${
+                className={`px-2.5 py-1.5 font-mono text-xs ${
                   active
                     ? "bg-[var(--basalt-ink)] font-medium text-[var(--basalt)]"
                     : "text-[var(--basalt-muted)] hover:text-[var(--basalt-ink)]"
@@ -54,7 +54,7 @@ export function PrivacyGateDiagram({
 
       <div className="grid gap-4 p-5" role="tabpanel" aria-labelledby={`gate-tab-${sample}`}>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="rounded border border-[var(--basalt-hair)] bg-black/25 p-3.5">
+          <div className="border border-[var(--basalt-hair)] bg-black/25 p-3.5">
             <div className="font-mono text-xs uppercase tracking-[0.1em] text-[var(--basalt-muted)]">
               1. {trace.incomingLabel}
             </div>
@@ -65,7 +65,7 @@ export function PrivacyGateDiagram({
             </ul>
           </div>
 
-          <div className="rounded border border-[var(--basalt-hair)] bg-black/25 p-3.5">
+          <div className="border border-[var(--basalt-hair)] bg-black/25 p-3.5">
             <div className="font-mono text-xs uppercase tracking-[0.1em] text-[var(--band-moved)]">
               2. Stripped at edge aperture
             </div>
@@ -80,18 +80,18 @@ export function PrivacyGateDiagram({
           </div>
         </div>
 
-        <div className="rounded border border-[var(--band-claimed-ink)]/45 bg-black/35 px-3.5 py-2.5 font-mono text-xs text-[var(--band-claimed)]">
+        <div className="border border-[var(--band-claimed-ink)]/45 bg-black/35 px-3.5 py-2.5 font-mono text-xs text-[var(--band-claimed)]">
           {trace.hashExpr}
         </div>
 
-        <div className="rounded border border-[var(--band-verified)]/30 bg-[var(--basalt)]/90 p-3.5">
+        <div className="border border-[var(--band-verified)]/30 bg-[var(--basalt)]/90 p-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs uppercase tracking-[0.1em] text-[var(--band-verified)]">
             <span>3. Written to D1 ({trace.storedTable})</span>
             <span>0 cookies · 0 raw IPs</span>
           </div>
           <div className="telemetry-num mt-2 grid gap-1.5 font-mono text-xs text-[var(--basalt-ink)]">
             {trace.storedFields.map((row) => (
-              <div key={row} className="overflow-x-auto rounded bg-black/40 px-2.5 py-1.5 text-xs">
+              <div key={row} className="overflow-x-auto bg-black/40 px-2.5 py-1.5 text-xs">
                 {row}
               </div>
             ))}

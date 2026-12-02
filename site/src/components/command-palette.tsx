@@ -3,12 +3,13 @@ import { createAgent, registerTools } from "@ui-sdk/react/agent";
 import { Dialog, DialogBackdrop, DialogContent, DialogDescription, DialogTitle } from "@ui-sdk/react/dialog";
 import { COMMAND_ITEMS } from "../content/command-items";
 import { paletteInitial, paletteReduce } from "../domain/command-palette";
+import { writeClipboard } from "../lib/use-copy";
 import { CommandPaletteBody } from "./command-list";
 
 const BY_ID = new Map(COMMAND_ITEMS.map((item) => [item.id, item]));
 
-export function CommandPalette() {
-  const [state, dispatch] = useReducer(paletteReduce, paletteInitial);
+export function CommandPalette({ initialOpen = false }: { initialOpen?: boolean }) {
+  const [state, dispatch] = useReducer(paletteReduce, { ...paletteInitial, open: initialOpen });
   const copyTimer = useRef<number | null>(null);
 
   const runAction = useCallback((id: string) => {
@@ -20,7 +21,7 @@ export function CommandPalette() {
       return;
     }
     const text = item.action.command;
-    if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(text);
+    void writeClipboard(text);
     dispatch({ type: "copied", id: item.id });
     if (copyTimer.current) window.clearTimeout(copyTimer.current);
     copyTimer.current = window.setTimeout(() => dispatch({ type: "clearCopied" }), 1800);
@@ -53,7 +54,7 @@ export function CommandPalette() {
   return (
     <Dialog open={state.open} onOpenChange={(open) => dispatch({ type: open ? "open" : "close" })}>
       <DialogBackdrop className="fixed inset-0 z-50 bg-black/68 backdrop-blur-sm" />
-      <DialogContent className="fixed top-[10vh] left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[40rem] -translate-x-1/2 overflow-hidden rounded-xl border border-[var(--basalt-hair)] bg-[var(--basalt)] text-[var(--basalt-ink)] shadow-2xl outline-none">
+      <DialogContent className="fixed top-[10vh] left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-[40rem] -translate-x-1/2 overflow-hidden border border-[var(--basalt-hair)] bg-[var(--basalt)] text-[var(--basalt-ink)] shadow-2xl outline-none">
         <DialogTitle className="sr-only">Kokumi observatory command palette</DialogTitle>
         <DialogDescription className="sr-only">
           Jump to live telemetry views, documentation routes, or copy kokumi CLI commands.

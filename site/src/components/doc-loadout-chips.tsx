@@ -24,7 +24,7 @@ export function LoadoutChipGroup({
               onClick={() => onToggle(item.id)}
               className={`inline-flex min-h-8 w-full items-center justify-center gap-1.5 border px-2.5 py-1.5 text-center font-mono text-xs transition-colors ${
                 have
-                  ? "border-[var(--band-verified-ink)] bg-[oklch(0.97_0.02_150)] text-[var(--band-verified-ink)]"
+                  ? "border-[var(--band-verified-ink)] bg-status-live-bg text-[var(--band-verified-ink)]"
                   : "border-border bg-[var(--washi)] text-[var(--sumi)] hover:border-[var(--sumi-muted)]"
               }`}
             >

@@ -3,11 +3,12 @@ import { useEffect, useState } from "react";
 import { createLocalQuestStorage, QUEST_CHANGE_EVENT } from "../adapters/local-quest-storage";
 import { docNodes } from "../content/docs-quest-data";
 import { buildAgentHandoff, initialQuestState, parseQuestState, type QuestState } from "../domain/docs-quest";
+import { useCopy } from "../lib/use-copy";
 import { QuestNavContent } from "./docs-quest-nav";
 
 export function DocsQuestRail({ currentPath }: { currentPath: string }) {
   const [quest, setQuest] = useState<QuestState>(initialQuestState);
-  const [copied, setCopied] = useState(false);
+  const { copied, copy } = useCopy();
 
   useEffect(() => {
     const storage = createLocalQuestStorage();
@@ -21,14 +22,9 @@ export function DocsQuestRail({ currentPath }: { currentPath: string }) {
     };
   }, []);
 
-  async function onCopyRemaining() {
+  function onCopyRemaining() {
     const origin = typeof window !== "undefined" ? window.location.origin : "https://kokumi.dev";
-    const text = buildAgentHandoff(quest, origin);
-    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(text).catch(() => {});
-    }
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
+    void copy(buildAgentHandoff(quest, origin));
   }
 
   const activeNode = docNodes.find((n) => n.path === currentPath);

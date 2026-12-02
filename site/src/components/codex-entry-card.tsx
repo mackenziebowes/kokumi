@@ -3,10 +3,10 @@ import type { CodexAudience, CodexBadgeTone, CodexEntry } from "../domain/refere
 import { CodexEntryDetail } from "./codex-entry-detail";
 
 const TONE_RING: Record<CodexBadgeTone, string> = {
-  verified: "border-[oklch(0.49_0.095_162/45%)] bg-[oklch(0.74_0.105_162/16%)]",
-  human: "border-[oklch(0.46_0.082_245/45%)] bg-[oklch(0.72_0.065_245/16%)]",
-  claimed: "border-[oklch(0.50_0.088_76/45%)] bg-[oklch(0.73_0.115_76/18%)]",
-  alert: "border-[oklch(0.53_0.155_29/50%)] bg-[oklch(0.53_0.155_29/14%)]",
+  verified: "border-verdigris/45 bg-band-verified/16",
+  human: "border-[var(--band-human-ink)]/45 bg-band-human/16",
+  claimed: "border-brass/45 bg-band-claimed/18",
+  alert: "border-band-moved/50 bg-band-moved/14",
   neutral: "border-border bg-[var(--washi)]",
 };
 

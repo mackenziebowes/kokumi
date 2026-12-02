@@ -34,9 +34,9 @@ export function ShellForm({ spec }: { spec: FormSpec }) {
           <div key={field.name} className="grid gap-1.5">
             <Label htmlFor={id}>{field.label}</Label>
             {field.type === "textarea" ? (
-              <textarea id={id} name={field.name} required rows={4} className="rounded-lg border border-input bg-background px-3 py-2 text-sm" />
+              <textarea id={id} name={field.name} required rows={4} className="border border-input bg-background px-3 py-2 text-sm" />
             ) : field.type === "select" ? (
-              <select id={id} name={field.name} required className="h-9 rounded-lg border border-input bg-background px-3 text-sm">
+              <select id={id} name={field.name} required className="h-9 border border-input bg-background px-3 text-sm">
                 <option value="">Choose</option>
                 {field.options.map((option) => (
                   <option key={option.value} value={option.value}>{option.label}</option>
@@ -57,7 +57,7 @@ export function ShellForm({ spec }: { spec: FormSpec }) {
       {state.status === "error" && state.reason === "invalid" ? (
         <p role="status" className="text-sm text-destructive">Check the fields and try again.</p>
       ) : state.status === "error" ? (
-        <p role="status" className="rounded-lg border border-border bg-[var(--washi-card)] p-3 text-sm text-foreground">
+        <p role="status" className="border border-border bg-[var(--washi-card)] p-3 text-sm text-foreground">
           Form delivery is not wired up during the beta. Open an issue or reach out on{" "}
           <a href={site.githubUrl} className="underline underline-offset-4">GitHub</a>.
         </p>

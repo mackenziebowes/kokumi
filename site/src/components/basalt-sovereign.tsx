@@ -49,7 +49,7 @@ export function BasaltSovereign(props: BasaltSovereignProps) {
               data-slot="button"
               href={props.primaryHref}
               {...eventAttrs({ name: props.primaryEvent, label: props.primaryLabel })}
-              className="inline-flex items-center rounded bg-[var(--basalt-ink)] px-5 py-2.5 text-sm font-medium text-[var(--basalt)] hover:bg-white"
+              className="inline-flex items-center bg-[var(--basalt-ink)] px-5 py-2.5 text-sm font-medium text-[var(--basalt)] hover:bg-white"
             >
               {props.primaryLabel}
             </a>
@@ -57,7 +57,7 @@ export function BasaltSovereign(props: BasaltSovereignProps) {
               data-slot="button"
               href={props.demoHref}
               {...eventAttrs({ name: props.demoEvent, label: props.demoLabel })}
-              className="inline-flex items-center rounded border border-[var(--basalt-hair)] px-4 py-2.5 text-sm font-medium text-[var(--basalt-ink)] hover:border-[var(--basalt-ink)]/45 hover:bg-white/5"
+              className="inline-flex items-center border border-[var(--basalt-hair)] px-4 py-2.5 text-sm font-medium text-[var(--basalt-ink)] hover:border-[var(--basalt-ink)]/45 hover:bg-white/5"
             >
               {props.demoLabel}
             </a>

@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { site } from "../content/site";
 import { eventAttrs } from "../ports/events";
-import { CommandPalette } from "./command-palette";
 import { MegaMenu } from "./mega-menu";
+import { MeridianMark } from "./meridian-mark";
 import { MobileNav } from "./mobile-nav";
 import { PrimaryCta } from "./primary-cta";
+
+const LazyCommandPalette = lazy(() =>
+  import("./command-palette").then((m) => ({ default: m.CommandPalette })),
+);
 
 function StickyCta({ pathname }: { pathname: string }) {
   const [show, setShow] = useState(false);
@@ -26,21 +30,6 @@ function StickyCta({ pathname }: { pathname: string }) {
   );
 }
 
-function openPalette() {
-  window.dispatchEvent(new CustomEvent("kokumi:open-command"));
-}
-
-export function MeridianMark() {
-  return (
-    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="shrink-0">
-      <line x1="8" y1="1.5" x2="8" y2="14.5" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1.2" />
-      <line x1="4" y1="4.5" x2="8" y2="4.5" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1" />
-      <line x1="4" y1="11.5" x2="8" y2="11.5" stroke="currentColor" strokeOpacity="0.35" strokeWidth="1" />
-      <circle cx="8" cy="8" r="2.6" fill="var(--band-moved)" />
-    </svg>
-  );
-}
-
 export function SiteHeader({
   pathname,
   surface = "washi",
@@ -48,6 +37,37 @@ export function SiteHeader({
   pathname: string;
   surface?: "washi" | "basalt";
 }) {
+  const [paletteReady, setPaletteReady] = useState(false);
+
+  const openPalette = useCallback(() => {
+    if (paletteReady) {
+      window.dispatchEvent(new CustomEvent("kokumi:open-command"));
+    } else {
+      setPaletteReady(true);
+    }
+  }, [paletteReady]);
+
+  useEffect(() => {
+    if (paletteReady) return;
+    if (new URLSearchParams(window.location.search).get("cmd") === "open") {
+      setPaletteReady(true);
+      return;
+    }
+    const onOpenEvent = () => setPaletteReady(true);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteReady(true);
+      }
+    };
+    window.addEventListener("kokumi:open-command", onOpenEvent);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("kokumi:open-command", onOpenEvent);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [paletteReady]);
+
   const stars = site.stars === null ? "Kokumi on GitHub" : `Kokumi on GitHub, ${site.stars} stars`;
   const onBasalt = surface === "basalt";
   return (
@@ -71,7 +91,7 @@ export function SiteHeader({
               onClick={openPalette}
               data-header-cmd
               aria-label="Open command palette"
-              className="inline-flex h-8 items-center gap-2 rounded-lg border px-2.5 text-xs transition-colors"
+              className="inline-flex h-8 items-center gap-2 border px-2.5 text-xs transition-colors"
             >
               <Search className="size-3.5" aria-hidden="true" />
               <span className="hidden xl:inline">Search</span>
@@ -92,7 +112,11 @@ export function SiteHeader({
         </div>
       </header>
       <StickyCta pathname={pathname} />
-      <CommandPalette />
+      {paletteReady ? (
+        <Suspense fallback={null}>
+          <LazyCommandPalette initialOpen />
+        </Suspense>
+      ) : null}
     </>
   );
 }

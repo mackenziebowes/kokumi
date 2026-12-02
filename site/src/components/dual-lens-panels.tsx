@@ -5,7 +5,7 @@ export function DualLensPanels({ data, tab }: { data: DualLensData; tab: DualLen
   if (tab === "agent") {
     return (
       <div className="p-5" role="tabpanel" aria-labelledby="dual-tab-agent">
-        <div className="rounded border border-[var(--washi-hair)] bg-[var(--basalt)] p-4 font-mono text-xs leading-relaxed text-[var(--basalt-ink)]">
+        <div className="border border-[var(--washi-hair)] bg-[var(--basalt)] p-4 font-mono text-xs leading-relaxed text-[var(--basalt-ink)]">
           <div className="mb-3 border-b border-[var(--basalt-hair)] pb-2.5 text-[var(--basalt-muted)]">
             $ <span className="font-medium text-[var(--basalt-ink)]">kokumi moved --since yesterday --json</span>
           </div>
@@ -19,7 +19,7 @@ export function DualLensPanels({ data, tab }: { data: DualLensData; tab: DualLen
 
   return (
     <div className="p-5" role="tabpanel" aria-labelledby="dual-tab-human">
-      <div className="grid grid-cols-1 divide-y divide-[var(--washi-hair)] rounded border border-[var(--washi-hair)] bg-[#fcfaf5] sm:grid-cols-2 sm:divide-x sm:divide-y-0">
+      <div className="grid grid-cols-1 divide-y divide-[var(--washi-hair)] border border-[var(--washi-hair)] bg-washi-card sm:grid-cols-2 sm:divide-x sm:divide-y-0">
         <div className="p-4">
           <div className="font-mono text-xs uppercase tracking-[0.08em] text-[var(--sumi-muted)]">
             Peak day ({data.peakDay})
@@ -55,7 +55,7 @@ export function DualLensPanels({ data, tab }: { data: DualLensData; tab: DualLen
 
       <DualOperatorList operators={data.operators} />
 
-      <div className="mt-4 rounded border border-[var(--washi-hair)] bg-[#fcfaf5] p-4">
+      <div className="mt-4 border border-[var(--washi-hair)] bg-washi-card p-4">
         <div className="mb-1 flex flex-wrap justify-between gap-2 font-mono text-xs">
           <span className="truncate text-[var(--sumi)]">{data.topPostPath}</span>
           <span className="text-[var(--sumi-muted)]">{data.topPostPeople} views in 14d</span>

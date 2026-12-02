@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import { SiteHeader } from "../components/site-header";
-import { SiteFooter } from "../components/site-footer";
+import SiteFooter from "../components/site-footer.astro";
 import { trail } from "../content/routes";
 
 interface Props {
@@ -60,7 +60,7 @@ const breadcrumbLd = crumbs.length > 1
     <main id="content" data-surface={surface}>
       <slot />
     </main>
-    <SiteFooter client:load flush={footerFlush} />
+    <SiteFooter flush={footerFlush} />
     <div id="copy-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
     <script is:inline>
       (() => {

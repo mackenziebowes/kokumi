@@ -11,10 +11,10 @@ export function HeroLensToggle({
   const isEdge = mode === "edge";
 
   return (
-    <div className="mt-7 rounded-md border border-[var(--basalt-hair)] bg-[var(--basalt)]/85 p-3.5 backdrop-blur-sm">
+    <div className="mt-7 border border-[var(--basalt-hair)] bg-[var(--basalt)]/85 p-3.5 backdrop-blur-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
-          className="inline-flex rounded border border-[var(--basalt-hair)] bg-black/40 p-0.5"
+          className="inline-flex border border-[var(--basalt-hair)] bg-black/40 p-0.5"
           role="tablist"
           aria-label="Telemetry capture mode"
         >
@@ -28,7 +28,7 @@ export function HeroLensToggle({
                 role="tab"
                 aria-selected={active}
                 onClick={() => onSelect(choice)}
-                className={`rounded-sm px-3 py-1.5 font-mono text-xs transition-colors duration-75 ${
+                className={`px-3 py-1.5 font-mono text-xs transition-colors duration-75 ${
                   active
                     ? "bg-[var(--basalt-ink)] font-medium text-[var(--basalt)]"
                     : "text-[var(--basalt-muted)] hover:text-[var(--basalt-ink)]"

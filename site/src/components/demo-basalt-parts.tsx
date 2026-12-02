@@ -40,7 +40,7 @@ export function BasaltQuarantineStrip({
   claimed: number;
 }) {
   return (
-    <div className="grid gap-3 border border-[var(--basalt-hair)] bg-[oklch(0.14_0.009_258)] p-3.5 text-xs lg:grid-cols-[minmax(0,1.4fr)_auto_auto] lg:items-center">
+    <div className="grid gap-3 border border-[var(--basalt-hair)] bg-basalt-deep p-3.5 text-xs lg:grid-cols-[minmax(0,1.4fr)_auto_auto] lg:items-center">
       <div className="grid gap-0.5">
         <span className="font-mono font-semibold text-[var(--band-claimed)]">
           Quarantined edge noise (excluded from primary totals)

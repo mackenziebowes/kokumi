@@ -64,7 +64,7 @@ export function CommandPaletteBody({
                   value={item.id}
                   label={item.label}
                   keywords={[...item.keywords, item.hint]}
-                  className="group flex cursor-pointer items-center justify-between gap-2.5 rounded-lg border border-transparent px-2.5 py-2 text-left transition-colors"
+                  className="group flex cursor-pointer items-center justify-between gap-2.5 border border-transparent px-2.5 py-2 text-left transition-colors"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span className="hanko-dot shrink-0 opacity-0 transition-opacity group-data-[highlighted]:opacity-100" aria-hidden="true" />
@@ -76,7 +76,7 @@ export function CommandPaletteBody({
                       <span className="block truncate font-mono text-xs text-[var(--basalt-muted)]">{item.hint}</span>
                     </div>
                   </div>
-                  <span className="hidden shrink-0 items-center gap-1 rounded border border-[var(--basalt-hair)] px-1.5 py-0.5 font-mono text-xs text-[var(--basalt-muted)] sm:inline-flex">
+                  <span className="hidden shrink-0 items-center gap-1 border border-[var(--basalt-hair)] px-1.5 py-0.5 font-mono text-xs text-[var(--basalt-muted)] sm:inline-flex">
                     {copied ? <Check className="size-3 text-[var(--band-verified)]" aria-hidden="true" /> : null}
                     {badgeLabel(item, copied)}
                   </span>
@@ -89,7 +89,7 @@ export function CommandPaletteBody({
       <CommandEmpty className="px-4 py-8 text-center text-sm text-[var(--basalt-muted)]">
         No observatory route or command matches.
       </CommandEmpty>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--basalt-hair)] bg-[oklch(0.135_0.008_258)] px-4 py-2 font-mono text-xs text-[var(--basalt-muted)]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--basalt-hair)] bg-basalt-deep px-4 py-2 font-mono text-xs text-[var(--basalt-muted)]">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1">
             <CornerDownLeft className="size-3" aria-hidden="true" />

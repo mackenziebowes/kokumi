@@ -37,7 +37,7 @@ export function PricingPage({ mode = site.ctaMode }: { mode?: CtaMode } = {}) {
           <div className="grid gap-3">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
               <h2 id="pricing-self-host" className="font-heading text-xl font-semibold text-[var(--sumi)]">Self-host</h2>
-              <span className="border border-[oklch(0.49_0.095_162/45%)] bg-[oklch(0.74_0.105_162/16%)] px-2 py-0.5 font-mono text-xs font-medium text-[var(--band-verified-ink)]">
+              <span className="border border-verdigris/45 bg-band-verified/16 px-2 py-0.5 font-mono text-xs font-medium text-[var(--band-verified-ink)]">
                 Live
               </span>
             </div>

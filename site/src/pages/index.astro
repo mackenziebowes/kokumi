@@ -51,7 +51,7 @@ function mark(block: CueBlock | ""): Record<string, string> {
   ctaCue={mark("cta")}
 />
 <WashiDualLens
-  client:load
+  client:visible
   title={proof.title}
   body={proof.body}
   data={dualData}
@@ -62,15 +62,15 @@ function mark(block: CueBlock | ""): Record<string, string> {
   proofCue={mark("proof")}
 />
 <BasaltPrivacyGate
-  client:load
+  client:visible
   title={home.privacyTitle}
   facts={home.privacy}
   privacyHref={privacyFeature.path}
   docsHref="/docs/data-and-privacy"
 />
-<WashiSignalHorizon client:load items={horizonItems} />
+<WashiSignalHorizon client:visible items={horizonItems} />
 <BasaltSovereign
-  client:load
+  client:visible
   title="Your edge. Your database. Zero rent."
   body={home.oss}
   steps={home.steps}

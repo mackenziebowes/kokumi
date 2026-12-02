@@ -23,7 +23,7 @@ export function MobileMinimapBar({
   return (
     <div
       ref={rootRef}
-      className="sticky top-14 z-30 border-b border-border bg-[oklch(0.962_0.009_84/94%)] backdrop-blur-md lg:hidden"
+      className="sticky top-14 z-30 border-b border-border bg-washi/94 backdrop-blur-md lg:hidden"
     >
       <button
         type="button"

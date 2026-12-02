@@ -23,7 +23,7 @@ export function QuickstartObjectiveList({
               onClick={() => onToggle(obj.id)}
               className={`flex w-full items-center justify-between gap-2 border px-3 py-2 text-left text-sm transition-colors ${
                 isConfirmed
-                  ? "border-[var(--band-verified-ink)] bg-[oklch(0.97_0.02_150)]"
+                  ? "border-[var(--band-verified-ink)] bg-status-live-bg"
                   : isStaged
                     ? "border-[var(--band-claimed-ink)] bg-[var(--washi)]"
                     : "border-border bg-[var(--washi)] hover:border-[var(--sumi-muted)]"

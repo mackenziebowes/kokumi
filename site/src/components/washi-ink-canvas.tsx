@@ -22,9 +22,12 @@ export function WashiInkCanvas() {
     const dots: InkDot[] = [];
     let width = 0;
     let height = 0;
+    let inkColor = "rgb(24, 29, 38)";
 
     function resize() {
       if (!canvas || !parent || !ctx) return;
+      const cssInk = getComputedStyle(canvas).getPropertyValue("--sumi").trim();
+      if (cssInk) inkColor = cssInk;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = parent.getBoundingClientRect();
       width = rect.width;
@@ -54,7 +57,7 @@ export function WashiInkCanvas() {
       if (!ctx || width <= 0 || height <= 0) return;
       const t = (now - startTs) * 0.0005;
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = "#181d26";
+      ctx.fillStyle = inkColor;
       for (const d of dots) {
         d.x -= d.speed;
         d.y += Math.sin(d.x * 0.008 + t + d.phase) * 0.18;

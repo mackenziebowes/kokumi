@@ -3,6 +3,7 @@
 :root {
   --basalt: oklch(0.162 0.009 258);
   --basalt-elevated: oklch(0.205 0.013 255);
+  --basalt-deep: oklch(0.14 0.009 258);
   --basalt-ink: oklch(0.928 0.011 84);
   --basalt-muted: oklch(0.75 0.012 252);
   --basalt-hair: oklch(0.928 0.011 84 / 13%);
@@ -21,6 +22,7 @@
   --band-human: oklch(0.72 0.065 245);
   --band-human-ink: oklch(0.46 0.082 245);
   --band-moved: oklch(0.53 0.155 29);
+  --band-moved-bright: oklch(0.68 0.165 28);
 
   --meridian-x: 56%;
 }
@@ -38,6 +40,18 @@
     --surface-muted: var(--sumi-muted);
     --surface-hair: var(--washi-hair);
     --surface-link: var(--band-human-ink);
+    --background: var(--washi);
+    --foreground: var(--sumi);
+    --card: var(--washi-card);
+    --card-foreground: var(--sumi);
+    --popover: var(--washi-card);
+    --popover-foreground: var(--sumi);
+    --muted: oklch(0.938 0.01 82);
+    --muted-foreground: var(--sumi-muted);
+    --accent: oklch(0.938 0.01 82);
+    --accent-foreground: var(--sumi);
+    --border: oklch(0.875 0.011 82);
+    --input: oklch(0.875 0.011 82);
     --meridian-line: oklch(0.54 0.088 76 / 45%);
     --meridian-tick: oklch(0.54 0.088 76 / 58%);
     --status-live-fg: oklch(0.45 0.11 150);
@@ -51,6 +65,18 @@
     --surface-muted: var(--basalt-muted);
     --surface-hair: var(--basalt-hair);
     --surface-link: var(--basalt-link);
+    --background: var(--basalt);
+    --foreground: var(--basalt-ink);
+    --card: var(--basalt-elevated);
+    --card-foreground: var(--basalt-ink);
+    --popover: var(--basalt-elevated);
+    --popover-foreground: var(--basalt-ink);
+    --muted: oklch(0.24 0.014 255);
+    --muted-foreground: var(--basalt-muted);
+    --accent: oklch(0.24 0.014 255);
+    --accent-foreground: var(--basalt-ink);
+    --border: var(--basalt-hair);
+    --input: var(--basalt-hair);
     --meridian-line: oklch(0.928 0.011 84 / 40%);
     --meridian-tick: oklch(0.928 0.011 84 / 38%);
     --status-live-fg: var(--band-verified);

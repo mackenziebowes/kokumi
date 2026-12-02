@@ -63,10 +63,10 @@ export function WashiDualLens(props: WashiDualLensProps) {
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-md border border-[var(--washi-hair)] bg-[var(--washi-card)]">
+        <div className="overflow-hidden border border-[var(--washi-hair)] bg-[var(--washi-card)]">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--washi-hair)] bg-[var(--washi)]/75 px-4 py-3">
             <div
-              className="inline-flex rounded border border-[var(--washi-hair)] bg-black/5 p-0.5"
+              className="inline-flex border border-[var(--washi-hair)] bg-black/5 p-0.5"
               role="tablist"
               aria-label="Telemetry lens"
               onKeyDown={onTabKeyDown}
@@ -81,7 +81,7 @@ export function WashiDualLens(props: WashiDualLensProps) {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setTab((cur) => reduceDualLens(cur, { type: "select", tab: choice }))}
-                    className={`rounded-sm px-3 py-1.5 font-mono text-xs ${
+                    className={`px-3 py-1.5 font-mono text-xs ${
                       active ? "bg-[var(--sumi)] font-medium text-[var(--washi)]" : "text-[var(--sumi-muted)] hover:text-[var(--sumi)]"
                     }`}
                   >

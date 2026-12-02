@@ -9,6 +9,7 @@ import {
   type DispatchHave,
   type DispatchPreset,
 } from "../domain/docs-dispatch";
+import { writeClipboard } from "../lib/use-copy";
 
 const presetLabel: Record<DispatchPreset, string> = {
   "cf-worker": "Cloudflare Worker + D1",
@@ -45,14 +46,14 @@ export function DocsDispatcher() {
       window.clearTimeout(timer.current);
       timer.current = null;
     }
-    try {
-      await navigator.clipboard.writeText(envelope);
+    const ok = await writeClipboard(envelope);
+    if (ok) {
       send({ type: "copy_ok" });
       timer.current = window.setTimeout(() => {
         send({ type: "copy_reset" });
         timer.current = null;
       }, 1800);
-    } catch {
+    } else {
       send({ type: "copy_failed" });
     }
   }

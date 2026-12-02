@@ -1,22 +1,13 @@
 import { describe, expect, it } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import {
-  compositeOver,
-  contrastRatio,
-  extractCssVars,
-  extractSurfaceVars,
-  oklchToLinearRgb,
-  parseOklch,
-  relativeLuminance,
-  resolveCssVars,
-} from "./contrast";
+import * as c from "./contrast";
 
 const repo = resolve(import.meta.dir, "../../..");
 const read = (rel: string) => readFileSync(resolve(repo, rel), "utf8");
 
 function expectAa(label: string, fg: string, bg: string, min = 4.5) {
-  const ratio = contrastRatio(fg, bg);
+  const ratio = c.contrastRatio(fg, bg);
   expect(ratio, `${label} (${fg} on ${bg}) = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(min);
 }
 
@@ -36,18 +27,13 @@ describe("WCAG AA contrast & surface isolation", () => {
   const tokens = read("site/src/styles/tokens.css");
   const surfaces = read("site/src/styles/surfaces.css");
   const globalCss = read("site/src/styles/global.css");
-  const siteVars = resolveCssVars({ ...extractCssVars(globalCss), ...extractCssVars(tokens) });
-  const washiVars = resolveCssVars({ ...siteVars, ...extractSurfaceVars(tokens, "washi") });
-  const basaltVars = resolveCssVars({ ...siteVars, ...extractSurfaceVars(tokens, "basalt") });
+  const siteVars = c.resolveCssVars({ ...c.extractCssVars(globalCss), ...c.extractCssVars(tokens) });
+  const washiVars = c.resolveCssVars({ ...siteVars, ...c.extractSurfaceVars(tokens, "washi") });
+  const basaltVars = c.resolveCssVars({ ...siteVars, ...c.extractSurfaceVars(tokens, "basalt") });
 
   it("checks site Washi ink and surface pairs", () => {
-    checkPairs(
-      "site/washi",
-      washiVars,
-      ["--sumi", "--sumi-muted", "--band-human-ink", "--band-verified-ink", "--band-claimed-ink", "--band-moved", "--surface-link"],
-      ["--washi", "--washi-card"],
-    );
-    checkPairs("site/theme", siteVars, ["--foreground", "--muted-foreground"], ["--background", "--card", "--popover", "--muted"]);
+    checkPairs("site/washi", washiVars, ["--sumi", "--sumi-muted", "--band-human-ink", "--band-verified-ink", "--band-claimed-ink", "--band-moved", "--surface-link"], ["--washi", "--washi-card"]);
+    checkPairs("site/washi/theme", washiVars, ["--foreground", "--muted-foreground"], ["--background", "--card", "--popover", "--muted", "--accent"]);
   });
 
   it("checks site status badges on both surfaces", () => {
@@ -58,27 +44,23 @@ describe("WCAG AA contrast & surface isolation", () => {
 
     expectAa("site/washi .status-live", washiVars["--status-live-fg"], washiVars["--status-live-bg"]);
 
-    const ov = parseOklch(basaltVars["--status-live-bg"]);
-    const base = parseOklch(basaltVars["--basalt"]);
-    const chipBg = compositeOver(oklchToLinearRgb(ov.l, ov.c, ov.h), oklchToLinearRgb(base.l, base.c, base.h), ov.alpha);
-    const fg = parseOklch(basaltVars["--status-live-fg"]);
-    const lFg = relativeLuminance(oklchToLinearRgb(fg.l, fg.c, fg.h));
-    const lBg = relativeLuminance(chipBg);
+    const ov = c.parseOklch(basaltVars["--status-live-bg"]);
+    const base = c.parseOklch(basaltVars["--basalt"]);
+    const chipBg = c.compositeOver(c.oklchToLinearRgb(ov.l, ov.c, ov.h), c.oklchToLinearRgb(base.l, base.c, base.h), ov.alpha);
+    const fg = c.parseOklch(basaltVars["--status-live-fg"]);
+    const lFg = c.relativeLuminance(c.oklchToLinearRgb(fg.l, fg.c, fg.h));
+    const lBg = c.relativeLuminance(chipBg);
     const ratio = (Math.max(lFg, lBg) + 0.05) / (Math.min(lFg, lBg) + 0.05);
     expect(ratio, `site/basalt .status-live = ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
   });
 
   it("checks site Basalt ink and link pairs", () => {
-    checkPairs(
-      "site/basalt",
-      basaltVars,
-      ["--basalt-ink", "--basalt-muted", "--band-verified", "--band-claimed", "--band-human", "--surface-link"],
-      ["--basalt", "--basalt-elevated"],
-    );
+    checkPairs("site/basalt", basaltVars, ["--basalt-ink", "--basalt-muted", "--band-verified", "--band-claimed", "--band-human", "--surface-link"], ["--basalt", "--basalt-elevated"]);
+    checkPairs("site/basalt/theme", basaltVars, ["--foreground", "--muted-foreground"], ["--background", "--card", "--popover", "--muted", "--accent"]);
   });
 
   it("checks dashboard Washi and Basalt tokens", () => {
-    const dashVars = extractCssVars(read("dashboard/src/index.css"));
+    const dashVars = c.extractCssVars(read("dashboard/src/index.css"));
     checkPairs(
       "dashboard/washi",
       dashVars,

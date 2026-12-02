@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { Check, Copy, Terminal } from "lucide-react";
 import {
   buildDemoCliPayload,
@@ -7,6 +7,7 @@ import {
 } from "../domain/demo-cli-json";
 import type { DemoSnapshot } from "../domain/demo-fixture";
 import type { DemoWindowDays } from "../domain/demo-observatory";
+import { useCopy } from "../lib/use-copy";
 
 export function DemoJsonTab({
   snapshot,
@@ -16,20 +17,8 @@ export function DemoJsonTab({
   windowDays: DemoWindowDays;
 }) {
   const [cmdId, setCmdId] = useState<DemoCliCommandId>("moved");
-  const [copied, setCopied] = useState(false);
-  const timer = useRef<number | null>(null);
+  const { copied, failed, copy, reset } = useCopy();
   const active = buildDemoCliPayload(snapshot, windowDays, cmdId);
-
-  useEffect(() => () => {
-    if (timer.current) window.clearTimeout(timer.current);
-  }, []);
-
-  function copyPayload() {
-    if (navigator.clipboard?.writeText) void navigator.clipboard.writeText(active.json);
-    setCopied(true);
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setCopied(false), 1800);
-  }
 
   return (
     <section
@@ -39,7 +28,7 @@ export function DemoJsonTab({
       <div className="material-grain-basalt" aria-hidden="true" />
       <div className="relative z-10 grid gap-4">
         <div
-          className="grid grid-cols-2 gap-1 border border-[var(--basalt-hair)] bg-[oklch(0.14_0.009_258)] p-1 sm:grid-cols-4"
+          className="grid grid-cols-2 gap-1 border border-[var(--basalt-hair)] bg-basalt-deep p-1 sm:grid-cols-4"
           role="group"
           aria-label="CLI subcommands"
         >
@@ -50,7 +39,7 @@ export function DemoJsonTab({
               aria-pressed={cmdId === t.id}
               onClick={() => {
                 setCmdId(t.id);
-                setCopied(false);
+                reset();
               }}
               className={`px-3 py-1.5 font-mono text-xs font-medium transition-colors ${
                 cmdId === t.id
@@ -82,7 +71,7 @@ export function DemoJsonTab({
           </span>
           <button
             type="button"
-            onClick={copyPayload}
+            onClick={() => void copy(active.json)}
             className="inline-grid w-fit grid-cols-[auto_auto] items-center gap-1.5 border border-[var(--basalt-hair)] bg-[var(--basalt-elevated)] px-2.5 py-1 font-mono text-xs text-[var(--basalt-ink)] hover:border-[var(--band-claimed)]"
           >
             {copied ? (
@@ -90,7 +79,7 @@ export function DemoJsonTab({
             ) : (
               <Copy className="size-3.5" aria-hidden="true" />
             )}
-            <span>{copied ? "Copied JSON" : "Copy JSON"}</span>
+            <span>{copied ? "Copied JSON" : failed ? "Copy failed" : "Copy JSON"}</span>
           </button>
         </div>
 

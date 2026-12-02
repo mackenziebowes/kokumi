@@ -3,7 +3,7 @@ import { Bot, FileText } from "lucide-react";
 export function DocTwinBar({ path }: { path: string }) {
   const mdPath = path === "/" ? "/index.md" : `${path}.md`;
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-[var(--washi-card)] px-3.5 py-2.5 text-sm">
+    <div className="flex flex-wrap items-center justify-between gap-2 border border-border bg-[var(--washi-card)] px-3.5 py-2.5 text-sm">
       <div className="flex flex-wrap items-center gap-2 text-muted-foreground">
         <Bot className="size-3.5 text-[var(--band-verified-ink)]" aria-hidden="true" />
         <span>Same content served cleanly for agents as raw Markdown:</span>

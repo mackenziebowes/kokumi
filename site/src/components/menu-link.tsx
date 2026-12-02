@@ -24,7 +24,7 @@ export function MenuLink({ link, pathname }: { link: NavLink; pathname: string }
     <a
       href={link.href}
       aria-current={pathname === link.href ? "page" : undefined}
-      className="block rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+      className="block px-2 py-1.5 text-sm hover:bg-muted"
     >
       <span className="flex flex-wrap items-center gap-2">
         <span className={cn("font-medium", quiet && "text-muted-foreground")}>{labelFor(link)}</span>
@@ -53,7 +53,7 @@ export function MenuPanel({ menu, pathname, wide = false }: { menu: MegaMenuData
         ))}
         <div>
           <p className="mb-2 px-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">Featured</p>
-          <a href={menu.featured.href} className="block rounded-lg bg-muted p-3">
+          <a href={menu.featured.href} className="block bg-muted p-3">
             <span className="font-medium">{menu.featured.title}</span>
             <span className="mt-1 block text-sm text-muted-foreground">{menu.featured.note}</span>
           </a>

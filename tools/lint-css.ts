@@ -25,10 +25,10 @@ export function scanCssArchitecture(repoRoot: string, dirs = ["site/src/styles",
 }
 
 // Generated shadcn primitives in components/ui read --radius, which the dashboard sets to 0px.
-export function scanRoundedContainers(repoRoot: string, dirs = ["dashboard/src"]): CssViolation[] {
+export function scanRoundedContainers(repoRoot: string, dirs = ["dashboard/src", "site/src"]): CssViolation[] {
   const violations: CssViolation[] = [];
   for (const d of dirs) {
-    for (const file of walk(resolve(repoRoot, d), [".tsx"], ["components/ui"])) {
+    for (const file of walk(resolve(repoRoot, d), [".tsx", ".astro"], ["components/ui"])) {
       violations.push(...findRoundedContainers(readFileSync(file, "utf8"), relative(repoRoot, file)));
     }
   }
