@@ -137,7 +137,7 @@ Design around **one pure hexagonal domain seam, zero schema migrations, and stri
 *Why couldn't the version below perceive this?* The standard professional joined across the whole window without causal day-ordering, exposed float percentages on tiny samples, blended `Retrieval` with `Training`, and omitted CORS-only and older-Worker guards.
 
 ### Move 37
-Make `/api/v1/citations` **self-verifying and contract-stamped** via an **`AttributionLedgerMeta` provenance header** + filterable `CitationState`:
+Make `/api/v1/citations` **progressively disclosed (`?meta=1` / `--meta`)** and **single-source across runtimes** with a lightweight `CitationState` filter:
 ```rust
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AttributionLedgerMeta {
@@ -148,6 +148,6 @@ pub struct AttributionLedgerMeta {
     pub claimed_quarantined: u64,   // UA-only hits excluded from ratios
 }
 ```
-Make the Worker's `/api/v1/citations` the **single source of truth** (with `dashboard/fixtures/citations.json` verified by `cli-parity.test.ts`). Agents can query `kokumi citations --state zero-click-absorption` to pull only high-leverage pages where AI engines trust the content (`verified_retrieval >= 5`) yet humans aren't clicking through — turning analytics directly into an executable optimization queue while stamping `ranges_vintage` onto every sponsor export.
+Omit `AttributionLedgerMeta` from default responses (avoiding routine tokenmaxxing) and attach it only on `?meta=1` / `--meta` or sponsor exports where provenance is the deliverable. Keep `/api/v1/citations` as the single cross-language contract (`polyglot-contracts` + `dashboard/fixtures/citations.json` verified by `cli-parity.test.ts`), and support `?state=zero-click-absorption` purely as a thin enum filter (`rows.retain`) on `PageCitationRow.state` without adding a recommendation engine.
 
-*Why couldn't the version below perceive this?* The top-tier professional still treated the API as a read-only reporting endpoint and left provenance implicit in docs, missing that first-class provenance + filterable `CitationState` lets agents query *directly for leverage* and makes every exported receipt self-auditing.
+*Why couldn't the version below perceive this?* The top-tier professional still duplicated contract math across Rust/TS and left provenance implicit, missing progressive opt-in disclosure (`--meta` only when needed) plus a zero-bloat enum filter (`--state`) over one shared contract.
