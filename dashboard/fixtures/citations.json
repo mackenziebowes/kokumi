@@ -1,0 +1,98 @@
+{
+  "from": "2026-11-17",
+  "to": "2026-11-30",
+  "days": 14,
+  "truncated": false,
+  "meta": {
+    "ranges_vintage": "2026-10-17",
+    "edge_proxy_active": true,
+    "twin_paths_folded": 2,
+    "causal_lag_days": 1,
+    "claimed_quarantined": 25
+  },
+  "rows": [
+    {
+      "canonical_path": "/research/beacon-health",
+      "folded_twins": ["/research/beacon-health.md"],
+      "verified_retrieval": 180,
+      "verified_training": 42,
+      "verified_unknown": 120,
+      "claimed_reads": 4,
+      "cited_confirmed": 15,
+      "cited_likely_max": 28,
+      "engines": [
+        { "engine": "chatgpt.com", "visits": 11 },
+        { "engine": "perplexity.ai", "visits": 4 }
+      ],
+      "ratio": { "kind": "computed", "confirmed_per_100_retrieval": 8 },
+      "state": "cited-converting"
+    },
+    {
+      "canonical_path": "/notes/zero-click-guide",
+      "folded_twins": ["/notes/zero-click-guide/index.md"],
+      "verified_retrieval": 140,
+      "verified_training": 30,
+      "verified_unknown": 45,
+      "claimed_reads": 6,
+      "cited_confirmed": 0,
+      "cited_likely_max": 12,
+      "engines": [],
+      "ratio": { "kind": "computed", "confirmed_per_100_retrieval": 0 },
+      "state": "zero-click-absorption"
+    },
+    {
+      "canonical_path": "/blog/architecture",
+      "folded_twins": [],
+      "verified_retrieval": 0,
+      "verified_training": 64,
+      "verified_unknown": 22,
+      "claimed_reads": 0,
+      "cited_confirmed": 0,
+      "cited_likely_max": 0,
+      "engines": [],
+      "ratio": { "kind": "below_floor", "min_retrieval": 5 },
+      "state": "training-only"
+    },
+    {
+      "canonical_path": "/blog/spoofed-agent",
+      "folded_twins": [],
+      "verified_retrieval": 0,
+      "verified_training": 0,
+      "verified_unknown": 0,
+      "claimed_reads": 15,
+      "cited_confirmed": 0,
+      "cited_likely_max": 0,
+      "engines": [],
+      "ratio": { "kind": "below_floor", "min_retrieval": 5 },
+      "state": "claimed-only"
+    },
+    {
+      "canonical_path": "/docs/api",
+      "folded_twins": [],
+      "verified_retrieval": 0,
+      "verified_training": 0,
+      "verified_unknown": 0,
+      "claimed_reads": 0,
+      "cited_confirmed": 3,
+      "cited_likely_max": 0,
+      "engines": [
+        { "engine": "claude.ai", "visits": 3 }
+      ],
+      "ratio": { "kind": "below_floor", "min_retrieval": 5 },
+      "state": "confirmed-no-edge-read"
+    },
+    {
+      "canonical_path": "/llms.txt",
+      "folded_twins": [],
+      "verified_retrieval": 0,
+      "verified_training": 0,
+      "verified_unknown": 310,
+      "claimed_reads": 0,
+      "cited_confirmed": 0,
+      "cited_likely_max": 0,
+      "engines": [],
+      "ratio": { "kind": "below_floor", "min_retrieval": 5 },
+      "state": "quiet"
+    }
+  ]
+}

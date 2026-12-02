@@ -14,6 +14,18 @@ export const apiReadCoreEntries: readonly CodexEntry[] = [
     linksTo: [{ id: "status-401", label: "HTTP 401" }, { id: "status-429", label: "HTTP 429" }],
   },
   {
+    id: "api-citations",
+    code: "GET",
+    tone: "verified",
+    symbol: "/api/v1/citations",
+    trigger: "days (1..90), limit (1..200), state, meta=1",
+    meaning: "Joins verified retrieval/training reads (.md twins folded) with confirmed and likely AI referrals per page.",
+    nextMove: "Pass ?meta=1 for ledger provenance or ?state=zero-click-absorption to isolate unlinked pages.",
+    humanCmd: "curl -sS -H \"Authorization: Bearer $READ_TOKEN\" \"https://example.com/api/v1/citations?days=14&meta=1\"",
+    agentDirective: "Query /api/v1/citations for per-page read-vs-cited state; keep claimed reads quarantined.",
+    linksTo: [{ id: "api-counts", label: "/api/v1/counts" }, { id: "status-401", label: "HTTP 401" }],
+  },
+  {
     id: "api-hits",
     code: "GET",
     tone: "verified",

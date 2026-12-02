@@ -1,7 +1,6 @@
-use crate::domain::flags::{bad, parse_since, take_val};
+use crate::domain::flags::{bad, take_val};
 use crate::domain::parse::{CliCommand, DescribeFormat};
 use crate::domain::privacy::PrivacyFormat;
-use crate::domain::window::SinceWindow;
 
 pub fn parse_describe(rest: &[String]) -> CliCommand {
     let (mut format, mut i) = (DescribeFormat::Json, 0);
@@ -73,24 +72,4 @@ pub fn parse_post(rest: &[String]) -> CliCommand {
         Some(slug) => CliCommand::Post { site, slug },
         None => bad("missing_slug", "Command `post` requires `<slug>`.", "kokumi post <slug>"),
     }
-}
-
-pub fn parse_agents(rest: &[String]) -> CliCommand {
-    let (mut site, mut since, mut cited, mut i) = (None, SinceWindow::Days(7), false, 0);
-    while i < rest.len() {
-        match rest[i].as_str() {
-            "-h" | "--help" => return CliCommand::SubcommandHelp { name: "agents" },
-            "--cited" => { cited = true; i += 1; }
-            "--site" => match take_val(rest, &mut i, "--site", "kokumi agents --site <name>") {
-                Ok(v) => site = Some(v.into()),
-                Err(e) => return e,
-            },
-            "--since" => match take_val(rest, &mut i, "--since", "kokumi agents --since 7d") {
-                Ok(v) => match parse_since(v) { Ok(w) => since = w, Err(e) => return e },
-                Err(e) => return e,
-            },
-            other => return bad("unknown_flag", format!("Unknown flag `{other}` for `agents`."), "kokumi agents --cited"),
-        }
-    }
-    CliCommand::Agents { site, since, cited }
 }

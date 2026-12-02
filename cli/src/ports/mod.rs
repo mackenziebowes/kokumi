@@ -1,6 +1,6 @@
 use std::io;
 
-use crate::domain::api::{ApiError, CountsResponse, PostsResponse, ViewsResponse, WorkerHealthResponse};
+use crate::domain::api::{ApiError, CitationsResponse, CountsResponse, PostsResponse, ViewsResponse, WorkerHealthResponse};
 use crate::domain::config::{CliConfig, ConfigError, SiteEntry};
 use crate::domain::goals::GoalDef;
 use crate::domain::import::{ImportRow, ImportSource};
@@ -38,6 +38,16 @@ pub trait ApiPort {
     fn fetch_privacy(&self, site: &SiteEntry) -> Result<PrivacyResponse, ApiError>;
     fn fetch_health(&self, site: &SiteEntry) -> Result<Option<WorkerHealthResponse>, ApiError>;
     fn fetch_posts(&self, site: &SiteEntry, path: Option<&str>) -> Result<PostsResponse, ApiError>;
+
+    fn fetch_citations(
+        &self,
+        _site: &SiteEntry,
+        _days: u32,
+        _state: Option<&str>,
+        _meta: bool,
+    ) -> Result<CitationsResponse, ApiError> {
+        Err(ApiError::Unreachable("fetch_citations not implemented".into()))
+    }
 
     fn post_goal(&self, _site: &SiteEntry, _goal: &GoalDef, _idem_key: &str) -> Result<serde_json::Value, ApiError> {
         Err(ApiError::Unreachable("post_goal not implemented".into()))

@@ -1,12 +1,14 @@
 use crate::domain::config::resolve_site;
 use crate::domain::contract::ExitCode;
-use crate::domain::envelope::success_out;
-use crate::domain::errors::{config_err, err_out};
-use crate::domain::{handlers as h, handlers_deploy as hd, handlers_handover as hh, handlers_onboard as ho, handlers_setup as hs, handlers_status as hst, handlers_verify as hv};
-use crate::domain::parse::{CliCommand, DescribeFormat};
-use crate::domain::registry::describe_payload;
-use crate::domain::skill::{render_onboarding_skill, render_read_skill};
+use crate::domain::errors::config_err;
+use crate::domain::{
+    handlers as h, handlers_citations as hc, handlers_deploy as hd, handlers_handover as hh,
+    handlers_onboard as ho, handlers_setup as hs, handlers_status as hst, handlers_verify as hv,
+};
+use crate::domain::parse::CliCommand;
 use crate::ports::{ApiPort, ConfigPort, DeployPort};
+
+pub use crate::domain::command_pure::execute;
 
 /// Pure execution result ready for an OutputPort adapter.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -14,21 +16,6 @@ pub struct CliOutput {
     pub stdout: String,
     pub stderr: Option<String>,
     pub exit_code: ExitCode,
-}
-
-/// Execute pure commands that need no ports.
-pub fn execute(cmd: CliCommand) -> CliOutput {
-    let sp = describe_payload();
-    match cmd {
-        CliCommand::Describe { format: DescribeFormat::ReadSkill } => CliOutput { stdout: render_read_skill(&sp), stderr: None, exit_code: ExitCode::Ok },
-        CliCommand::Describe { format: DescribeFormat::OnboardingSkill } => CliOutput { stdout: render_onboarding_skill(&sp), stderr: None, exit_code: ExitCode::Ok },
-        CliCommand::Describe { format: DescribeFormat::Json } => success_out("describe", None, None, sp, None, vec!["kokumi describe --format skill", "kokumi health"], vec![], ExitCode::Ok),
-        CliCommand::Version => success_out("version", None, None, serde_json::json!({"cli_version": env!("CARGO_PKG_VERSION")}), None, vec!["kokumi describe"], vec![], ExitCode::Ok),
-        CliCommand::SubcommandHelp { name } => success_out("help", None, None, sp.commands.into_iter().find(|c| c.name == name), None, vec!["kokumi describe"], vec![], ExitCode::Ok),
-        CliCommand::Help => success_out("help", None, None, sp, None, vec!["kokumi describe", "kokumi describe --format skill"], vec![], ExitCode::Ok),
-        CliCommand::Invalid { code, message, fix } => err_out(code, message, fix, false, ExitCode::BadUsage),
-        _ => err_out("missing_ports", "Requires ports.", "kokumi describe", false, ExitCode::Error),
-    }
 }
 
 struct NoDeploy;
@@ -52,7 +39,7 @@ pub fn execute_with_all_ports(cmd: CliCommand, cfg: &dyn ConfigPort, api: &dyn A
         CliCommand::GoalAdd { site, name, kind, target, opts } => return ho::run_goal_add(cfg, api, site.as_deref(), &name, kind, &target, opts, now),
         CliCommand::DigestOn { site, schedule, opts } => return hh::run_digest_on(cfg, site.as_deref(), schedule, opts, now),
         CliCommand::Handover { site, opts } => return hh::run_handover(cfg, api, site.as_deref(), opts, now),
-        CliCommand::Health { ref site } | CliCommand::Moved { ref site, .. } | CliCommand::Post { ref site, .. } | CliCommand::Agents { ref site, .. } | CliCommand::Privacy { ref site, .. } => site.as_deref(),
+        CliCommand::Health { ref site } | CliCommand::Moved { ref site, .. } | CliCommand::Post { ref site, .. } | CliCommand::Agents { ref site, .. } | CliCommand::Citations { ref site, .. } | CliCommand::Privacy { ref site, .. } => site.as_deref(),
         _ => return execute(cmd),
     };
     let (loaded, warns) = match cfg.load() { Ok(v) => v, Err(e) => return config_err(e) };
@@ -61,7 +48,9 @@ pub fn execute_with_all_ports(cmd: CliCommand, cfg: &dyn ConfigPort, api: &dyn A
         CliCommand::Health { .. } => h::run_health(site, entry, api, now, warns),
         CliCommand::Moved { since, all, mode, budget, .. } => h::run_moved(site, entry, api, since, now, all, mode, budget, warns),
         CliCommand::Post { slug, .. } => h::run_post(site, entry, api, &slug, now, warns),
-        CliCommand::Agents { since, cited, .. } => h::run_agents(site, entry, api, since, cited, now, warns),
+        CliCommand::Agents { since, cited, by_page: false, .. } => h::run_agents(site, entry, api, since, cited, now, warns),
+        CliCommand::Agents { since, by_page: true, state, meta, budget, format, .. } => hc::run_citations("agents", site, entry, api, since, state, meta, budget, format, now, warns),
+        CliCommand::Citations { since, state, meta, budget, format, .. } => hc::run_citations("citations", site, entry, api, since, state, meta, budget, format, now, warns),
         CliCommand::Privacy { table, format, .. } => h::run_privacy(site, entry, api, table, format, warns),
         _ => unreachable!(),
     }

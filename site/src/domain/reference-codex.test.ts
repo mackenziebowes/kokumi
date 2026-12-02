@@ -67,9 +67,9 @@ describe("reference-codex state machine and contracts", () => {
       }
     }
     expect(cliCommandsCodex.entries.length).toBe(cliCommandCount);
-    expect(cliCommandCount).toBe(15);
+    expect(cliCommandCount).toBe(16);
     expect(cliExitsCodex.entries.length).toBe(6);
-    expect(apiReadCodex.entries.length).toBe(12);
+    expect(apiReadCodex.entries.length).toBe(13);
     expect(apiWriteCodex.entries.length).toBe(2);
     expect(apiStatusCodex.entries.length).toBe(4);
   });

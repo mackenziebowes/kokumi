@@ -23,16 +23,17 @@ const read = (rel: string) => readFileSync(join(root, rel), "utf8");
 const rustCmds = (rel: string) => [...read(rel).matchAll(/\bcmd\("([^"]+)"/g)].map((m) => m[1]!);
 
 describe("docs-facts canonical single source of truth", () => {
-  test("CLI codex entries match Rust registry 1:1 with count 15", () => {
+  test("CLI codex entries match Rust registry 1:1 with count 16", () => {
     const rust = [
       ...rustCmds("cli/src/domain/registry.rs"),
+      ...rustCmds("cli/src/domain/registry_read.rs"),
       ...rustCmds("cli/src/domain/registry_onboard.rs"),
     ];
     const codex = cliCommandsCodex.entries.map((e) =>
       e.symbol.replace(/^kokumi\s+/, "").replace(/\s+<[^>]+>$/, ""),
     );
 
-    expect(rust.length).toBe(15);
+    expect(rust.length).toBe(16);
     expect(cliCommandCount).toBe(rust.length);
     expect(cliCommandsCodex.entries.length).toBe(rust.length);
     expect(cliCommandsCodex.heading).toBe(`Live commands (${rust.length})`);

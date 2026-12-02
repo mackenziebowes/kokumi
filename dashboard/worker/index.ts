@@ -1,9 +1,11 @@
 import fixture from "../fixtures/counts14.json" with { type: "json" }
+import citationsFixture from "../fixtures/citations.json" with { type: "json" }
 import healthFixture from "../fixtures/health.json" with { type: "json" }
 import postsFixture from "../fixtures/posts.json" with { type: "json" }
 import privacyFixture from "../fixtures/privacy.json" with { type: "json" }
 
 import type { Counts } from "../src/lib/aggregate.ts"
+import { parseCitations } from "../src/lib/citations.ts"
 import { parseHealth, parsePrivacy } from "../src/lib/feeds.ts"
 import { parsePosts } from "../src/lib/post.ts"
 import { readConfig, type DashboardVars } from "../server/config.ts"
@@ -14,6 +16,7 @@ const fixtures = {
   posts: parsePosts(postsFixture),
   fixtureHealth: parseHealth(healthFixture),
   fixturePrivacy: parsePrivacy(privacyFixture),
+  fixtureCitations: parseCitations(citationsFixture),
 }
 
 // Separate Worker for the dashboard. Not part of the collector.

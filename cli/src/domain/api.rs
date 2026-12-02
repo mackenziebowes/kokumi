@@ -1,5 +1,9 @@
 use serde::Deserialize;
 
+pub use crate::domain::api_citations::{
+    AttributionLedgerMeta, CitationState, CitationsResponse, EngineCount, PageCitationRow,
+    RatioStatus,
+};
 use crate::domain::limits::LimitSnapshot;
 
 /// Payload returned by `GET /api/v1/counts`.

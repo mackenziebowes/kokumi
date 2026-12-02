@@ -20,7 +20,7 @@ export const sampleRows: { label: string; value: string }[] = [
 export const sampleNote: Run[] = [
   "ChatGPT adds the chatgpt-com tag itself. Those 15 views are people, not a citation report. The 4,713 twin requests are every audience, not agents alone. The public ",
   { href: "/demo", text: "demo" },
-  " is fixture data, with no read token in the browser. A local spike can list operator, product, and verified or claimed. It is in progress and is not deployed.",
+  " is fixture data, with no read token in the browser. Per-page read vs. cited joins now run live via GET /api/v1/citations, kokumi citations, and the Dashboard ledger.",
 ];
 
 export const aiTrafficFaq: { q: string; a: Run[] }[] = [
@@ -38,7 +38,7 @@ export const aiTrafficFaq: { q: string; a: Run[] }[] = [
   },
   {
     q: "Can I see pages that were read but not cited?",
-    a: ["No. That per-page report is not built. The counts and the IP check are what exist today."],
+    a: ["Yes. GET /api/v1/citations, kokumi citations, and the Dashboard Per-Page Read vs. Cited ledger highlight zero-click absorption, converting pages, .md twin rollup, and one-click sponsor exports."],
   },
   {
     q: "Are Googlebot and Bingbot in the 1,215?",

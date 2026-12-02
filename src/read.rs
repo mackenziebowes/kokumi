@@ -1,6 +1,10 @@
 //! The read API: bearer-token reads of what Kokumi holds, one route per report.
 //! Authenticated via scoped tokens (`src/auth.rs`).
 
+mod citations;
+pub(crate) mod citations_calc;
+pub(crate) mod citations_canon;
+mod citations_rows;
 mod components;
 mod counts;
 mod geo;
@@ -38,6 +42,7 @@ pub(crate) async fn read_api(req: &Request, url: &Url, env: &Env, ctx: &Context)
     let db = db_of(env)?;
     match route {
         "/api/v1/counts" => counts::report(&db, &q).await,
+        "/api/v1/citations" => citations::report(&db, &q).await,
         "/api/v1/hits" => hits::report(&db, &q).await,
         "/api/v1/internal" => internal::report(&db, &q).await,
         "/api/v1/views" => views::report(&db, &q).await,
@@ -49,6 +54,6 @@ pub(crate) async fn read_api(req: &Request, url: &Url, env: &Env, ctx: &Context)
         "/api/v1/posts" => posts::report(&db, &q).await,
         "/api/v1/privacy" => privacy::report(env).await,
         "/api/v1/health" => health::report(&db).await,
-        _ => Response::error("not found: /api/v1/counts, /api/v1/hits, /api/v1/internal, /api/v1/views, /api/v1/links, /api/v1/components, /api/v1/tools, /api/v1/geo, /api/v1/posts, /api/v1/privacy, or /api/v1/health", 404),
+        _ => Response::error("not found: /api/v1/counts, /api/v1/citations, /api/v1/hits, /api/v1/internal, /api/v1/views, /api/v1/links, /api/v1/components, /api/v1/tools, /api/v1/geo, /api/v1/posts, /api/v1/privacy, or /api/v1/health", 404),
     }
 }

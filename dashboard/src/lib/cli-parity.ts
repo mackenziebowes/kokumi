@@ -36,7 +36,7 @@ export function cliParity(state: CliState): CliParity {
       : { command: windowCmd, note: NO_DIRECT_FILTER }
   }
   if (filter.kind === "source") return { command: windowCmd, note: NO_DIRECT_FILTER }
-  if (state.view === "agents") return { command: `kokumi agents --cited --since ${state.days}d`, note: null }
+  if (state.view === "agents") return { command: `kokumi citations --since ${state.days}d`, note: null }
   if (state.view === "privacy") return { command: "kokumi privacy --table", note: null }
   if (state.healthAlert) return { command: "kokumi health", note: null }
   return { command: windowCmd, note: null }

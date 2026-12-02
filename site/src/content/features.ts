@@ -8,7 +8,7 @@ const postNote =
 
 export const features: Feature[] = [
   feature("edge-analytics", "People vs agents at the edge", "Every page, .md twin and llms.txt request counted at Cloudflare's edge, split into people, verified agents, claimed agents, unconfirmed browsers.", "live", "Slice 1 counts. classify.rs.", "see", "launch", "/features/edge-analytics"),
-  feature("ai-traffic", "AI traffic", "Which AI agents read you, verified against operators' published IP lists, and which AI tools sent people over.", "partial", "Collection and verification live in ranges/. Read vs cited per page is not built yet.", "see", "launch", "/features/ai-traffic"),
+  feature("ai-traffic", "AI traffic", "Which AI agents read you, verified against operators' published IP lists, and which AI tools sent people over.", "live", "GET /api/v1/citations, kokumi citations, and the Dashboard Per-Page Read vs. Cited ledger ship with verified vs. claimed quarantine and .md twin rollup.", "see", "launch", "/features/ai-traffic"),
   feature("dashboard", "Dashboard", "One screen per site: people today vs usual, top pages, sources, agents.", "live", "Self-hosted Cloudflare Worker in dashboard/: counts, posts, health, privacy, proof export, and CLI parity.", "see", "launch", "/features/dashboard", `${repo}/pull/1`),
   feature("reading", "Read time and scroll", "How long each page was in view and how far people scrolled.", "partial", "Stored on raw view rows. No per-page summary route yet.", "see", "2", "/features/reading"),
   feature("journeys", "Page to page clicks and tool use", "Which internal links people follow and which on-site tools they use.", "live", "/internal, /links and /tools routes.", "know", "2", "/features/journeys"),

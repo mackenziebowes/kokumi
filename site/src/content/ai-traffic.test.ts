@@ -15,14 +15,18 @@ const hidden = [
   aiTrafficHypothesis.metric.provesWrong,
 ];
 
-test("ai traffic stays partly live", () => {
-  expect(featureByKey("ai-traffic").status).toBe("partial");
-  expect(featureByKey("ai-traffic").statusNote.toLowerCase()).toContain("not built");
+test("ai traffic is live", () => {
+  expect(featureByKey("ai-traffic").status).toBe("live");
+  expect(featureByKey("ai-traffic").statusNote).toContain("/api/v1/citations");
 });
 
-test("visible copy states the gap and the sample", () => {
+test("visible copy states live per-page citations and the sample", () => {
   const text = aiTrafficText();
-  expect(text).toContain("not built");
+  expect(text).toContain("GET /api/v1/citations");
+  expect(text).toContain("kokumi citations");
+  expect(text).toContain("Training Harvest");
+  expect(text).toContain("Live Retrieval");
+  expect(text).toContain("Confirmed Referrals");
   expect(text).toContain("mackenziebowes.com");
   expect(text).toContain("Nov 17 to Nov 30, 2026");
   expect(text).toContain("1,215");
@@ -46,7 +50,7 @@ test("hypothesis picks one swappable cue and is not rendered", () => {
   expect(cues).toEqual([`data-cue="${cueId(aiTrafficHypothesis.cue)}"`]);
   expect(html).toContain(`data-track="${cueId(aiTrafficHypothesis.cue)}"`);
   for (const phrase of hidden) expect(html).not.toContain(phrase);
-  expect(html).toContain("not built");
+  expect(html).toContain("/api/v1/citations");
 });
 
 test("related links resolve", () => {

@@ -3,6 +3,8 @@ use crate::types::RangeSource;
 use serde::Deserialize;
 use std::net::IpAddr;
 
+pub const RANGES_VINTAGE: &str = "2026-10-17";
+
 #[derive(Clone, Copy)]
 pub struct Cidr {
     v6: bool,

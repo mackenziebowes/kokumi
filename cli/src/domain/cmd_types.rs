@@ -15,6 +15,12 @@ pub enum DescribeFormat {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CitationsFormat {
+    Json,
+    Markdown,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OnboardFormat {
     Json,
     Human,
@@ -33,7 +39,8 @@ pub enum CliCommand {
     Health { site: Option<String> },
     Moved { site: Option<String>, since: SinceWindow, all: bool, mode: DisclosureMode, budget: Option<TokenBudget> },
     Post { site: Option<String>, slug: String },
-    Agents { site: Option<String>, since: SinceWindow, cited: bool },
+    Agents { site: Option<String>, since: SinceWindow, cited: bool, by_page: bool, state: Option<String>, meta: bool, budget: Option<TokenBudget>, format: CitationsFormat },
+    Citations { site: Option<String>, since: SinceWindow, state: Option<String>, meta: bool, budget: Option<TokenBudget>, format: CitationsFormat },
     Privacy { site: Option<String>, table: bool, format: PrivacyFormat },
     Onboard { site: Option<String>, format: OnboardFormat },
     Init { site: String, url: String, token: TokenInput, write_token: Option<TokenInput>, opts: WriteOptions },

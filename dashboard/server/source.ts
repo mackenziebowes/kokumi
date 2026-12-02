@@ -1,15 +1,16 @@
 import { boardFromCounts, rangeDays, type Board, type Counts } from "../src/lib/aggregate.ts"
+import type { CitationsReport } from "../src/lib/citations.ts"
 import {
   loaded,
   parseApiPosts,
   parseHealth,
   parsePrivacy,
   unavailable,
-  type Feed,
   type HealthReport,
   type PrivacyReport,
 } from "../src/lib/feeds.ts"
 import type { Post } from "../src/lib/post.ts"
+import { citationsFeed, feed, HttpError, reason } from "./source-feeds.ts"
 
 export type FetchLike = (
   url: string,
@@ -33,6 +34,7 @@ export async function boardForRequest(options: {
   posts?: Post[]
   fixtureHealth?: HealthReport
   fixturePrivacy?: PrivacyReport
+  fixtureCitations?: CitationsReport
   fetchImpl?: FetchLike
 }): Promise<Board> {
   const days = rangeDays(options.requestedDays)
@@ -45,6 +47,7 @@ export async function boardForRequest(options: {
       posts: options.posts ?? [],
       health: options.fixtureHealth ? loaded(options.fixtureHealth) : unavailable("No health fixture is bundled"),
       privacy: options.fixturePrivacy ? loaded(options.fixturePrivacy) : unavailable("No privacy fixture is bundled"),
+      citations: options.fixtureCitations ? loaded(options.fixtureCitations) : unavailable("No citations fixture is bundled"),
     })
   }
 
@@ -60,15 +63,16 @@ export async function boardForRequest(options: {
       headers: { authorization: `Bearer ${token}` },
       redirect: "error",
     })
-    if (!response.ok) throw new Error(`${path.split("?")[0]} returned ${response.status}`)
+    if (!response.ok) throw new HttpError(response.status, `${path.split("?")[0]} returned ${response.status}`)
     return response.json()
   }
 
-  const [countsResult, postsResult, healthResult, privacyResult] = await Promise.allSettled([
+  const [countsResult, postsResult, healthResult, privacyResult, citationsResult] = await Promise.allSettled([
     get(`/api/v1/counts?days=${days}`),
     get("/api/v1/posts"),
     get("/api/v1/health"),
     get("/api/v1/privacy"),
+    get(`/api/v1/citations?days=${days}&meta=1`),
   ])
   if (countsResult.status === "rejected") throw new Error(`Kokumi counts failed: ${reason(countsResult.reason)}`)
   const counts = countsResult.value as Counts
@@ -89,26 +93,8 @@ export async function boardForRequest(options: {
   }
   const health = feed(healthResult, parseHealth, "Health", notes)
   const privacy = feed(privacyResult, parsePrivacy, "Privacy", notes)
+  const citations = citationsFeed(citationsResult, notes)
 
-  const board = boardFromCounts(counts, { ...base, source: "live", posts, health, privacy })
+  const board = boardFromCounts(counts, { ...base, source: "live", posts, health, privacy, citations })
   return { ...board, notes: [...board.notes, ...notes] }
-}
-
-function feed<T>(
-  result: PromiseSettledResult<unknown>,
-  parse: (value: unknown) => T,
-  name: string,
-  notes: string[],
-): Feed<T> {
-  try {
-    if (result.status === "rejected") throw result.reason
-    return loaded(parse(result.value))
-  } catch (error) {
-    notes.push(`${name} did not load (${reason(error)}).`)
-    return unavailable(reason(error))
-  }
-}
-
-function reason(error: unknown): string {
-  return error instanceof Error ? error.message : "request failed"
 }

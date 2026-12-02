@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test"
 
 import type { Counts } from "../src/lib/aggregate.ts"
+import { parseCitations } from "../src/lib/citations.ts"
 import { parseHealth, parsePrivacy } from "../src/lib/feeds.ts"
 import { boardForRequest, SetupError, type FetchLike } from "./source.ts"
 
@@ -10,6 +11,7 @@ const read = (name: string) => Bun.file(new URL(`../fixtures/${name}`, import.me
 const counts = (await read("counts14.json")) as Counts
 const health = await read("health.json")
 const privacy = await read("privacy.json")
+const citations = await read("citations.json")
 const apiPosts = {
   posts: [
     { path: "/research/beacon-health", title: "Beacon health", published_at: "2026-11-22T17:00:00.000Z", label: "post" },
@@ -21,7 +23,7 @@ const apiPosts = {
 
 function collector(fail: string[] = []): { calls: string[]; fetchImpl: FetchLike } {
   const calls: string[] = []
-  const bodies: Record<string, unknown> = { "/api/v1/counts": counts, "/api/v1/posts": apiPosts, "/api/v1/health": health, "/api/v1/privacy": privacy }
+  const bodies: Record<string, unknown> = { "/api/v1/counts": counts, "/api/v1/posts": apiPosts, "/api/v1/health": health, "/api/v1/privacy": privacy, "/api/v1/citations": citations }
   return {
     calls,
     fetchImpl: async (url, init) => {
@@ -36,15 +38,16 @@ function collector(fail: string[] = []): { calls: string[]; fetchImpl: FetchLike
 const live = (fetchImpl: FetchLike, origin = "https://example.test") =>
   boardForRequest({ requestedDays: 14, now, site: "example.test", token: TOKEN, origin, forceFixture: false, fixture: counts, fetchImpl })
 
-test("live mode asks all four read routes with the bearer token", async () => {
+test("live mode asks all five read routes with the bearer token", async () => {
   const { calls, fetchImpl } = collector()
   const board = await live(fetchImpl)
   expect(calls.sort()).toEqual(
-    ["/api/v1/counts", "/api/v1/health", "/api/v1/posts", "/api/v1/privacy"].map((p) => `${p} Bearer ${TOKEN}`),
+    ["/api/v1/citations", "/api/v1/counts", "/api/v1/health", "/api/v1/posts", "/api/v1/privacy"].map((p) => `${p} Bearer ${TOKEN}`),
   )
   expect(board.source).toBe("live")
   expect(board.health).toEqual({ state: "loaded", data: parseHealth(health) })
   expect(board.privacy).toEqual({ state: "loaded", data: parsePrivacy(privacy) })
+  expect(board.citations).toEqual({ state: "loaded", data: parseCitations(citations) })
 })
 
 test("published_at becomes publishedAt, null titles fall back to the path, bad rows are counted", async () => {

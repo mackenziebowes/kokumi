@@ -1,9 +1,9 @@
 use crate::domain::registry::DescribePayload;
 pub use crate::domain::skill_onboard::render_onboarding_skill;
 
-const READ_COMMANDS: &[&str] = &["describe", "health", "moved", "post", "agents", "privacy"];
+const READ_COMMANDS: &[&str] = &["describe", "health", "moved", "post", "agents", "citations", "privacy"];
 
-/// Render the read-only Markdown skill covering the 6 read/analytics commands.
+/// Render the read-only Markdown skill covering the 7 read/analytics commands.
 pub fn render_read_skill(spec: &DescribePayload) -> String {
     let mut out = String::from("# Kokumi Read Skill\n\n");
     out.push_str(&format!("Security rule: {}\n\n## Commands\n\n", spec.untrusted_rule));

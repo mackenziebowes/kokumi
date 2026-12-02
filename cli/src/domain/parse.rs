@@ -1,7 +1,8 @@
 use crate::domain::budget::DisclosureMode;
 pub use crate::domain::cmd_types::{CliCommand, DescribeFormat};
 use crate::domain::flags::{bad, parse_since, take_budget, take_val};
-use crate::domain::flags_cmd::{parse_agents, parse_describe, parse_health, parse_post, parse_privacy};
+use crate::domain::flags_citations::{parse_agents, parse_citations};
+use crate::domain::flags_cmd::{parse_describe, parse_health, parse_post, parse_privacy};
 use crate::domain::flags_goals::{parse_digest, parse_goal, parse_handover};
 use crate::domain::flags_init::{parse_init, parse_onboard};
 use crate::domain::flags_onboard::{parse_deploy, parse_snippet};
@@ -22,6 +23,7 @@ pub fn parse_args(args: &[String]) -> CliCommand {
         "moved" => parse_moved(&args[1..]),
         "post" => parse_post(&args[1..]),
         "agents" => parse_agents(&args[1..]),
+        "citations" => parse_citations(&args[1..]),
         "privacy" => parse_privacy(&args[1..]),
         "onboard" => parse_onboard(&args[1..]),
         "init" => parse_init(&args[1..]),
@@ -67,7 +69,10 @@ mod tests {
         assert_eq!(parse_args(&s(&["--version"])), CliCommand::Version);
         assert_eq!(parse_args(&s(&["moved", "--help"])), CliCommand::SubcommandHelp { name: "moved" });
         assert_eq!(parse_args(&s(&["post", "why-umami"])), CliCommand::Post { site: None, slug: "why-umami".into() });
-        assert_eq!(parse_args(&s(&["agents", "--cited"])), CliCommand::Agents { site: None, since: SinceWindow::Days(7), cited: true });
+        assert_eq!(parse_args(&s(&["agents", "--cited"])), CliCommand::Agents {
+            site: None, since: SinceWindow::Days(7), cited: true, by_page: false,
+            state: None, meta: false, budget: None, format: crate::domain::cmd_types::CitationsFormat::Json,
+        });
         assert_eq!(
             parse_args(&s(&["moved", "--since", "7d", "--all", "--raw", "--budget", "2k"])),
             CliCommand::Moved { site: None, since: SinceWindow::Days(7), all: true, mode: DisclosureMode::Raw, budget: Some(TokenBudget { max_tokens: 2000 }) }

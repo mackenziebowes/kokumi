@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises"
 import { fileURLToPath } from "node:url"
 
 import type { Counts } from "../src/lib/aggregate.ts"
+import { parseCitations } from "../src/lib/citations.ts"
 import { parseHealth, parsePrivacy } from "../src/lib/feeds.ts"
 import { parsePosts } from "../src/lib/post.ts"
 import { readConfig } from "./config.ts"
@@ -13,14 +14,15 @@ const json = (name: string) =>
 let fixturesPromise: ReturnType<typeof loadFixtures> | undefined
 
 async function loadFixtures() {
-  const [counts, posts, health, privacy] = await Promise.all(
-    ["counts14.json", "posts.json", "health.json", "privacy.json"].map(json),
+  const [counts, posts, health, privacy, citations] = await Promise.all(
+    ["counts14.json", "posts.json", "health.json", "privacy.json", "citations.json"].map(json),
   )
   return {
     fixture: counts as Counts,
     posts: parsePosts(posts),
     fixtureHealth: parseHealth(health),
     fixturePrivacy: parsePrivacy(privacy),
+    fixtureCitations: parseCitations(citations),
   }
 }
 

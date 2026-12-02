@@ -5,7 +5,7 @@ use serde::de::DeserializeOwned;
 
 use crate::adapters::http_curl_write;
 use crate::adapters::http_util::{percent_encode, validate_token, validate_url};
-use crate::domain::api::{ApiError, CountsResponse, PostsResponse, ViewsResponse, WorkerHealthResponse};
+use crate::domain::api::{ApiError, CitationsResponse, CountsResponse, PostsResponse, ViewsResponse, WorkerHealthResponse};
 use crate::domain::config::SiteEntry;
 use crate::domain::goals::GoalDef;
 use crate::domain::import::{ImportRow, ImportSource};
@@ -82,6 +82,13 @@ impl ApiPort for CurlApiAdapter {
     fn fetch_posts(&self, site: &SiteEntry, path: Option<&str>) -> Result<PostsResponse, ApiError> {
         let query = path.filter(|p| !p.is_empty()).map(|p| format!("?path={}", percent_encode(p))).unwrap_or_default();
         self.get_json(site, &format!("/api/v1/posts{query}"))
+    }
+
+    fn fetch_citations(&self, site: &SiteEntry, days: u32, state: Option<&str>, meta: bool) -> Result<CitationsResponse, ApiError> {
+        let mut q = format!("/api/v1/citations?days={}", days.clamp(1, 90));
+        if let Some(st) = state { q.push_str(&format!("&state={}", percent_encode(st))); }
+        if meta { q.push_str("&meta=1"); }
+        self.get_json(site, &q)
     }
 
     fn post_goal(&self, site: &SiteEntry, goal: &GoalDef, idem_key: &str) -> Result<serde_json::Value, ApiError> {

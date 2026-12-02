@@ -128,6 +128,8 @@ pub struct Hit {
     pub product: String,
 }
 
+#[path = "types/citation.rs"]
+mod citation;
 #[path = "types/component.rs"]
 mod component;
 #[path = "types/post.rs"]
@@ -135,6 +137,7 @@ mod post;
 #[path = "types/visitor.rs"]
 mod visitor;
 
+pub use citation::*;
 pub use component::*;
 pub use post::*;
 pub use visitor::*;

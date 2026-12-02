@@ -12,7 +12,8 @@ const at = (over: Partial<CliState>) => cliParity({ ...base, ...over })
 const FLAGS: Record<string, string[]> = {
   moved: ["--since", "--budget"],
   post: [],
-  agents: ["--cited", "--since"],
+  agents: ["--cited", "--by-page", "--since"],
+  citations: ["--since", "--state", "--meta", "--budget", "--format"],
   privacy: ["--table"],
   health: [],
 }
@@ -30,7 +31,7 @@ test("the window, a day, a post path and the two fixed views map to their comman
   expect(at({})).toEqual({ command: "kokumi moved --since 14d --budget 2k", note: null })
   expect(at({ filter: { kind: "day", day: "2026-11-25" } }).command).toBe("kokumi moved --since 2026-11-25 --budget 2k")
   expect(at({ filter: { kind: "path", path: "/research/beacon-health" } })).toEqual({ command: "kokumi post /research/beacon-health", note: null })
-  expect(at({ view: "agents", days: 28 }).command).toBe("kokumi agents --cited --since 28d")
+  expect(at({ view: "agents", days: 28 }).command).toBe("kokumi citations --since 28d")
   expect(at({ view: "privacy" }).command).toBe("kokumi privacy --table")
   expect(at({ healthAlert: true }).command).toBe("kokumi health")
 })

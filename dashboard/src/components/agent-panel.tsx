@@ -1,4 +1,5 @@
 import { LedgerSection, QuarantineBox } from "@/components/agent-ledger-parts.tsx"
+import { CitationLedger } from "@/components/citation-ledger.tsx"
 import { CopyProofButton } from "@/components/copy-proof-button.tsx"
 import type { Board } from "@/lib/aggregate.ts"
 import { formatSponsorAiMarkdown, proofJson } from "@/lib/proof-export.ts"
@@ -29,6 +30,7 @@ export function AgentPanel({ board }: { board: Board }) {
         />
       </div>
       <QuarantineBox quarantine={ledger.quarantine} />
+      <CitationLedger board={board} />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { agentLedger, type AgentLedger } from "./agent-ledger.ts"
 import { breakdown } from "./breakdown.ts"
+import type { CitationsFeed } from "./citations.ts"
 import { daySeries } from "./day-series.ts"
 import { unavailable, type Feed, type HealthReport, type PrivacyReport } from "./feeds.ts"
 import { addDays, formatDay, formatRange, zonedDay } from "./format.ts"
@@ -64,6 +65,7 @@ export type Board = {
   posts: PostScore[]
   health: Feed<HealthReport>
   privacy: Feed<PrivacyReport>
+  citations: CitationsFeed
   timeZone: string
 }
 
@@ -84,6 +86,7 @@ export function boardFromCounts(
     posts?: Post[]
     health?: Feed<HealthReport>
     privacy?: Feed<PrivacyReport>
+    citations?: CitationsFeed
     timeZone?: string
   },
 ): Board {
@@ -148,6 +151,7 @@ export function boardFromCounts(
     posts,
     health: options.health ?? unavailable("Health was not requested"),
     privacy: options.privacy ?? unavailable("Privacy was not requested"),
+    citations: options.citations ?? unavailable("Citations were not requested"),
     timeZone,
   }
 }
