@@ -4,14 +4,17 @@ import { featureByKey } from "../content/features";
 import { comparisonDocs, vsIndex } from "../content/vs-index";
 import { registryRule } from "../content/vs-shared";
 import { CtaBand } from "./cta-band";
+import { FaqList } from "./faq-list";
+import { RelatedCards } from "./related-cards";
 import { StatusBadge } from "./status-badge";
+import { VsSources } from "./vs-decision";
 
 function KokumiCompact({ feature }: { feature: string }) {
   const item = featureByKey(feature);
   return (
-    <div className="grid gap-1">
-      <StatusBadge feature={item.key} />
-      <p className="text-xs text-muted-foreground">{item.statusNote}</p>
+    <div className="grid gap-1.5">
+      <div><StatusBadge feature={item.key} /></div>
+      <p className="text-xs leading-5 text-[var(--sumi-muted)]">{item.statusNote}</p>
     </div>
   );
 }
@@ -21,47 +24,48 @@ export function VsIndexPage({ cue, prefix, hideCta = false }: { cue: CueSlot; pr
   const [first] = comparisonDocs;
   return (
     <div className="grid gap-10">
-      <header className="grid gap-3" {...mark("hero")}>
-        <p>{registryRule}</p>
-        <p>{vsIndex.summary}</p>
-        <p>{vsIndex.stay}</p>
+      <header className="grid gap-4 md:grid-cols-2" {...mark("hero")}>
+        <section className="grid content-start gap-2.5 border border-border bg-[var(--washi-card)] p-5">
+          <h2 className="font-heading text-base font-semibold text-[var(--sumi)]">Stay with what works</h2>
+          <p className="text-sm leading-6 text-[var(--sumi)]">{vsIndex.stay}</p>
+        </section>
+        <section className="grid content-start gap-2.5 border border-border border-t-2 border-t-[var(--band-verified-ink)] bg-[var(--washi-card)] p-5">
+          <h2 className="font-heading text-base font-semibold text-[var(--sumi)]">Where Kokumi differs</h2>
+          <p className="text-sm leading-6 text-[var(--sumi)]">{vsIndex.summary}</p>
+          <p className="border-t border-border/60 pt-2.5 text-xs leading-5 text-[var(--sumi-muted)]">
+            {registryRule}
+          </p>
+        </section>
       </header>
-      <div className="overflow-x-auto" {...mark("proof")}>
-        <table className="w-full border-collapse text-sm">
+
+      <div className="overflow-x-auto border border-border bg-[var(--washi-card)]" {...mark("proof")}>
+        <table className="w-full border-collapse text-left text-sm">
           <caption className="sr-only">Kokumi compared with Umami, Plausible, and Google Analytics</caption>
-          <thead>
-            <tr className="border-b text-left">
-              <th className="py-2 pr-3 font-medium">Question</th>
-              <th className="py-2 pr-3 font-medium">Kokumi</th>
+          <thead className="bg-[var(--washi)] font-mono text-xs text-[var(--sumi-muted)]">
+            <tr className="border-b border-border">
+              <th className="px-4 py-2.5 font-medium">Question</th>
+              <th className="px-4 py-2.5 font-medium">Kokumi</th>
               {comparisonDocs.map((doc) => (
-                <th key={doc.path} className="py-2 pr-3 font-medium">
-                  <a href={doc.path}>{doc.name}</a>
+                <th key={doc.path} className="px-4 py-2.5 font-medium">
+                  <a href={doc.path} className="underline underline-offset-4">{doc.name}</a>
                 </th>
               ))}
             </tr>
           </thead>
           <tbody>
             {first?.rows.map((row) => (
-              <tr key={row.id} className="border-b align-top">
-                <th scope="row" className="py-3 pr-3 font-medium">{row.criterion}</th>
-                <td className="min-w-40 py-3 pr-3"><KokumiCompact feature={row.kokumi.key} /></td>
+              <tr key={row.id} className="border-b border-border/60 align-top last:border-0">
+                <th scope="row" className="px-4 py-3.5 font-medium text-[var(--sumi)]">{row.criterion}</th>
+                <td className="min-w-44 px-4 py-3.5"><KokumiCompact feature={row.kokumi.key} /></td>
                 {comparisonDocs.map((doc) => {
                   const theirs = doc.rows.find((item) => item.id === row.id);
                   if (!theirs) return <td key={doc.path} />;
                   return (
-                    <td key={doc.path} className="min-w-52 py-3 pr-3">
+                    <td key={doc.path} className="min-w-52 px-4 py-3.5">
                       <div className="grid gap-2">
                         <p>{theirs.them.value}</p>
-                        <p className="text-xs text-muted-foreground">
-                          Checked {theirs.them.checkedOn}.{" "}
-                          {theirs.them.sources.map((source, index) => (
-                            <span key={source.href}>
-                              {index > 0 ? ", " : null}
-                              <a href={source.href}>{source.label}</a>
-                            </span>
-                          ))}
-                        </p>
-                        <a href={doc.path}>Full comparison</a>
+                        <VsSources cell={theirs.them} />
+                        <a href={doc.path} className="font-mono text-xs underline underline-offset-4">Full comparison</a>
                       </div>
                     </td>
                   );
@@ -71,23 +75,17 @@ export function VsIndexPage({ cue, prefix, hideCta = false }: { cue: CueSlot; pr
           </tbody>
         </table>
       </div>
-      <section className="grid gap-2">
-        <h2 className="text-lg font-semibold">Not written yet</h2>
-        <ul className="list-disc pl-5">
-          {vsIndex.later.map((link) => (
-            <li key={link.href}><a href={link.href}>{link.label}</a></li>
-          ))}
-        </ul>
+
+      <section className="grid gap-3 border-t border-border/60 pt-6">
+        <h2 className="font-heading text-xl font-semibold text-[var(--sumi)]">Not written yet</h2>
+        <RelatedCards links={vsIndex.later} />
       </section>
-      <section className="grid gap-3">
-        <h2 className="text-lg font-semibold">Questions</h2>
-        {vsIndex.faqs.map((faq) => (
-          <div key={faq.q} className="grid gap-1">
-            <h3 className="font-medium">{faq.q}</h3>
-            <p>{faq.a}</p>
-          </div>
-        ))}
+
+      <section className="grid gap-3 border-t border-border/60 pt-6">
+        <h2 className="font-heading text-xl font-semibold text-[var(--sumi)]">Questions</h2>
+        <FaqList items={vsIndex.faqs} />
       </section>
+
       {!hideCta ? (
         <section {...mark("cta")}>
           <CtaBand />

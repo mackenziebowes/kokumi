@@ -1,46 +1,24 @@
 import type { DocQuestNode, QuickstartObjective } from "../domain/docs-quest";
+import { docsRegistry } from "./docs-facts";
 
-export const docNodes: readonly DocQuestNode[] = [
-  {
-    kind: "quest",
-    step: 1,
-    path: "/docs/quickstart",
-    title: "Quickstart",
-    summary: "Embed /visit.js and optional page metadata",
-    markdownPath: "/docs/quickstart.md",
-  },
-  {
-    kind: "quest",
-    step: 2,
-    path: "/docs/self-hosting",
-    title: "Self-hosting",
-    summary: "Provision D1, secrets, and Cloudflare Worker",
-    markdownPath: "/docs/self-hosting.md",
-  },
-  {
-    kind: "quest",
-    step: 3,
-    path: "/docs/api",
-    title: "API reference",
-    summary: "Scoped Bearer endpoints and idempotent writes",
-    markdownPath: "/docs/api.md",
-  },
-  {
-    kind: "quest",
-    step: 4,
-    path: "/docs/cli",
-    title: "CLI and agent skills",
-    summary: "JSON envelopes, dual skills, and handover",
-    markdownPath: "/docs/cli.md",
-  },
-  {
-    kind: "codex",
-    path: "/docs/data-and-privacy",
-    title: "Data and privacy",
-    summary: "Rotating daily salt, unlinked geo, zero cookies",
-    markdownPath: "/docs/data-and-privacy.md",
-  },
-];
+export const docNodes: readonly DocQuestNode[] = docsRegistry.map((entry) =>
+  entry.kind === "quest"
+    ? {
+        kind: "quest",
+        step: entry.step,
+        path: entry.path,
+        title: entry.title,
+        summary: entry.summary,
+        markdownPath: entry.markdownPath,
+      }
+    : {
+        kind: "codex",
+        path: entry.path,
+        title: entry.title,
+        summary: entry.summary,
+        markdownPath: entry.markdownPath,
+      },
+);
 
 export const quickstartObjectives: readonly QuickstartObjective[] = [
   { id: "add-script", label: "Add /visit.js script tag", sectionAnchor: "#add-the-script", docPath: "/docs/quickstart" },

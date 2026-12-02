@@ -1,7 +1,7 @@
 ---
 import Base from "../../layouts/Base.astro";
 import { CtaBand } from "../../components/cta-band";
-import { Breadcrumbs, RouteLists } from "../../components/route-lists";
+import { InsideHeader } from "../../components/inside-header";
 import { VsIndexPage } from "../../components/vs-index-page";
 import { vsIndex } from "../../content/vs-index";
 import { vsCue } from "../../content/vs-hypotheses";
@@ -14,13 +14,16 @@ if (!route) throw new Error("Missing comparisons route");
 
 <Base title={route.title} path={route.path} indexable={route.indexable} description={vsIndex.description}>
   <article class="mx-auto w-full max-w-5xl px-4 py-10">
-    <Breadcrumbs path={route.path} />
-    <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
+    <InsideHeader
+      path={route.path}
+      title={route.title}
+      lead={vsIndex.description}
+      action={{ href: "/deploy", label: "Deploy free" }}
+    />
     <div class="mt-8">
       <VsIndexPage cue={vsCue.slot} prefix={vsCue.prefix} hideCta />
     </div>
-    <RouteLists path={route.path} />
-    <section {...cueAttrs(vsCue.prefix, vsCue.slot, "cta")}>
+    <section class="mt-10" {...cueAttrs(vsCue.prefix, vsCue.slot, "cta")}>
       <CtaBand currentPath={route.path} />
     </section>
   </article>

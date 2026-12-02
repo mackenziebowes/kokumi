@@ -2,6 +2,18 @@ import type { CodexEntry } from "../domain/reference-codex";
 
 export const cliSetupEntries: readonly CodexEntry[] = [
   {
+    id: "cmd-onboard",
+    code: "SETUP",
+    tone: "human",
+    symbol: "kokumi onboard",
+    trigger: "--site <name> --format json|human",
+    meaning: "Check onboarding stage, wrangler readiness, and next step.",
+    nextMove: "Start here or resume onboarding at any time.",
+    humanCmd: "kokumi onboard --format human",
+    agentDirective: "Run kokumi onboard first to detect current setup stage and next command.",
+    linksTo: [{ id: "cmd-init", label: "init" }, { id: "exit-0", label: "Exit 0 ok" }],
+  },
+  {
     id: "cmd-init",
     code: "SETUP",
     tone: "human",

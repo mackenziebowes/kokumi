@@ -7,6 +7,8 @@ export type FormSpec = {
   feature?: string;
   submit: string;
   note?: string;
+  endpoint?: string;
+  kind?: "contact";
   fields: FormField[];
 };
 
@@ -34,6 +36,8 @@ const forms: Record<string, FormSpec> = {
   "/contact": {
     event: "contact_submit",
     submit: "Send",
+    endpoint: "/api/lead",
+    kind: "contact",
     fields: [
       { name: "email", label: "Email", type: "email" },
       { name: "message", label: "Message", type: "textarea" },

@@ -1,6 +1,6 @@
 //! The page script's reports (/api/hit, /api/engaged, /api/events): a view keyed by IP, how long and how far it was read,
 //! and every component it showed and what was done with each.
-mod cors;
+pub(crate) mod cors;
 mod store;
 
 use crate::types::*;

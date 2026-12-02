@@ -1,10 +1,10 @@
 import type { PageCopy } from "../domain/page-copy";
 import { DocCode } from "./doc-code";
 
-export function PageCopyBlocks({ copy }: { copy: PageCopy }) {
+export function PageCopyBlocks({ copy, hideLead = false }: { copy: PageCopy; hideLead?: boolean }) {
   return (
     <div className="grid gap-8">
-      <p className="text-base leading-7 text-foreground">{copy.lead}</p>
+      {!hideLead ? <p className="text-base leading-7 text-foreground">{copy.lead}</p> : null}
       {copy.sections.map((section) => (
         <section key={section.heading} className="grid gap-4 border-t border-border pt-6">
           <h2 className="font-heading text-xl font-semibold tracking-tight text-foreground">

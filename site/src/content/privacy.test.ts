@@ -34,6 +34,9 @@ test("the privacy page shows the split, not a slogan", () => {
   expect(claimSentence(privacyClaims[0]!)).toBe('"No cookies" is true.');
   expect(claimSentence(privacyClaims[1]!)).toBe('"No raw IP stored by default" is true.');
   expect(claimSentence(privacyClaims[2]!)).toBe('"Banner exemption guaranteed automatically everywhere" is not true.');
+  const serializedRows = JSON.stringify(privacyRows);
+  expect(serializedRows).not.toContain("EU/EEA");
+  expect(serializedRows).not.toContain("country rule");
 });
 
 test("the privacy markdown twin repeats the same split", () => {

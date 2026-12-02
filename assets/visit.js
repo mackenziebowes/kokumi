@@ -6,7 +6,7 @@
     : Math.random().toString(36).slice(2) + Date.now().toString(36);
   const meta = (n) => {
     const el = document.querySelector(`meta[name="kokumi:${n}"]`);
-    return el ? el.getAttribute("content") || "" : "";
+    return el ? (el.getAttribute("content") || "").trim() : "";
   };
   const q = new URLSearchParams(location.search);
   const device = matchMedia("(hover:hover) and (pointer:fine)").matches ? "desktop" : "phone";
@@ -19,9 +19,11 @@
     language: (navigator.language || "").slice(0, 5),
     device,
   };
-  const label = meta("label"), published = meta("published"), title = meta("title");
+  const label = meta("label");
+  const published = meta("publishedAt") || meta("published");
+  const title = meta("title");
   if (label) hit.label = label;
-  if (published) hit.published = published;
+  if (published) hit.publishedAt = published;
   if (title) hit.title = title;
 
   const send = (route, data, beacon) => {

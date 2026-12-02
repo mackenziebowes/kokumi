@@ -2,6 +2,7 @@
 mod auth;
 mod classify;
 mod days;
+mod lead;
 mod limits;
 mod page;
 mod privacy;
@@ -97,6 +98,9 @@ pub async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     }
     if matches!(path.as_str(), "/api/hit" | "/api/engaged" | "/api/events") {
         return page::page_event(req, &env, &path).await;
+    }
+    if path == "/api/lead" {
+        return lead::submit(req, &env).await;
     }
     if let Some(tool) = tool::route_of(&path) {
         return tool::forward(req, &env, &ctx, tool).await;

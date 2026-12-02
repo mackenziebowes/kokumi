@@ -1,12 +1,12 @@
 import type { DocSpec } from "../domain/doc-page";
-import { cliCommandsCodex } from "./codex-cli-commands";
+import { cliCommandCount, cliCommandsCodex } from "./codex-cli-commands";
 import { cliExitsCodex } from "./codex-cli-exits";
 
 export const docsCliPath = "/docs/cli";
 
 export const docsCliSpec: DocSpec = {
   path: docsCliPath,
-  description: "Agent-friendly Rust CLI for Kokumi: 14 commands, JSON envelopes, dual skills, and strict prompt-injection boundaries.",
+  description: `Agent-friendly Rust CLI for Kokumi: ${cliCommandCount} commands, JSON envelopes, dual skills, and strict prompt-injection boundaries.`,
   lead: [
     "The ",
     { text: "kokumi", code: true },

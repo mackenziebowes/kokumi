@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { HORIZON_OUTCOMES, reduceHorizon, type HorizonItem } from "../domain/signal-horizon";
 import { SignalHorizonChart } from "./signal-horizon-chart";
+import { WashiPlateSurface } from "./washi-plate-surface";
 
 export function WashiSignalHorizon({ items }: { items: HorizonItem[] }) {
   const [index, setIndex] = useState(0);
@@ -26,17 +27,16 @@ export function WashiSignalHorizon({ items }: { items: HorizonItem[] }) {
   return (
     <section
       id="signal-horizon"
-      className="surface-washi relative border-b border-[var(--washi-hair)] py-20 lg:py-24"
+      className="surface-washi relative overflow-hidden border-b border-[var(--washi-hair)] py-20 lg:py-24"
       data-surface="washi"
       aria-label="Signal horizon"
     >
       <div className="material-grain-washi" aria-hidden="true" />
-      <div className="meridian-spine z-[2]" aria-hidden="true" />
-      <div className="meridian-ticks z-[2]" aria-hidden="true" />
+      <WashiPlateSurface scene="signal-horizon" attendKey={index} />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4">
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)]">
-          <div className="min-w-0">
+          <div className="min-w-0" data-keep-clear>
             <h2 className="font-heading text-[clamp(2rem,3.4vw,2.9rem)] font-medium leading-[1.06] tracking-[-0.03em] text-[var(--sumi)]">
               Stop shipping into a void.
             </h2>
@@ -76,10 +76,12 @@ export function WashiSignalHorizon({ items }: { items: HorizonItem[] }) {
             </div>
           </div>
 
-          <SignalHorizonChart item={active} />
+          <div className="min-w-0" data-keep-clear>
+            <SignalHorizonChart item={active} />
+          </div>
         </div>
 
-        <div className="mt-14 grid gap-6 border-t border-[var(--washi-hair)] pt-10 md:grid-cols-3">
+        <div className="mt-14 grid gap-6 border-t border-[var(--washi-hair)] pt-10 md:grid-cols-3" data-keep-clear>
           {HORIZON_OUTCOMES.map((out) => (
             <div key={out.title} className="rounded border border-[var(--washi-hair)] bg-[var(--washi-card)]/90 p-5">
               <h3 className="font-heading text-base font-medium text-[var(--sumi)]">{out.title}</h3>

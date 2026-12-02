@@ -1,38 +1,17 @@
-import type { CopyRun, DocSection, DocSpec } from "../domain/doc-page";
+import type { DocSection, DocSpec } from "../domain/doc-page";
 import type { CueSlot } from "../domain/page-hypothesis";
-import { eventAttrs } from "../ports/events";
 import { CtaBand } from "./cta-band";
 import { DocCode } from "./doc-code";
+import { DocRuns } from "./doc-runs";
 import { DocTwinBar } from "./doc-twin-bar";
-import { StatusBadge } from "./status-badge";
-
-function Runs({ runs }: { runs: CopyRun[] }) {
-  return runs.map((run, i) => {
-    if (typeof run === "string") return <span key={i}>{run}</span>;
-    if (run.href) {
-      const attrs = run.href === "/deploy" ? eventAttrs({ name: "deploy_click", label: "Doc deploy link" }) : {};
-      return (
-        <span key={i}>
-          <a href={run.href} className="underline underline-offset-4" {...attrs}>{run.text}</a>
-          {run.feature ? <> <StatusBadge feature={run.feature} /></> : null}
-        </span>
-      );
-    }
-    if (run.code) {
-      return (
-        <code key={i} className="border border-border/70 bg-[var(--washi-card)] px-1.5 py-0.5 font-mono text-[0.88em]">
-          {run.text}
-        </code>
-      );
-    }
-    return <span key={i}>{run.text}</span>;
-  });
-}
+import { FaqList } from "./faq-list";
+import { KeyFactsStrip } from "./key-facts-strip";
+import { RelatedCards } from "./related-cards";
 
 export function DocSectionView({ section, attrs }: { section: DocSection; attrs?: Record<string, string> }) {
   return (
     <section id={section.id} className="grid min-w-0 scroll-mt-28 gap-3 border-t border-border/60 pt-6 first:border-0 first:pt-0 lg:scroll-mt-20" {...(attrs ?? {})}>
-      <h2 className="group flex items-center gap-2 text-xl font-semibold tracking-tight">
+      <h2 className="group flex items-center gap-2 font-heading text-xl font-semibold tracking-tight text-[var(--sumi)]">
         <span>{section.heading}</span>
         <a
           href={`#${section.id}`}
@@ -44,7 +23,7 @@ export function DocSectionView({ section, attrs }: { section: DocSection; attrs?
         </a>
       </h2>
       {section.paragraphs.map((p, i) => (
-        <p key={i} className="leading-7 text-foreground"><Runs runs={p} /></p>
+        <p key={i} className="leading-7 text-foreground"><DocRuns runs={p} /></p>
       ))}
       {section.code ? (
         <DocCode
@@ -88,26 +67,29 @@ export function DocLead({ spec, cueAttrs, hideTwinBar = false }: {
 }) {
   return (
     <section {...(cueAttrs ?? {})} className="grid gap-4">
-      <p className="text-base leading-7 text-muted-foreground"><Runs runs={spec.lead} /></p>
+      <p className="text-base leading-7 text-muted-foreground"><DocRuns runs={spec.lead} /></p>
       {hideTwinBar ? null : <DocTwinBar path={spec.path} />}
     </section>
   );
 }
 
-export function DocTail({ related, ctaAttrs }: {
+export function DocTail({ related, faqs, ctaAttrs }: {
   related: DocSpec["related"];
+  faqs?: DocSpec["faqs"];
   ctaAttrs?: Record<string, string>;
 }) {
   return (
     <>
+      {faqs?.length ? (
+        <section className="grid gap-3 border-t border-border/60 pt-6">
+          <h2 className="font-heading text-xl font-semibold tracking-tight text-[var(--sumi)]">Questions</h2>
+          <FaqList items={faqs} />
+        </section>
+      ) : null}
       {related.length ? (
-        <section className="grid gap-2">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Related</h2>
-          <ul className="grid gap-1 text-sm">
-            {related.map((r) => (
-              <li key={r.href}><a href={r.href} className="underline underline-offset-4">{r.label}</a></li>
-            ))}
-          </ul>
+        <section className="grid gap-3 border-t border-border/60 pt-6">
+          <h2 className="font-heading text-xl font-semibold tracking-tight text-[var(--sumi)]">Related</h2>
+          <RelatedCards links={related} />
         </section>
       ) : null}
       <section {...(ctaAttrs ?? {})}>
@@ -129,10 +111,11 @@ export function DocPage({
   return (
     <div className="grid min-w-0 gap-8">
       <DocLead spec={spec} cueAttrs={cue("hero")} hideTwinBar={hideTwinBar} />
+      <KeyFactsStrip facts={spec.keyFacts} />
       {spec.sections.map((section, idx) => (
         <DocSectionView key={section.id} section={section} attrs={idx === 0 ? cue("proof") : {}} />
       ))}
-      <DocTail related={spec.related} ctaAttrs={cue("cta")} />
+      <DocTail related={spec.related} faqs={spec.faqs} ctaAttrs={cue("cta")} />
     </div>
   );
 }

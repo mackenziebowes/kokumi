@@ -18,11 +18,12 @@ CREATE TABLE IF NOT EXISTS visits (
   n INTEGER NOT NULL,
   PRIMARY KEY (day, path, ref, referrer_host)
 );
--- Per-view beacon row with daily-rotated visitor key and optional device class.
+-- Per-view beacon row: daily-rotated visitor key, RAW_IP_OPT_IN=false by default, optional device class; city/region live in unlinked geo_hits.
 CREATE TABLE IF NOT EXISTS views (
   view TEXT PRIMARY KEY, day TEXT NOT NULL, at INTEGER NOT NULL, path TEXT NOT NULL,
   ref TEXT NOT NULL, referrer_host TEXT NOT NULL, screen TEXT NOT NULL, language TEXT NOT NULL,
-  ip TEXT, visitor TEXT, country TEXT NOT NULL, region TEXT, city TEXT, asn INTEGER, network TEXT,
+  ip TEXT, -- NULL by default; populated only when RAW_IP_OPT_IN=true
+  visitor TEXT, country TEXT NOT NULL,
   visible_ms INTEGER NOT NULL DEFAULT 0, deepest_scroll INTEGER NOT NULL DEFAULT 0,
   device TEXT CHECK (device IS NULL OR device IN ('phone', 'desktop'))
 );
@@ -101,3 +102,12 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
   created_at INTEGER NOT NULL,
   response_json TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS leads (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('contact')),
+  email TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  created_at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS leads_created_at ON leads (created_at DESC);

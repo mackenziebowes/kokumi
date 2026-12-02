@@ -40,15 +40,15 @@ pub(super) async fn store_page_event(db: &D1Database, e: &PageEvent, v: &Visitor
             let ip = v.raw_ip.as_deref().map(s).unwrap_or_else(|| null.clone());
             let key = v.key.as_deref().map(s).unwrap_or_else(|| null.clone());
             let country = s(&v.geo.country);
-            let row = [s(view), s(&today()), at, s(path), s(ref_tag), s(referrer_host), s(screen), s(language), ip, key, country, null.clone(), null.clone(), null.clone(), null];
+            let row = [s(view), s(&today()), at, s(path), s(ref_tag), s(referrer_host), s(screen), s(language), ip, key, country];
             let mut with_device = row.to_vec();
-            with_device.push(device.map(|d| s(d.name())).unwrap_or(JsValue::NULL));
-            let stored = db.prepare("INSERT OR IGNORE INTO views (view, day, at, path, ref, referrer_host, screen, language, ip, visitor, country, region, city, asn, network, device) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15,?16)")
+            with_device.push(device.map(|d| s(d.name())).unwrap_or(null));
+            let stored = db.prepare("INSERT OR IGNORE INTO views (view, day, at, path, ref, referrer_host, screen, language, ip, visitor, country, device) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)")
                 .bind(&with_device)?.run().await;
             if let Err(e) = stored {
                 // A database not yet given migrations/2026-11-28-views-device.sql has no device column: keep the view without its class.
                 console_error!("kokumi: view stored without its device class ({e}); run migrations/2026-11-28-views-device.sql on this database");
-                db.prepare("INSERT OR IGNORE INTO views (view, day, at, path, ref, referrer_host, screen, language, ip, visitor, country, region, city, asn, network) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12,?13,?14,?15)")
+                db.prepare("INSERT OR IGNORE INTO views (view, day, at, path, ref, referrer_host, screen, language, ip, visitor, country) VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)")
                     .bind(&row)?.run().await?;
             }
         }

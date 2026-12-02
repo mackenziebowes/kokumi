@@ -85,7 +85,15 @@ export const quickstartSections: CopySection[] = [
     expectedSignal: { code: "HTTP 204", proof: "Named post record stored alongside view" },
     paragraphs: [
       [
-        "The page may pass a label, a title, and a publish time on that same ",
+        "The page may pass a label, a title, and a publish time via ",
+        { text: '<meta name="kokumi:label">', code: true },
+        ", ",
+        { text: '<meta name="kokumi:publishedAt">', code: true },
+        ", and ",
+        { text: '<meta name="kokumi:title">', code: true },
+        " tags read by ",
+        { text: "visit.js", code: true },
+        " onto that same ",
         { text: "/api/hit", code: true },
         " body.",
       ],
@@ -102,7 +110,7 @@ export const quickstartSections: CopySection[] = [
       ],
       ["The view, the dwell, and the scroll are recorded either way. The named record is a separate row."],
       [
-        "Day 1, day 7, and day 30 against your own median are in progress. ",
+        "Day 1, day 7, and day 30 against your own median are scored in the CLI and dashboard. ",
         { href: "/features/post-scorecard", text: "Post scorecard", feature: "post-scorecard" },
         ".",
       ],

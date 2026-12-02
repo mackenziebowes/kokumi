@@ -4,7 +4,7 @@ import { plugFeatures } from "./features-plug";
 const repo = "https://github.com/mackenziebowes/kokumi";
 
 const postNote =
-  "The page script sends an optional label (post, product, or offer), title, and publish time. Kokumi stores that as its own record and joins day 1, 7, and 30 onto existing path counts. A page that sends nothing stays a page. PR #3.";
+  "The page script sends an optional label (post, product, or offer), title, and publish time. Kokumi stores that as its own record and joins day 1, 7, and 30 onto existing path counts. A page that sends nothing stays a page.";
 
 export const features: Feature[] = [
   feature("edge-analytics", "People vs agents at the edge", "Every page, .md twin and llms.txt request counted at Cloudflare's edge, split into people, verified agents, claimed agents, unconfirmed browsers.", "live", "Slice 1 counts. classify.rs.", "see", "launch", "/features/edge-analytics"),
@@ -12,7 +12,7 @@ export const features: Feature[] = [
   feature("dashboard", "Dashboard", "One screen per site: people today vs usual, top pages, sources, agents.", "live", "Self-hosted Cloudflare Worker in dashboard/: counts, posts, health, privacy, proof export, and CLI parity.", "see", "launch", "/features/dashboard", `${repo}/pull/1`),
   feature("reading", "Read time and scroll", "How long each page was in view and how far people scrolled.", "partial", "Stored on raw view rows. No per-page summary route yet.", "see", "2", "/features/reading"),
   feature("journeys", "Page to page clicks and tool use", "Which internal links people follow and which on-site tools they use.", "live", "/internal, /links and /tools routes.", "know", "2", "/features/journeys"),
-  feature("post-scorecard", "Post scorecard", "Each post's day 1, 7 and 30 against your own median.", "building", postNote, "know", "launch", "/features/post-scorecard", `${repo}/pull/3`),
+  feature("post-scorecard", "Post scorecard", "Each post's day 1, 7 and 30 against your own median.", "live", postNote, "know", "launch", "/features/post-scorecard"),
   feature("campaign-links", "Campaign links", "Full UTM fields plus tagged short links on your own domain (/go/x/slug).", "partial", "Only ?ref= or utm_source is kept today, as one tag.", "know", "launch", "/features/campaign-links"),
   feature("goals", "Goals", "Mark a form sent, a page reached or a tool used as a goal, with its source.", "live", "POST and GET /api/v1/goals with idempotency keys and kokumi goal add.", "know", "launch", "/features/goals"),
   feature("digest", "What moved digest", "An email or Slack note sent only when something changed vs your usual.", "planned", "Only an outside routine today, not in Kokumi.", "know", "launch", "/features/digest"),

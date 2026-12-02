@@ -1,8 +1,9 @@
 ---
-import { FeatureLead } from "./feature-lead";
+import { InsideHeader } from "./inside-header";
+import { KeyFactsStrip } from "./key-facts-strip";
 import { PageCopyBlocks } from "./page-copy-blocks";
 import { RegistryBlocks } from "./registry-blocks";
-import { Breadcrumbs, RouteLists } from "./route-lists";
+import { RouteLists } from "./route-lists";
 import { CtaBand } from "./cta-band";
 import { ShellForm } from "./shell-form";
 import { featureByKey } from "../content/features";
@@ -31,26 +32,35 @@ const phaseNote: Record<Phase, string> = {
 const stubNote = stubFeature?.statusNote ?? phaseNote[route.phase];
 ---
 
-<article class="mx-auto w-full max-w-3xl px-4 py-10">
-  <Breadcrumbs path={route.path} />
-  <h1 class="text-3xl font-semibold tracking-tight">{route.title}</h1>
-  {route.feature && <FeatureLead feature={route.feature} />}
+<article class="mx-auto w-full max-w-5xl px-4 py-10">
+  <InsideHeader
+    path={route.path}
+    title={route.title}
+    feature={route.feature}
+    lead={copy ? copy.lead : stubFeature?.oneLiner}
+    note={stubFeature?.statusNote}
+    prUrl={stubFeature?.prUrl}
+  />
   {route.agent && (
-    <dl class="mt-4 grid gap-2 text-sm">
-      <div><dt class="text-muted-foreground">Operator</dt><dd>{route.agent.operator}</dd></div>
-      <div><dt class="text-muted-foreground">Token</dt><dd>{route.agent.token}</dd></div>
-      <div><dt class="text-muted-foreground">Verifiable</dt><dd>{route.agent.verifiable ? "Yes" : "No"}</dd></div>
-      <div><dt class="text-muted-foreground">Ranges</dt><dd>{route.agent.ranges}</dd></div>
-    </dl>
+    <div class="mt-6">
+      <KeyFactsStrip
+        facts={[
+          { label: "Operator", value: route.agent.operator },
+          { label: "Token", value: route.agent.token },
+          { label: "Verifiable", value: route.agent.verifiable ? "Yes" : "No" },
+          { label: "Ranges", value: route.agent.ranges },
+        ]}
+      />
+    </div>
   )}
-  {route.integrationKind && <p class="mt-4 text-sm">Kind: {route.integrationKind}</p>}
+  {route.integrationKind && <p class="mt-4 text-sm text-[var(--sumi-muted)]">Kind: {route.integrationKind}</p>}
   <div class="mt-8 grid gap-8" data-slot="content">
-    {copy && <PageCopyBlocks copy={copy} />}
+    {copy && <PageCopyBlocks copy={copy} hideLead />}
     <RegistryBlocks path={route.path} />
   </div>
   {route.kind === "stub" && !copy && (
     <section class="mt-8 border border-border bg-[var(--washi-card)] p-5">
-      <h2 class="text-base font-semibold">Where this stands</h2>
+      <h2 class="font-heading text-base font-semibold text-[var(--sumi)]">Where this stands</h2>
       <p class="mt-2 text-sm text-muted-foreground">{stubNote}</p>
       <div class="mt-4 flex flex-wrap gap-4 text-sm font-medium">
         <a href="/demo">Inspect the live demo</a>

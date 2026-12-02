@@ -15,6 +15,7 @@ import { eventAttrs } from "../ports/events";
 import { CtaBand } from "./cta-band";
 import { FaqList } from "./faq-list";
 import { PrivacyStorageTable } from "./privacy-table";
+import { RelatedCards } from "./related-cards";
 import { StatusBadge } from "./status-badge";
 
 export function PrivacyPage() {
@@ -75,13 +76,7 @@ export function PrivacyPage() {
 
       <section className="grid gap-3 border-t border-border/60 pt-6">
         <h2 className="font-heading text-xl font-semibold text-[var(--sumi)]">Related</h2>
-        <ul className="grid gap-2 text-sm sm:grid-cols-2">
-          {related.map((link) => (
-            <li key={link.href}>
-              <a href={link.href} className="underline underline-offset-4">{link.label}</a>
-            </li>
-          ))}
-        </ul>
+        <RelatedCards links={related} />
       </section>
 
       <section className="grid justify-items-start gap-4" {...cueAttrs("cta")}>

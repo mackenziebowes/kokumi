@@ -1,8 +1,9 @@
 import type { PageCopy } from "../../domain/page-copy";
+import { cliCommandCount } from "../codex-cli-commands";
 
 export const solutionsDevelopersPage: PageCopy = {
   path: "/solutions/developers",
-  lead: "MIT-licensed Rust Worker plus Cloudflare D1 on your own account, with a JSON read API, 15 CLI commands, and built-in agent skills. Every request is classified at the edge and every contract is inspectable from your terminal.",
+  lead: `MIT-licensed Rust Worker plus Cloudflare D1 on your own account, with a JSON read API, ${cliCommandCount} CLI commands, and built-in agent skills. Every request is classified at the edge and every contract is inspectable from your terminal.`,
   sections: [
     {
       heading: "Edge Rust, D1 storage, and a clean read API",

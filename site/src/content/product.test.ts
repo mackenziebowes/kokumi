@@ -29,9 +29,9 @@ test("product page keeps every registry status", () => {
     expect(html).toContain(feature.statusNote);
   }
   const scorecard = featureByKey("post-scorecard");
-  expect(scorecard.status).toBe("building");
+  expect(scorecard.status).toBe("live");
+  expect(scorecard.prUrl).toBeUndefined();
   expect(html).toContain("does not learn posts by crawling a sitemap");
-  expect(html).toContain(scorecard.prUrl ?? "");
   expect(html.toLowerCase().includes("pagebook")).toBe(false);
   expect(html.includes("Kokumi sends you a digest")).toBe(false);
   for (const phrase of hidden) expect(html).not.toContain(phrase);

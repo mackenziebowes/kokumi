@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { apiReadCodex } from "../content/codex-api-read";
 import { apiStatusCodex, apiWriteCodex } from "../content/codex-api-write";
-import { cliCommandsCodex } from "../content/codex-cli-commands";
+import { cliCommandCount, cliCommandsCodex } from "../content/codex-cli-commands";
 import { cliExitsCodex } from "../content/codex-cli-exits";
 import { docsApiSpec } from "../content/docs-api";
 import { docsCliSpec } from "../content/docs-cli";
@@ -66,7 +66,8 @@ describe("reference-codex state machine and contracts", () => {
         }
       }
     }
-    expect(cliCommandsCodex.entries.length).toBe(14);
+    expect(cliCommandsCodex.entries.length).toBe(cliCommandCount);
+    expect(cliCommandCount).toBe(15);
     expect(cliExitsCodex.entries.length).toBe(6);
     expect(apiReadCodex.entries.length).toBe(12);
     expect(apiWriteCodex.entries.length).toBe(2);

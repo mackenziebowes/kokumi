@@ -23,7 +23,7 @@ export const privacyRows: PrivacyRow[] = [
   {
     name: "Reader views",
     keeps:
-      "The day, path, referrer host, tag, device class (phone or desktop), short screen/language labels, time in view, scroll depth, and a 12-byte daily UTC rotating SHA-256 visitor key. Outside EU/EEA/UK/CH, ASN may be kept when configured; raw IP is stored only when RAW_IP_OPT_IN=true (false by default).",
+      "The day, path, referrer host, tag, device class (phone or desktop), short screen/language labels, time in view, scroll depth, and a 12-byte daily UTC rotating SHA-256 visitor key. Raw IP is stored only when RAW_IP_OPT_IN=true (false by default).",
     omits:
       "Zero cookies, zero user-agent text, and zero raw IP by default (RAW_IP_OPT_IN=false). The key uses SHA-256(VISITOR_SALT || UTC day || IP || UA) so identifiers expire every UTC midnight without extra cleanup jobs.",
   },
@@ -41,7 +41,7 @@ export const privacyRows: PrivacyRow[] = [
   {
     name: "Tool calls",
     keeps:
-      "When a site uses a Kokumi tool: the day, the time, the tool, the public site name that was typed, the outcome, the verdict, the Turnstile result, who called, the visitor key, and the country. The key follows the same country rule as a reader view.",
+      "When a site uses a Kokumi tool: the day, the time, the tool, the public site name that was typed, the outcome, the verdict, the Turnstile result, who called, the visitor key, and the country.",
     omits: "No IP. The IP is used only to rate-limit the call, and it is not written on the row.",
   },
 ];
