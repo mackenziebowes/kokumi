@@ -1,3 +1,5 @@
+import { cliCommandCount } from "./codex-cli-commands";
+import { docsMachineTwins, docsQuestEntries, privacyInvariants, type MachineTwinPath } from "./docs-facts";
 import { site } from "./site";
 
 export const docsHubPath = "/docs";
@@ -16,7 +18,6 @@ export type TriageCard = {
   href: string;
 };
 
-// Copy is hand-written for now; see notes/site-copy-dry-refactor.md.
 export const triageCards: readonly TriageCard[] = [
   {
     kind: "route",
@@ -39,7 +40,7 @@ export const triageCards: readonly TriageCard[] = [
     id: "privacy-audit",
     title: "Privacy or legal audit",
     constraint: "You need to prove what is stored.",
-    gets: "RAW_IP_OPT_IN=false, the schema, and zero-cookie proof.",
+    gets: `${privacyInvariants.rawIpOptIn.defaultClause}, the schema, and zero-cookie proof.`,
     href: "/docs/data-and-privacy",
   },
   {
@@ -47,7 +48,7 @@ export const triageCards: readonly TriageCard[] = [
     id: "terminal-agent",
     title: "Terminal or agent setup",
     constraint: "You drive Kokumi from a shell or an agent.",
-    gets: "15 CLI commands, {\"untrusted\": \"...\"} envelopes, and the 403 handover gate.",
+    gets: `${cliCommandCount} CLI commands, {"untrusted": "..."} envelopes, and the 403 handover gate.`,
     href: "/docs/cli",
   },
 ];
@@ -61,12 +62,14 @@ export type OnboardingStep = {
   doneGate: string;
 };
 
-export const onboardingTrack: readonly OnboardingStep[] = [
-  { kind: "quest", step: 1, title: "Quickstart", href: "/docs/quickstart", summary: "Paste one script tag. It records the view, the dwell, and the scroll.", doneGate: "kokumi verify --path /" },
-  { kind: "quest", step: 2, title: "Self-hosting", href: "/docs/self-hosting", summary: "Create D1, set two secrets, and deploy the Worker.", doneGate: "kokumi health" },
-  { kind: "quest", step: 3, title: "API reference", href: "/docs/api", summary: "Read counts with a scoped Bearer token. Writes are idempotent.", doneGate: "GET /api/v1/counts -> 200" },
-  { kind: "quest", step: 4, title: "CLI and agent skills", href: "/docs/cli", summary: "JSON envelopes, two agent skills, and a handover exit.", doneGate: "kokumi describe --format onboarding-skill" },
-];
+export const onboardingTrack: readonly OnboardingStep[] = docsQuestEntries.map((entry) => ({
+  kind: entry.kind,
+  step: entry.step,
+  title: entry.title,
+  href: entry.path,
+  summary: entry.summary,
+  doneGate: entry.doneGate.command,
+}));
 
 export type AuditCard =
   | { kind: "privacy"; title: string; href: string; facts: readonly string[] }
@@ -77,7 +80,11 @@ export const auditCards: readonly AuditCard[] = [
     kind: "privacy",
     title: "Data and privacy",
     href: "/docs/data-and-privacy",
-    facts: ["RAW_IP_OPT_IN=false by default", "24-hex visitor keys from a daily UTC SHA-256 salt", "geo_hits rows are not linked to visitors"],
+    facts: [
+      privacyInvariants.rawIpOptIn.fact,
+      privacyInvariants.dailySalt.fact,
+      privacyInvariants.unlinkedGeo.fact,
+    ],
   },
   {
     kind: "source",
@@ -97,17 +104,9 @@ export const codexJumps: readonly CodexJump[] = [
   { kind: "hash", href: "/docs/api#status-409", label: "Idempotency-Key conflict" },
 ];
 
-export const machineLinks: readonly string[] = [
-  "/llms.txt",
-  "/docs.md",
-  "/docs/quickstart.md",
-  "/docs/self-hosting.md",
-  "/docs/api.md",
-  "/docs/cli.md",
-  "/docs/data-and-privacy.md",
-];
+export const machineLinks: readonly MachineTwinPath[] = docsMachineTwins;
 
-export const onboardingSkillCommand = "kokumi describe --format onboarding-skill";
+export { onboardingSkillCommand } from "./docs-facts";
 
 export const boundaryNote =
   "Two tiers. A Cloudflare-proxied Worker gets edge AI verification, .md counting, and beacons. An external CMS using visit.js over CORS gets human engagement and goals only.";

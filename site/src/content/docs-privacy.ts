@@ -1,4 +1,5 @@
 import type { DocSpec } from "../domain/doc-page";
+import { privacyInvariants } from "./docs-facts";
 import { privacyRows } from "./privacy-rows";
 
 export const docsPrivacyPath = "/docs/data-and-privacy";
@@ -22,18 +23,18 @@ export const docsPrivacySpec: DocSpec = {
           "1. ",
           { text: "Daily-rotating salt", code: true },
           ": visitor keys use ",
-          { text: "SHA-256(VISITOR_SALT || day || ip || ua)", code: true },
-          " (truncated to 12 bytes) so keys expire automatically at midnight UTC without extra state.",
+          { text: privacyInvariants.dailySalt.formula, code: true },
+          ` (truncated to ${privacyInvariants.dailySalt.bytes} bytes / ${privacyInvariants.dailySalt.hexChars} hex) so keys expire automatically at midnight UTC without extra state.`,
         ],
         [
           "2. ",
           { text: "Unlinked geo counts", code: true },
           ": country, region, and city are aggregated into ",
-          { text: "geo_hits (day, country, region, city, n)", code: true },
+          { text: privacyInvariants.unlinkedGeo.columns, code: true },
           " rather than joined onto individual ",
-          { text: "views", code: true },
+          { text: privacyInvariants.unlinkedGeo.linkedTable, code: true },
           " rows, with ",
-          { text: "RAW_IP_OPT_IN", code: true },
+          { text: privacyInvariants.rawIpOptIn.envVar, code: true },
           " off by default.",
         ],
       ],

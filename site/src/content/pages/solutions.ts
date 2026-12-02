@@ -1,4 +1,5 @@
 import type { PageCopy } from "../../domain/page-copy";
+import { cliCommandCount } from "../codex-cli-commands";
 
 export const solutionsPage: PageCopy = {
   path: "/solutions",
@@ -10,7 +11,7 @@ export const solutionsPage: PageCopy = {
       bullets: [
         "Writers and indie builders (/solutions/writers): see which pages moved and track goals without a cookie banner.",
         "Publishers (/solutions/publishers): count verified AI crawlers on HTML, .md, and llms.txt at the edge.",
-        "Developers (/solutions/developers): query /api/v1, run 15 CLI commands, and hand your assistant a read-only token.",
+        `Developers (/solutions/developers): query /api/v1, run ${cliCommandCount} CLI commands, and hand your assistant a read-only token.`,
       ],
       code: {
         lang: "sh",

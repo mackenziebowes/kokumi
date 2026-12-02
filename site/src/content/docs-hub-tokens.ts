@@ -7,8 +7,9 @@ import { GET as selfHosting } from "../pages/docs/self-hosting.md.ts";
 import { GET as api } from "../pages/docs/api.md.ts";
 import { GET as cli } from "../pages/docs/cli.md.ts";
 import { GET as privacy } from "../pages/docs/data-and-privacy.md.ts";
+import type { MachineTwinPath } from "./docs-facts";
 
-const handlers: Record<string, APIRoute> = {
+const handlers: Record<MachineTwinPath, APIRoute> = {
   "/llms.txt": llms,
   "/docs.md": hub,
   "/docs/quickstart.md": quickstart,

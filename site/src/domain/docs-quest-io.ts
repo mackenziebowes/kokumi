@@ -1,3 +1,4 @@
+import { docsQuestTwins } from "../content/docs-facts";
 import { quickstartObjectives } from "../content/docs-quest-data";
 import { initialQuestState, type ObjectiveStatus, type QuestState } from "./docs-quest";
 
@@ -31,7 +32,7 @@ export function serializeQuestState(state: QuestState): string {
 export function buildAgentHandoff(state: QuestState, origin = "https://kokumi.dev"): string {
   const clean = origin.replace(/\/$/, "");
   const remaining = quickstartObjectives.filter((o) => state.objectives[o.id].kind !== "confirmed");
-  const docs = ["/docs/quickstart.md", "/docs/self-hosting.md", "/docs/api.md", "/docs/cli.md"].map((d) => `${clean}${d}`);
+  const docs = docsQuestTwins.map((d) => `${clean}${d}`);
   if (!remaining.length) {
     return `All Kokumi quickstart objectives are confirmed. Run \`kokumi health\` to verify.\nDocs: ${docs.join(" ")}`;
   }
