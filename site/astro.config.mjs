@@ -17,5 +17,10 @@ export default defineConfig({
     resolve: {
       alias: { "@": path.resolve(src) },
     },
+    server: {
+      fs: {
+        allow: [path.resolve(src, ".."), "/home/mpb/dev/products/mbsi/material-engine"],
+      },
+    },
   },
 });

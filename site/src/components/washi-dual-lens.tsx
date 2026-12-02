@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 import { reduceDualLens, type DualLensData, type DualLensTab } from "../domain/dual-lens";
 import { eventAttrs, type GoalEvent } from "../ports/events";
 import { DualLensPanels } from "./dual-lens-panels";
-import { WashiLegend, WashiSurveyBackdrop } from "./washi-backdrop";
-import { WashiInkCanvas } from "./washi-ink-canvas";
+import { WashiLegend } from "./washi-backdrop";
+import { WashiPlateSurface } from "./washi-plate-surface";
 
 export interface WashiDualLensProps {
   title: string;
@@ -35,21 +35,18 @@ export function WashiDualLens(props: WashiDualLensProps) {
   return (
     <section
       id="dual-lens"
-      className="surface-washi relative border-b border-[var(--washi-hair)] py-20 lg:py-24"
+      className="surface-washi relative overflow-hidden border-b border-[var(--washi-hair)] py-20 lg:py-24"
       data-surface="washi"
       aria-label="Dual-lens telemetry"
     >
       <div className="material-grain-washi" aria-hidden="true" />
-      <WashiInkCanvas />
-      <div className="meridian-spine z-[2]" aria-hidden="true" />
-      <div className="meridian-ticks z-[2]" aria-hidden="true" />
-      <WashiSurveyBackdrop />
+      <WashiPlateSurface scene="dual-lens" attendKey={tab} />
 
       <div
         className="relative z-10 mx-auto grid max-w-6xl items-start gap-12 px-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]"
         {...props.proofCue}
       >
-        <div>
+        <div data-keep-clear>
           <h2 className="font-heading text-[clamp(2rem,3.4vw,2.9rem)] font-medium leading-[1.06] tracking-[-0.03em] text-[var(--sumi)]">
             {props.title}
           </h2>
@@ -63,7 +60,7 @@ export function WashiDualLens(props: WashiDualLensProps) {
           </div>
         </div>
 
-        <div className="overflow-hidden border border-[var(--washi-hair)] bg-[var(--washi-card)]">
+        <div className="overflow-hidden border border-[var(--washi-hair)] bg-[var(--washi-card)]" data-keep-clear>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--washi-hair)] bg-[var(--washi)]/75 px-4 py-3">
             <div
               className="inline-flex border border-[var(--washi-hair)] bg-black/5 p-0.5"
