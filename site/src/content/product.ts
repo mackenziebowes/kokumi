@@ -16,7 +16,7 @@ export const productLead = [
 
 export const groupIntro: Record<FeatureGroup, string> = {
   see: "What reached the site: people, agents, and requests a page script never sees.",
-  know: "Whether a post, a link, or an action on the site amounted to anything. The post scorecard is in progress, and it does not learn posts by crawling a sitemap.",
+  know: "Whether a post, a link, or an action on the site amounted to anything. Post scorecard is live, and it does not learn posts by crawling a sitemap.",
   "plug-in": "How you read the rows, and how a site is run. Use only what the badge marks Live.",
 };
 

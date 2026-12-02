@@ -63,16 +63,19 @@ test("pages render registry status, sources, one cue, and no hypothesis", () => 
   for (const page of html) {
     expect(page.match(/data-cue="[^"]+"/g)).toHaveLength(1);
     expect(page).toContain(`Checked ${checkedOn}`);
+    expect(page).toContain("data-status=\"live\"");
     expect(page).toContain("data-status=\"planned\"");
+    expect(page).toContain(statusLabel.live);
     expect(page).toContain(statusLabel.planned);
-    expect(page).toContain(statusLabel.building);
     expect(page).toContain(statusLabel.deciding);
     expect(page).toContain("Enforced in src/privacy.rs; verified via GET /api/v1/privacy.");
     for (const phrase of hidden) expect(page).not.toContain(phrase);
     for (const phrase of banned) expect(page).not.toContain(phrase);
   }
   for (const text of markdown) {
-    expect(text).toContain(`Kokumi (${statusLabel.building})`);
+    expect(text).toContain(`Kokumi (${statusLabel.live}): Each post's day 1, 7 and 30 against your own median.`);
+    expect(text).toContain(`Kokumi (${statusLabel.planned})`);
+    expect(text).toContain(`Kokumi (${statusLabel.deciding})`);
     expect(text).toContain(checkedOn);
     for (const phrase of hidden) expect(text).not.toContain(phrase);
     for (const phrase of banned) expect(text).not.toContain(phrase);

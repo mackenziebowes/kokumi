@@ -25,7 +25,8 @@ test("quickstart is a script tag plus an optional page record", () => {
   expect(text).toContain("publishedAt");
   expect(text).toContain("Kokumi stores that as its own record");
   expect(text).toContain("A page that sends nothing stays a page.");
-  expect(text).toContain("in progress");
+  expect(text).toContain("kokumi:publishedAt");
+  expect(text).toContain("scored in the CLI and dashboard");
   expect(text).toContain("planned");
   const lower = text.toLowerCase();
   expect(lower.includes("sitemap")).toBe(false);

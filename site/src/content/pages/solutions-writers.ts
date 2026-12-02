@@ -22,7 +22,7 @@ export const solutionsWritersPage: PageCopy = {
       body: "Mark a newsletter form, offer page, or on-site tool as a goal with its referring source. You can also see which internal links readers follow between posts via /api/v1/internal and /api/v1/links.",
       bullets: [
         "Goals are live via POST /api/v1/goals and kokumi goal add.",
-        "Post scorecard (Day 1, 7, and 30 against your median) is in progress in PR #3 and uses optional page metadata rather than crawling a sitemap.",
+        'Post scorecard (Day 1, 7, and 30 against your median) is live via optional page metadata (<meta name="kokumi:label"> / <meta name="kokumi:publishedAt">) rather than crawling a sitemap.',
         "Read time and scroll depth are stored on raw view rows; per-page summary routes are not shipped yet.",
       ],
       code: {

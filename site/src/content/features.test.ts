@@ -10,8 +10,8 @@ test("feature keys are unique and statuses are known", () => {
 
 test("post scorecard records a page label, not a crawl", () => {
   const feature = featureByKey("post-scorecard");
-  expect(feature.status).toBe("building");
-  expect(feature.prUrl).toBe("https://github.com/mackenziebowes/kokumi/pull/3");
+  expect(feature.status).toBe("live");
+  expect(feature.prUrl).toBeUndefined();
   expect(feature.statusNote).toContain("optional label (post, product, or offer)");
   expect(feature.statusNote).toContain("A page that sends nothing stays a page.");
   expect(feature.statusNote.toLowerCase().includes("pagebook")).toBe(false);
