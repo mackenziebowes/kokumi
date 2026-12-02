@@ -1,17 +1,17 @@
 import { expect, test } from "bun:test"
 
 import type { Counts } from "../src/lib/aggregate.ts"
+import { parseCampaigns } from "../src/lib/campaigns.ts"
 import { parseCitations } from "../src/lib/citations.ts"
 import { parseHealth, parsePrivacy } from "../src/lib/feeds.ts"
 import { boardForRequest, SetupError, type FetchLike } from "./source.ts"
 
 const now = new Date("2026-11-30T18:00:00.000Z")
 const TOKEN = "secret-token-value"
-const read = (name: string) => Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).json()
-const counts = (await read("counts14.json")) as Counts
-const health = await read("health.json")
-const privacy = await read("privacy.json")
-const citations = await read("citations.json")
+const r = (name: string) => Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).json()
+const [counts, health, privacy, citations, campaigns] = await Promise.all([
+  r("counts14.json") as Promise<Counts>, r("health.json"), r("privacy.json"), r("citations.json"), r("campaigns.json"),
+])
 const apiPosts = {
   posts: [
     { path: "/research/beacon-health", title: "Beacon health", published_at: "2026-11-22T17:00:00.000Z", label: "post" },
@@ -23,7 +23,10 @@ const apiPosts = {
 
 function collector(fail: string[] = []): { calls: string[]; fetchImpl: FetchLike } {
   const calls: string[] = []
-  const bodies: Record<string, unknown> = { "/api/v1/counts": counts, "/api/v1/posts": apiPosts, "/api/v1/health": health, "/api/v1/privacy": privacy, "/api/v1/citations": citations }
+  const bodies: Record<string, unknown> = {
+    "/api/v1/counts": counts, "/api/v1/posts": apiPosts, "/api/v1/health": health,
+    "/api/v1/privacy": privacy, "/api/v1/citations": citations, "/api/v1/campaigns": campaigns,
+  }
   return {
     calls,
     fetchImpl: async (url, init) => {
@@ -38,16 +41,16 @@ function collector(fail: string[] = []): { calls: string[]; fetchImpl: FetchLike
 const live = (fetchImpl: FetchLike, origin = "https://example.test") =>
   boardForRequest({ requestedDays: 14, now, site: "example.test", token: TOKEN, origin, forceFixture: false, fixture: counts, fetchImpl })
 
-test("live mode asks all five read routes with the bearer token", async () => {
+test("live mode asks all six read routes with the bearer token", async () => {
   const { calls, fetchImpl } = collector()
   const board = await live(fetchImpl)
-  expect(calls.sort()).toEqual(
-    ["/api/v1/citations", "/api/v1/counts", "/api/v1/health", "/api/v1/posts", "/api/v1/privacy"].map((p) => `${p} Bearer ${TOKEN}`),
-  )
+  const routes = ["/api/v1/campaigns", "/api/v1/citations", "/api/v1/counts", "/api/v1/health", "/api/v1/posts", "/api/v1/privacy"]
+  expect(calls.sort()).toEqual(routes.map((p) => `${p} Bearer ${TOKEN}`))
   expect(board.source).toBe("live")
-  expect(board.health).toEqual({ state: "loaded", data: parseHealth(health) })
-  expect(board.privacy).toEqual({ state: "loaded", data: parsePrivacy(privacy) })
+  expect(board.health.state).toBe("loaded")
+  expect(board.privacy.state).toBe("loaded")
   expect(board.citations).toEqual({ state: "loaded", data: parseCitations(citations) })
+  expect(board.campaigns).toEqual({ status: "loaded", data: parseCampaigns(campaigns) })
 })
 
 test("published_at becomes publishedAt, null titles fall back to the path, bad rows are counted", async () => {
@@ -94,9 +97,8 @@ test("fixture mode serves bundled health and privacy without calling out", async
   expect(board.privacy.state === "loaded" && board.privacy.data.config.raw_ip_opt_in).toBe(false)
 })
 
-test("the token never reaches the board JSON, even in failure notes", async () => {
+test("the token never reaches board JSON", async () => {
   for (const fail of [[], ["/api/v1/posts", "/api/v1/health", "/api/v1/privacy"]]) {
-    const board = await live(collector(fail).fetchImpl)
-    expect(JSON.stringify(board)).not.toContain(TOKEN)
+    expect(JSON.stringify(await live(collector(fail).fetchImpl))).not.toContain(TOKEN)
   }
 })

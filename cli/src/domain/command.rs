@@ -2,8 +2,9 @@ use crate::domain::config::resolve_site;
 use crate::domain::contract::ExitCode;
 use crate::domain::errors::config_err;
 use crate::domain::{
-    handlers as h, handlers_citations as hc, handlers_deploy as hd, handlers_handover as hh,
-    handlers_onboard as ho, handlers_setup as hs, handlers_status as hst, handlers_verify as hv,
+    handlers as h, handlers_campaigns as hcmp, handlers_citations as hc, handlers_deploy as hd,
+    handlers_handover as hh, handlers_link as hl, handlers_onboard as ho, handlers_setup as hs,
+    handlers_status as hst, handlers_verify as hv,
 };
 use crate::domain::parse::CliCommand;
 use crate::ports::{ApiPort, ConfigPort, DeployPort};
@@ -39,6 +40,10 @@ pub fn execute_with_all_ports(cmd: CliCommand, cfg: &dyn ConfigPort, api: &dyn A
         CliCommand::GoalAdd { site, name, kind, target, opts } => return ho::run_goal_add(cfg, api, site.as_deref(), &name, kind, &target, opts, now),
         CliCommand::DigestOn { site, schedule, opts } => return hh::run_digest_on(cfg, site.as_deref(), schedule, opts, now),
         CliCommand::Handover { site, opts } => return hh::run_handover(cfg, api, site.as_deref(), opts, now),
+        CliCommand::Campaigns { site, since, channel, campaign, budget, format } => return hcmp::run_campaigns(cfg, api, site.as_deref(), since, channel, campaign, budget, format, now),
+        CliCommand::LinkAdd { site, link, target, utm_source, utm_medium, utm_campaign, utm_content, utm_term, opts } => return hl::run_link_add(cfg, api, site.as_deref(), &link, &target, [utm_source, utm_medium, utm_campaign, utm_content, utm_term], opts, now),
+        CliCommand::LinkList { site, channel, format } => return hl::run_link_list(cfg, api, site.as_deref(), channel, format),
+        CliCommand::LinkArchive { site, link, opts } => return hl::run_link_archive(cfg, api, site.as_deref(), &link, opts, now),
         CliCommand::Health { ref site } | CliCommand::Moved { ref site, .. } | CliCommand::Post { ref site, .. } | CliCommand::Agents { ref site, .. } | CliCommand::Citations { ref site, .. } | CliCommand::Privacy { ref site, .. } => site.as_deref(),
         _ => return execute(cmd),
     };

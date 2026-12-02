@@ -16,9 +16,7 @@ pub fn post_json<B: Serialize>(base_url: &str, path: &str, bearer: Option<&str>,
     let url = format!("{}{path}", base_url.trim().trim_end_matches('/'));
     let payload = serde_json::to_string(body).map_err(|e| ApiError::Decode(e.to_string()))?;
 
-    // Headers go through `-H @file`, not `-K -`: config-from-stdin and `--data-binary @-`
-    // cannot share one stdin, so the payload would be read as curl config options.
-    // The file holds the bearer token, so it is mode 600 and removed before returning.
+    // Use `-H @file` instead of `-K -` so stdin stays free for `--data-binary @-`.
     let mut headers = vec![("Content-Type".into(), "application/json".into())];
     if let Some(tok) = bearer { headers.push(("Authorization".into(), format!("Bearer {tok}"))); }
     if let Some(k) = idem_key { headers.push(("Idempotency-Key".into(), k.into())); }
@@ -45,7 +43,7 @@ pub fn post_json<B: Serialize>(base_url: &str, path: &str, bearer: Option<&str>,
     result
 }
 
-fn parse_write_resp(status: u16, body: &str) -> Result<serde_json::Value, ApiError> {
+pub(super) fn parse_write_resp(status: u16, body: &str) -> Result<serde_json::Value, ApiError> {
     match status {
         401 => Err(ApiError::Unauthorized),
         403 => Err(ApiError::ForbiddenScope),

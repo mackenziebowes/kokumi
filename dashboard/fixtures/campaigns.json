@@ -1,0 +1,94 @@
+{
+  "from": "2026-11-17",
+  "to": "2026-11-30",
+  "days": 14,
+  "truncated": false,
+  "links": [
+    {
+      "channel": "x",
+      "slug": "launch",
+      "target_path": "/posts/launch",
+      "utm_source": "x",
+      "utm_medium": "social",
+      "utm_campaign": "dec-launch",
+      "utm_content": "thread-1",
+      "utm_term": "",
+      "status": "active",
+      "created_at": 1796000000000
+    },
+    {
+      "channel": "ig",
+      "slug": "offer",
+      "target_path": "/offers/audit",
+      "utm_source": "instagram",
+      "utm_medium": "social",
+      "utm_campaign": "dec-offer",
+      "utm_content": "story-cta",
+      "utm_term": "",
+      "status": "active",
+      "created_at": 1796010000000
+    },
+    {
+      "channel": "nl",
+      "slug": "dec-1",
+      "target_path": "/posts/launch",
+      "utm_source": "newsletter",
+      "utm_medium": "email",
+      "utm_campaign": "weekly-12",
+      "utm_content": "hero-btn",
+      "utm_term": "",
+      "status": "archived",
+      "created_at": 1795900000000
+    }
+  ],
+  "campaigns": [
+    {
+      "link_key": "x/launch",
+      "path": "/posts/launch",
+      "utm_source": "x",
+      "utm_medium": "social",
+      "utm_campaign": "dec-launch",
+      "utm_content": "thread-1",
+      "edge_clicks": 42,
+      "preview_bots": 9,
+      "beacon_visits": 38,
+      "landing_rate": 0.9048
+    },
+    {
+      "link_key": "ig/offer",
+      "path": "/offers/audit",
+      "utm_source": "instagram",
+      "utm_medium": "social",
+      "utm_campaign": "dec-offer",
+      "utm_content": "story-cta",
+      "edge_clicks": 42,
+      "preview_bots": 3,
+      "beacon_visits": 19,
+      "landing_rate": 0.4524
+    },
+    {
+      "link_key": "",
+      "path": "/posts/launch",
+      "utm_source": "hackernews",
+      "utm_medium": "referral",
+      "utm_campaign": "show-hn",
+      "utm_content": "top-comment",
+      "edge_clicks": 0,
+      "preview_bots": 0,
+      "beacon_visits": 27,
+      "landing_rate": null
+    },
+    {
+      "link_key": "nl/dec-1",
+      "path": "/posts/launch",
+      "utm_source": "newsletter",
+      "utm_medium": "email",
+      "utm_campaign": "weekly-12",
+      "utm_content": "hero-btn",
+      "edge_clicks": 18,
+      "preview_bots": 2,
+      "beacon_visits": 16,
+      "landing_rate": 0.8889
+    }
+  ]
+}

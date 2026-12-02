@@ -1,6 +1,6 @@
 use crate::domain::registry::DescribePayload;
 
-const READ_COMMANDS: &[&str] = &["describe", "health", "moved", "post", "agents", "privacy"];
+const READ_COMMANDS: &[&str] = &["describe", "health", "moved", "post", "agents", "citations", "campaigns", "privacy"];
 
 /// Render the high-trust Markdown onboarding runbook for AI agents and technical founders.
 pub fn render_onboarding_skill(spec: &DescribePayload) -> String {

@@ -29,6 +29,18 @@ export const apiWriteCodex: CodexGroup = {
       agentDirective: "Batch to <=500 rows per POST and store a distinct Idempotency-Key per chunk.",
       linksTo: [{ id: "status-403", label: "HTTP 403" }, { id: "status-409", label: "HTTP 409" }],
     },
+    {
+      id: "api-write-campaigns",
+      code: "POST",
+      tone: "claimed",
+      symbol: "/api/v1/campaigns",
+      trigger: "{ channel, slug, target_path, utm_*, status }",
+      meaning: "Upsert or archive a /go/<channel>/<slug> link.",
+      nextMove: "Pass Idempotency-Key; bad targets return 400.",
+      humanCmd: "curl -sS -X POST -H \"Authorization: Bearer $WRITE_TOKEN\" -H \"Idempotency-Key: k1\" -d '{\"channel\":\"x\",\"slug\":\"launch\",\"target_path\":\"/p\"}' https://example.com/api/v1/campaigns",
+      agentDirective: "Validate target_path before calling POST.",
+      linksTo: [{ id: "status-403", label: "HTTP 403" }, { id: "status-409", label: "HTTP 409" }],
+    },
   ],
 };
 

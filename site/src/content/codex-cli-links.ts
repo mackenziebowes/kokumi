@@ -1,0 +1,40 @@
+import type { CodexEntry } from "../domain/reference-codex";
+
+export const cliLinkEntries: readonly CodexEntry[] = [
+  {
+    id: "cmd-link-add",
+    code: "WRITE",
+    tone: "claimed",
+    symbol: "kokumi link add",
+    trigger: "<channel>/<slug> --target <path> [--utm-*] [--dry-run]",
+    meaning: "Create or update a first-party /go/<channel>/<slug> campaign link.",
+    nextMove: "Run --dry-run first and verify target_path.",
+    humanCmd: "kokumi link add x/launch --target /posts/launch --dry-run",
+    agentDirective: "Preview with --dry-run and pass --idempotency-key before minting live links.",
+    linksTo: [{ id: "cmd-link-list", label: "link list" }, { id: "exit-4", label: "Exit 4 auth" }],
+  },
+  {
+    id: "cmd-link-list",
+    code: "READ",
+    tone: "verified",
+    symbol: "kokumi link list",
+    trigger: "[--channel <ch>] [--format json|markdown]",
+    meaning: "List registered active and archived /go/<channel>/<slug> links.",
+    nextMove: "Check slugs before minting new links.",
+    humanCmd: "kokumi link list --channel x",
+    agentDirective: "Run kokumi link list before creating a new link; UTM fields are wrapped untrusted.",
+    linksTo: [{ id: "cmd-campaigns", label: "campaigns" }],
+  },
+  {
+    id: "cmd-link-archive",
+    code: "WRITE",
+    tone: "claimed",
+    symbol: "kokumi link archive",
+    trigger: "<channel>/<slug> [--dry-run] [--idempotency-key <key>]",
+    meaning: "Archive a /go/<channel>/<slug> link while preserving historical metrics.",
+    nextMove: "Run --dry-run first to inspect the archive request.",
+    humanCmd: "kokumi link archive x/launch --dry-run",
+    agentDirective: "Use --dry-run before archiving links; 403 proves read-only handover.",
+    linksTo: [{ id: "cmd-link-list", label: "link list" }, { id: "exit-4", label: "Exit 4 auth" }],
+  },
+];

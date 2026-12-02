@@ -19,6 +19,15 @@
     language: (navigator.language || "").slice(0, 5),
     device,
   };
+  for (const k of ["_k", "utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]) {
+    const v = (q.get(k) || "").trim();
+    if (v) hit[k] = v;
+  }
+  if (q.has("_k") && typeof history !== "undefined" && history.replaceState) {
+    q.delete("_k");
+    const qs = q.toString();
+    history.replaceState(null, "", `${location.pathname}${qs ? `?${qs}` : ""}${location.hash || ""}`);
+  }
   const label = meta("label");
   const published = meta("publishedAt") || meta("published");
   const title = meta("title");

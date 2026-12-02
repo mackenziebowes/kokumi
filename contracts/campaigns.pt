@@ -1,0 +1,66 @@
+// Polyglot contract for Campaign Links (/go/<channel>/<slug>) and full 5-field UTMs.
+
+enum LinkStatus {
+  active
+  archived
+}
+
+enum RedirectCaller {
+  human_click
+  link_preview_bot
+  verified_crawler
+}
+
+union RedirectTarget {
+  RelativePath {
+    path: string(1..=512) @trim
+  }
+  AllowlistedOriginUrl {
+    url: string(1..=512) @trim
+  }
+}
+
+record UtmTuple {
+  utm_source?:   string(<= 40) @trim
+  utm_medium?:   string(<= 40) @trim
+  utm_campaign?: string(<= 40) @trim
+  utm_content?:  string(<= 40) @trim
+  utm_term?:     string(<= 40) @trim
+}
+
+record CampaignLink @table("campaign_links") {
+  channel:      string(1..=40) @trim
+  slug:         string(1..=40) @trim
+  target_path:  string(1..=512) @trim
+  utm_source?:  string(<= 40) @trim
+  utm_medium?:  string(<= 40) @trim
+  utm_campaign?: string(<= 40) @trim
+  utm_content?: string(<= 40) @trim
+  utm_term?:    string(<= 40) @trim
+  status:       LinkStatus
+  created_at:   int(>= 0)
+}
+
+record CampaignHitRow @table("campaign_hits") {
+  day:           iso8601
+  path:          string(1..=200) @trim
+  link_key?:     string(<= 81) @trim
+  utm_source?:   string(<= 40) @trim
+  utm_medium?:   string(<= 40) @trim
+  utm_campaign?: string(<= 40) @trim
+  utm_content?:  string(<= 40) @trim
+  edge_clicks:   int(>= 0)
+  preview_bots:  int(>= 0)
+  beacon_visits: int(>= 0)
+}
+
+record CampaignBeacon {
+  path:          string(1..=200) @trim
+  k?:            string(<= 81) @wire("_k") @trim
+  ref_tag?:      string(<= 40) @wire("ref") @trim
+  utm_source?:   string(<= 40) @trim
+  utm_medium?:   string(<= 40) @trim
+  utm_campaign?: string(<= 40) @trim
+  utm_content?:  string(<= 40) @trim
+  utm_term?:     string(<= 40) @trim
+}

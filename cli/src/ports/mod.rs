@@ -1,6 +1,7 @@
 use std::io;
 
 use crate::domain::api::{ApiError, CitationsResponse, CountsResponse, PostsResponse, ViewsResponse, WorkerHealthResponse};
+use crate::domain::campaigns::{CampaignWriteRequest, CampaignsResponse};
 use crate::domain::config::{CliConfig, ConfigError, SiteEntry};
 use crate::domain::goals::GoalDef;
 use crate::domain::import::{ImportRow, ImportSource};
@@ -51,6 +52,25 @@ pub trait ApiPort {
 
     fn post_goal(&self, _site: &SiteEntry, _goal: &GoalDef, _idem_key: &str) -> Result<serde_json::Value, ApiError> {
         Err(ApiError::Unreachable("post_goal not implemented".into()))
+    }
+
+    fn fetch_campaigns(
+        &self,
+        _site: &SiteEntry,
+        _days: u32,
+        _channel: Option<&str>,
+        _campaign: Option<&str>,
+    ) -> Result<CampaignsResponse, ApiError> {
+        Err(ApiError::Unreachable("fetch_campaigns not implemented".into()))
+    }
+
+    fn post_campaign(
+        &self,
+        _site: &SiteEntry,
+        _payload: &CampaignWriteRequest,
+        _idem_key: &str,
+    ) -> Result<serde_json::Value, ApiError> {
+        Err(ApiError::Unreachable("post_campaign not implemented".into()))
     }
 
     fn post_import(

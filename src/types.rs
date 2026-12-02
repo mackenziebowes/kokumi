@@ -128,6 +128,13 @@ pub struct Hit {
     pub product: String,
 }
 
+#[path = "types/campaign.rs"]
+mod campaign;
+#[path = "types/campaign_validate.rs"]
+mod campaign_validate;
+#[cfg(test)]
+#[path = "types/campaign_test.rs"]
+mod campaign_test;
 #[path = "types/citation.rs"]
 mod citation;
 #[path = "types/component.rs"]
@@ -137,6 +144,7 @@ mod post;
 #[path = "types/visitor.rs"]
 mod visitor;
 
+pub use campaign::*;
 pub use citation::*;
 pub use component::*;
 pub use post::*;

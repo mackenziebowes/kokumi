@@ -1,5 +1,6 @@
 import type { Board } from "./aggregate.ts"
 import type { KindSums, Ledger } from "./agent-ledger.ts"
+export { formatCampaignsMarkdown } from "./campaigns-export.ts"
 export { formatCitationsMarkdown } from "./citations-export.ts"
 import type { PrivacyReport } from "./feeds.ts"
 import { formatCount, formatNumber, formatRange } from "./format.ts"

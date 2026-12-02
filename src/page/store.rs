@@ -7,9 +7,12 @@ use worker::*;
 pub(super) async fn store_page_event(db: &D1Database, e: &PageEvent, v: &Visitor) -> Result<()> {
     let at = JsValue::from_f64(Date::now().as_millis() as f64);
     match e {
-        PageEvent::Viewed { view, path, ref_tag, referrer_host, screen, language, device, post } => {
+        PageEvent::Viewed { view, path, ref_tag, referrer_host, screen, language, device, post, campaign } => {
             db.prepare("INSERT INTO visits (day, path, ref, referrer_host, n) VALUES (?1,?2,?3,?4,1) ON CONFLICT (day, path, ref, referrer_host) DO UPDATE SET n = n + 1")
                 .bind(&[s(&today()), s(path), s(ref_tag), s(referrer_host)])?.run().await?;
+            if let Some(cmp) = campaign {
+                super::campaign_store::store_campaign_beacon(db, &today(), path, cmp).await;
+            }
             if let Some(note) = post {
                 // The post is its own row. A missing table must not drop the visit.
                 let title = note.title.as_deref().map(s).unwrap_or(JsValue::NULL);

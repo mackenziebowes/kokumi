@@ -1,4 +1,5 @@
-//! Write API routes (`/api/v1/goals`, `/api/v1/import`) requiring `TokenScope::Write`.
+//! Write API routes (`/api/v1/goals`, `/api/v1/import`, `/api/v1/campaigns`) requiring `TokenScope::Write`.
+mod campaigns;
 mod goals;
 mod import;
 
@@ -69,6 +70,7 @@ pub(crate) async fn write_api(mut req: Request, url: &Url, env: &Env, ctx: &Cont
     let outcome = match route.as_str() {
         "/api/v1/goals" => goals::upsert(&db, &body, now_ms).await?,
         "/api/v1/import" => import::ingest(&db, &body).await?,
+        "/api/v1/campaigns" => campaigns::upsert(&db, env, &body, now_ms).await?,
         _ => return json_status(&serde_json::json!({ "error": "not_found", "message": "unknown write route" }), 404, false),
     };
 

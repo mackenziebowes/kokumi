@@ -40,6 +40,14 @@ pub fn read_commands() -> Vec<CommandSpec> {
             arg("--format json|markdown", "Output JSON envelope or sponsor Markdown.", false),
             arg("--site <name>", "Target site key.", false),
         ]),
+        cmd("campaigns", "live", "Report /go/<channel>/<slug> edge clicks, preview bots, and 5-field UTM landings.", "Measuring campaign drop-off and dark-social attribution.", "SuccessEnvelope<CampaignsReport> or Markdown", vec![
+            arg("--since yesterday|7d|YYYY-MM-DD", "Lookback window (default 14d).", false),
+            arg("--channel <ch>", "Filter by channel or utm_source.", false),
+            arg("--campaign <c>", "Filter by utm_campaign.", false),
+            arg("--budget <tokens>", "Trim output to token budget (e.g. 2k).", false),
+            arg("--format json|markdown", "Output JSON envelope or Markdown.", false),
+            arg("--site <name>", "Target site key.", false),
+        ]),
         cmd("privacy", "live", "Inspect stored and omitted fields from live config.", "Auditing privacy posture or generating privacy-rows.ts.", "SuccessEnvelope<PrivacyResponse> or TS/Markdown", vec![
             arg("--table", "Emit {name, keeps, omits} rows.", false),
             arg("--format json|ts|md", "Output format.", false),

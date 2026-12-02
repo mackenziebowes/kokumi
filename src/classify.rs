@@ -1,6 +1,8 @@
 //! Pure: request facts in, domain values out. No I/O, no time, no storage.
 #[path = "classify/kind.rs"]
 mod kind;
+#[path = "classify/preview.rs"]
+mod preview;
 #[path = "classify/referrer.rs"]
 mod referrer;
 
@@ -9,6 +11,7 @@ use crate::types::*;
 use std::net::IpAddr;
 
 pub use kind::kind_of;
+pub use preview::classify_redirect_caller;
 pub use referrer::{ref_tag, referrer_host, referrer_path};
 
 /// Which published list proves this product, or none exists.

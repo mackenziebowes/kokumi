@@ -1,10 +1,12 @@
 use crate::domain::budget::DisclosureMode;
 pub use crate::domain::cmd_types::{CliCommand, DescribeFormat};
 use crate::domain::flags::{bad, parse_since, take_budget, take_val};
+use crate::domain::flags_campaigns::parse_campaigns;
 use crate::domain::flags_citations::{parse_agents, parse_citations};
 use crate::domain::flags_cmd::{parse_describe, parse_health, parse_post, parse_privacy};
 use crate::domain::flags_goals::{parse_digest, parse_goal, parse_handover};
 use crate::domain::flags_init::{parse_init, parse_onboard};
+use crate::domain::flags_link::parse_link;
 use crate::domain::flags_onboard::{parse_deploy, parse_snippet};
 use crate::domain::flags_verify::{parse_import, parse_verify};
 use crate::domain::window::SinceWindow;
@@ -24,6 +26,8 @@ pub fn parse_args(args: &[String]) -> CliCommand {
         "post" => parse_post(&args[1..]),
         "agents" => parse_agents(&args[1..]),
         "citations" => parse_citations(&args[1..]),
+        "campaigns" => parse_campaigns(&args[1..]),
+        "link" => parse_link(&args[1..]),
         "privacy" => parse_privacy(&args[1..]),
         "onboard" => parse_onboard(&args[1..]),
         "init" => parse_init(&args[1..]),

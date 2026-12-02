@@ -2,6 +2,7 @@
 mod auth;
 mod classify;
 mod days;
+mod go;
 mod lead;
 mod limits;
 mod page;
@@ -66,22 +67,18 @@ fn hit_of(req: &Request, url: &Url, kind: PageKind) -> Hit {
     Hit { day: today(), path: url.path().chars().take(200).collect(), kind, ref_tag, referrer_host, referrer_path, audience: classify::audience(&caller), operator, product }
 }
 
-// Route /projects* through PROJECTS service binding when configured; fall back to ASSETS.
 fn is_projects(path: &str) -> bool {
     path == "/projects" || path.starts_with("/projects/")
 }
 
 async fn serve(req: Request, env: &Env, path: &str) -> Result<Response> {
-    if is_projects(path) && req.method() == Method::Get {
-        if let Ok(svc) = env.service("PROJECTS") {
-            match req.clone().and_then(|r| Ok(r)) {
-                Ok(copy) => match svc.fetch_request(copy).await {
-                    Ok(resp) => return Ok(resp),
-                    Err(e) => console_error!("kokumi: PROJECTS failed on {path}, serving the static page: {e}"),
-                },
-                Err(e) => console_error!("kokumi: could not copy the request for PROJECTS: {e}"),
-            }
-        }
+    if is_projects(path)
+        && req.method() == Method::Get
+        && let Ok(svc) = env.service("PROJECTS")
+        && let Ok(copy) = req.clone()
+        && let Ok(resp) = svc.fetch_request(copy).await
+    {
+        return Ok(resp);
     }
     env.assets("ASSETS")?.fetch_request(req).await
 }
@@ -110,6 +107,9 @@ pub async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
             Method::Post => write::write_api(req, &url, &env, &ctx).await,
             _ => read_api(&req, &url, &env, &ctx).await,
         };
+    }
+    if let Some(resp) = go::try_redirect(&req, &env, &ctx, &path).await? {
+        return Ok(resp);
     }
     let counted = if req.method() == Method::Get { classify::kind_of(&path) } else { None };
     let hit = counted.map(|kind| hit_of(&req, &url, kind));

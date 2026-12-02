@@ -68,7 +68,7 @@ export const gaDoc = {
     vsRow("hosted", "hosted", them.hosted, "them"),
     vsRow("sites", "multi-site", them.sites, "them"),
     vsRow("history", "import", them.history, "them"),
-    vsRow("links", "campaign-links", them.links, "them"),
+    vsRow("links", "campaign-links", them.links, "split"),
     vsRow("scorecard", "post-scorecard", them.scorecard, "split"),
   ],
   faqs: [

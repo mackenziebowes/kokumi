@@ -1,3 +1,4 @@
+use super::campaign::CampaignBeacon;
 use super::component::ComponentEvent;
 use super::post::PostRecord;
 
@@ -29,6 +30,7 @@ pub enum PageEvent {
         language: String,
         device: Option<Device>,
         post: Option<PostRecord>,
+        campaign: Option<CampaignBeacon>,
     },
     /// Sent each time the page is hidden; the totals so far, so the server keeps the largest.
     Engaged { view: String, visible_ms: u32, deepest_scroll: u8 },

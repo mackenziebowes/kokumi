@@ -2,28 +2,41 @@ import type { PageCopy } from "../../domain/page-copy";
 
 export const featuresCampaignLinksPage: PageCopy = {
   path: "/features/campaign-links",
-  lead: "Today Kokumi keeps the referrer host and one source tag from ?ref= or utm_source. Full UTM fields and tagged short links on your own domain (/go/x/slug) are not built yet.",
+  lead: "Mint branded /go/<channel>/<slug> redirects on your own domain, capture all five UTM parameters without cookies, and separate human edge clicks from link-preview bots and mobile drop-offs.",
   sections: [
     {
-      heading: "What is live today: referrer host plus one normalized tag",
-      body: "When a visitor arrives with ?ref= or utm_source=, Kokumi extracts that single tag alongside the referrer host. Dots are normalized to dashes so links from tools like ChatGPT (utm_source=chatgpt.com) are stored cleanly as chatgpt-com.",
+      heading: "Be a disciplined operator without third-party shortener rent",
+      body: "Dark-social apps like X, Slack, Discord, and WhatsApp strip referrers and pre-fetch every pasted URL. First-party /go/<channel>/<slug> links live on your own Worker and D1 database at $0 monthly cost, recording human clicks before browsers drop parameters while keeping preview bots out of click counts.",
       bullets: [
-        "Reads ?ref= first, falling back to utm_source=.",
-        "Keeps the referrer host alongside the single tag on page beacon hits.",
-        "Normalizes dots to dashes (for example, utm_source=chatgpt.com becomes chatgpt-com).",
+        "Isolates Twitterbot, Slackbot-LinkExpanding, Discordbot, LinkedInBot, WhatsApp, and facebookexternalhit into preview_bots.",
+        "Validates target destinations at both write time and redirect time against relative paths or ALLOWED_ORIGINS.",
+        "Sets Cache-Control: no-store, private and X-Robots-Tag: noindex on every 302 redirect.",
       ],
       code: {
         lang: "sh",
-        snippet: "https://example.com/pricing?ref=newsletter\nhttps://example.com/pricing?utm_source=chatgpt.com",
+        snippet: "kokumi link add x/launch --target /posts/launch --utm-source x --utm-medium social --utm-campaign dec-launch",
       },
     },
     {
-      heading: "What is not built yet",
-      body: "If you need multi-parameter campaign breakdowns or branded short redirects today, Kokumi does not ship them yet. Those fields are dropped rather than stored.",
+      heading: "Do clean URL sharing with zero-cookie _k scrubbing",
+      body: "Instead of leaving ?utm_source=... query soup in the address bar where copy-paste shares leak tags across channels, /go/<channel>/<slug> passes a tiny ?_k=<channel>/<slug> correlation token. The page beacon reads it once, hydrates canonical UTMs server-side, and scrubs _k immediately via history.replaceState.",
       bullets: [
-        "utm_medium, utm_campaign, and utm_content are not kept yet.",
-        "Tagged short links on your own domain (/go/x/slug) are not built yet.",
-        "Agent edge fetches and later human visits are kept separate and are not joined.",
+        "Zero cookies set and RAW_IP_OPT_IN=false stays untouched.",
+        "Preserves existing query parameters and #hash fragments while scrubbing _k from the URL bar.",
+        "Captures utm_source, utm_medium, utm_campaign, utm_content, and utm_term on organic UTM landings too.",
+      ],
+      code: {
+        lang: "sh",
+        snippet: "kokumi campaigns --since 14d --channel x --format markdown",
+      },
+    },
+    {
+      heading: "Have edge-vs-beacon drop-off visibility in one ledger",
+      body: "Comparing pre-JS edge clicks against JS-verified beacon landings exposes slow landing pages and in-app webview drops immediately. Any link with at least 5 edge clicks and a landing rate below 65% is flagged in the Dashboard Campaigns panel and Markdown proof exports.",
+      bullets: [
+        "Inspect active and archived links plus organic 5-field UTMs in GET /api/v1/campaigns.",
+        "Export deterministic Markdown and JSON campaign proof with zero em dashes.",
+        "Quarantine visitor-written UTM strings inside {\"untrusted\": ...} wrappers in CLI JSON.",
       ],
     },
   ],

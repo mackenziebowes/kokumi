@@ -1,4 +1,5 @@
 import type { CodexEntry } from "../domain/reference-codex";
+import { cliLinkEntries } from "./codex-cli-links";
 
 export const cliSetupEntries: readonly CodexEntry[] = [
   {
@@ -97,4 +98,5 @@ export const cliSetupEntries: readonly CodexEntry[] = [
     agentDirective: "Finish onboarding by running kokumi handover to drop write_token and prove 403 write refusal.",
     linksTo: [{ id: "exit-0", label: "Exit 0 ok" }, { id: "exit-4", label: "Exit 4 auth" }],
   },
+  ...cliLinkEntries,
 ];

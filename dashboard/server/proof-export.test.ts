@@ -1,9 +1,11 @@
 import { expect, test } from "bun:test"
 
 import { boardFromCounts, type Counts } from "../src/lib/aggregate.ts"
+import { parseCampaigns } from "../src/lib/campaigns.ts"
 import { loaded, parsePrivacy } from "../src/lib/feeds.ts"
 import {
   copyReducer,
+  formatCampaignsMarkdown,
   formatPrivacyAuditMarkdown,
   formatSponsorAiMarkdown,
   formatWhatMovedMarkdown,
@@ -14,6 +16,7 @@ import { boardForRequest } from "./source.ts"
 const read = (name: string) => Bun.file(new URL(`../fixtures/${name}`, import.meta.url)).json()
 const counts = (await read("counts14.json")) as Counts
 const privacy = parsePrivacy(await read("privacy.json"))
+const campaigns = parseCampaigns(await read("campaigns.json"))
 const now = new Date("2026-11-30T18:00:00.000Z")
 const board = boardFromCounts(counts, { requestedDays: 14, now, source: "fixture", site: "example.com", privacy: loaded(privacy) })
 const TOKEN = "secret-token-value"
@@ -22,6 +25,7 @@ const all = () => [
   formatWhatMovedMarkdown(board),
   formatSponsorAiMarkdown(board),
   formatPrivacyAuditMarkdown(privacy, board),
+  formatCampaignsMarkdown(campaigns, board),
   proofJson(board.agentLedger),
 ]
 

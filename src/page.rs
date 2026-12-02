@@ -1,5 +1,6 @@
 //! The page script's reports (/api/hit, /api/engaged, /api/events): a view keyed by IP, how long and how far it was read,
 //! and every component it showed and what was done with each.
+pub(crate) mod campaign_store;
 pub(crate) mod cors;
 mod store;
 
@@ -63,6 +64,7 @@ pub async fn page_event(mut req: Request, env: &Env, route: &str) -> Result<Resp
                 language: text(&body, "language", 5),
                 device: Device::parse(&body["device"]),
                 post: PostRecord::from_beacon(&body),
+                campaign: CampaignBeacon::from_beacon(&body),
             }
         }
         "/api/engaged" => PageEvent::Engaged {

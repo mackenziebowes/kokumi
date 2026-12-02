@@ -1,5 +1,6 @@
 pub mod config_fs;
 pub mod http_curl;
+pub mod http_curl_campaigns;
 pub mod http_curl_write;
 pub mod http_util;
 pub mod wrangler;

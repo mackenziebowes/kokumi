@@ -53,5 +53,21 @@ pub fn onboarding_commands() -> Vec<CommandSpec> {
         cmd("handover", "Drop temporary write token and verify 403 least-privilege.", "Final step 8 of onboarding.", "SuccessEnvelope<HandoverState>", vec![
             arg("--dry-run", "Preview token removal without mutating config.", false),
         ]),
+        cmd("link add", "Create or update a /go/<channel>/<slug> link.", "Minting campaign links.", "SuccessEnvelope<CampaignLinkState>", vec![
+            arg("<channel>/<slug>", "Link segments.", true),
+            arg("--target <path>", "Path or allowlisted URL.", true),
+            arg("--utm-*", "Optional UTM fields (<= 40 chars).", false),
+            arg("--dry-run", "Preview without writing D1.", false),
+            arg("--idempotency-key <key>", "Idempotency key.", false),
+        ]),
+        cmd("link list", "List registered /go/<channel>/<slug> links.", "Auditing campaign links.", "SuccessEnvelope<LinksList> or Markdown", vec![
+            arg("--channel <ch>", "Filter by channel.", false),
+            arg("--format json|markdown", "Output format.", false),
+        ]),
+        cmd("link archive", "Archive a /go/<channel>/<slug> link.", "Retiring an old link.", "SuccessEnvelope<CampaignLinkState>", vec![
+            arg("<channel>/<slug>", "Link to archive.", true),
+            arg("--dry-run", "Preview archive.", false),
+            arg("--idempotency-key <key>", "Idempotency key.", false),
+        ]),
     ]
 }

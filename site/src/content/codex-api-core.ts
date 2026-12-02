@@ -26,6 +26,18 @@ export const apiReadCoreEntries: readonly CodexEntry[] = [
     linksTo: [{ id: "api-counts", label: "/api/v1/counts" }, { id: "status-401", label: "HTTP 401" }],
   },
   {
+    id: "api-campaigns",
+    code: "GET",
+    tone: "verified",
+    symbol: "/api/v1/campaigns",
+    trigger: "days (1..90), limit (1..200), channel, campaign",
+    meaning: "Returns registered /go/ links plus edge_clicks, preview_bots, beacon_visits, and null-safe landing_rate.",
+    nextMove: "Filter ?channel= or ?campaign= to inspect dark-social drop-off rates.",
+    humanCmd: "curl -sS -H \"Authorization: Bearer $READ_TOKEN\" \"https://example.com/api/v1/campaigns?days=14\"",
+    agentDirective: "Query /api/v1/campaigns for bounded 5-field UTM and /go/ funnel telemetry.",
+    linksTo: [{ id: "api-counts", label: "/api/v1/counts" }, { id: "status-401", label: "HTTP 401" }],
+  },
+  {
     id: "api-hits",
     code: "GET",
     tone: "verified",

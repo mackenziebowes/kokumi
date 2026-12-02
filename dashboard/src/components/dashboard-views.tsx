@@ -1,4 +1,5 @@
 import { AgentPanel } from "@/components/agent-panel.tsx"
+import { CampaignsPanel } from "@/components/campaigns-panel.tsx"
 import { usePageTable } from "@/components/page-columns.tsx"
 import { PagePagination } from "@/components/page-pagination.tsx"
 import { PageTable } from "@/components/page-table.tsx"
@@ -59,6 +60,7 @@ export function DashboardViews({
           <SourceList title="Tags" hint="ref= and utm_source=, stored as one tag." rows={slice.tags} active={source} onSource={onSource} />
         </div>
       ) : null}
+      {view === "campaigns" ? <CampaignsPanel board={board} /> : null}
       {view === "agents" ? <AgentPanel board={board} /> : null}
       {view === "privacy" ? <PrivacyPanel privacy={board.privacy} board={board} /> : null}
     </section>

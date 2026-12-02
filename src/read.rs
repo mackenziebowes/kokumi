@@ -1,6 +1,8 @@
 //! The read API: bearer-token reads of what Kokumi holds, one route per report.
 //! Authenticated via scoped tokens (`src/auth.rs`).
 
+mod campaigns;
+pub(crate) mod campaigns_calc;
 mod citations;
 pub(crate) mod citations_calc;
 pub(crate) mod citations_canon;
@@ -42,6 +44,7 @@ pub(crate) async fn read_api(req: &Request, url: &Url, env: &Env, ctx: &Context)
     let db = db_of(env)?;
     match route {
         "/api/v1/counts" => counts::report(&db, &q).await,
+        "/api/v1/campaigns" => campaigns::report(&db, &q).await,
         "/api/v1/citations" => citations::report(&db, &q).await,
         "/api/v1/hits" => hits::report(&db, &q).await,
         "/api/v1/internal" => internal::report(&db, &q).await,
