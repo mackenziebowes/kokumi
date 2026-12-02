@@ -4,6 +4,7 @@ import { aiTrafficFaq, aiTrafficLinks, sampleIntro, sampleNote, sampleRows } fro
 import { cueAttrs } from "../content/ai-traffic-hypothesis";
 import { CtaBand } from "./cta-band";
 import { FaqList } from "./faq-list";
+import { KeyFactsStrip } from "./key-facts-strip";
 import { StatusBadge } from "./status-badge";
 
 function Runs({ runs }: { runs: Run[] }) {
@@ -24,14 +25,7 @@ export function AiTrafficPage() {
     <div className="grid gap-10">
       <section className="grid gap-4" {...cueAttrs("hero")}>
         <p className="text-base leading-7 text-foreground"><Runs runs={aiTrafficLead} /></p>
-        <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {sampleRows.slice(0, 4).map((row) => (
-            <div key={row.label} className="grid gap-1 border border-border bg-[var(--washi-card)] p-3.5">
-              <dt className="font-mono text-xs text-[var(--sumi-muted)]">{row.label}</dt>
-              <dd className="telemetry-num font-heading text-base font-semibold text-[var(--sumi)]">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <KeyFactsStrip facts={sampleRows.slice(0, 4)} />
       </section>
 
       {aiTrafficSections.map((section) => (

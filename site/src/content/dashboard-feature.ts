@@ -12,6 +12,12 @@ export const dashboardFeatureSpec: DocSpec = {
     { text: "chmod 600", code: true },
     " read token through a tiny local proxy, keeping the collector Worker pure and keeping tokens out of browser JavaScript.",
   ],
+  keyFacts: [
+    { label: "License", value: "MIT" },
+    { label: "Browser tokens", value: "0 (server proxy)" },
+    { label: "Panels", value: "4 core views" },
+    { label: "Offline mode", value: "dashboard/fixtures/" },
+  ],
   sections: [
     {
       id: "architecture",
@@ -51,6 +57,20 @@ export const dashboardFeatureSpec: DocSpec = {
           " counts directly in this site with zero API tokens.",
         ],
       ],
+    },
+  ],
+  faqs: [
+    {
+      q: "Does the dashboard expose my Kokumi read token to the browser?",
+      a: "No. The dashboard server reads your chmod 600 token server-side and proxies /api/v1/counts and /api/v1/posts, so browser JavaScript never sees credentials.",
+    },
+    {
+      q: "Can I inspect the dashboard before deploying a Worker?",
+      a: "Yes. You can open the live fixture demo at /demo in your browser or run the dashboard locally against dashboard/fixtures/ with zero API tokens.",
+    },
+    {
+      q: "Is there a hosted Kokumi dashboard?",
+      a: "No. Hosted Kokumi is Planned and does not exist today. The live dashboard runs in dashboard/ against your own Worker or local fixtures.",
     },
   ],
   related: [

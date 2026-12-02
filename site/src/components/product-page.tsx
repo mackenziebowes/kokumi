@@ -52,10 +52,15 @@ export function ProductPage() {
         <figure className="grid gap-4 border border-border bg-[var(--washi-card)] p-5">
           <div className="grid gap-2.5" aria-hidden="true">
             {architecture.flow.map((row) => (
-              <div key={row.join("|")} className="flex flex-wrap items-center gap-2">
+              <div
+                key={row.join("|")}
+                className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1fr)] sm:items-center"
+              >
                 {row.map((node, index) => (
                   <span key={node} className="contents">
-                    {index > 0 ? <span className="font-mono text-xs text-[var(--sumi-muted)]">→</span> : null}
+                    {index > 0 ? (
+                      <span className="hidden text-center font-mono text-xs text-[var(--sumi-muted)] sm:inline">→</span>
+                    ) : null}
                     <span className="border border-border bg-[var(--washi)] px-3 py-1.5 font-mono text-xs text-[var(--sumi)]">{node}</span>
                   </span>
                 ))}

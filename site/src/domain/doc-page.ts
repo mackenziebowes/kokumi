@@ -17,11 +17,23 @@ export type DocSection = {
   codex?: CodexGroup;
 };
 
+export type DocKeyFact = {
+  label: string;
+  value: string;
+};
+
+export type DocFaq = {
+  q: string;
+  a: string;
+};
+
 export type DocSpec = {
   path: string;
   description: string;
   lead: CopyRun[];
+  keyFacts?: DocKeyFact[];
   sections: DocSection[];
+  faqs?: DocFaq[];
   related: { href: string; label: string }[];
 };
 
@@ -42,6 +54,10 @@ function tableToMd(table: DocTable): string {
 
 export function docMarkdown(spec: DocSpec): string {
   const out: string[] = [spec.lead.map(runToMd).join("")];
+  if (spec.keyFacts?.length) {
+    out.push("## Key facts");
+    out.push(spec.keyFacts.map((f) => `- **${f.label}:** ${f.value}`).join("\n"));
+  }
   for (const s of spec.sections) {
     out.push(`## ${s.heading}`);
     for (const p of s.paragraphs) {
@@ -55,6 +71,12 @@ export function docMarkdown(spec: DocSpec): string {
     }
     if (s.codex) {
       out.push(codexGroupToMarkdown(s.codex));
+    }
+  }
+  if (spec.faqs?.length) {
+    out.push("## Questions");
+    for (const faq of spec.faqs) {
+      out.push(`### ${faq.q}`, faq.a);
     }
   }
   if (spec.related.length) {

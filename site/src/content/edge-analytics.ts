@@ -16,6 +16,12 @@ export const edgeAnalyticsSpec: DocSpec = {
     { text: "/visit.js", code: true },
     ".",
   ],
+  keyFacts: [
+    { label: "Caller bands", value: "4 audiences" },
+    { label: "Edge row PII", value: "0 (no IP, UA, cookie)" },
+    { label: "Verified IP lists", value: "OpenAI, Google, Perplexity, Bing" },
+    { label: "External host fallback", value: "visit.js CORS beacon" },
+  ],
   sections: [
     {
       id: "caller-bands",
@@ -64,6 +70,20 @@ export const edgeAnalyticsSpec: DocSpec = {
           " at your Worker for CORS beacon tracking.",
         ],
       ],
+    },
+  ],
+  faqs: [
+    {
+      q: "Why does Kokumi separate verified agents from claimed agents?",
+      a: "Any script can set a known bot User-Agent string. Kokumi only marks an agent as verified when the source IP matches the operator's published CIDR range in ranges/.",
+    },
+    {
+      q: "Does the edge Worker store visitor IP addresses?",
+      a: "No. classify.rs checks the IP in memory against operator CIDR ranges and writes only the caller band and path to hits, with no IP, user-agent text, cookie, or id.",
+    },
+    {
+      q: "Can I use edge analytics on Shopify, Squarespace, or WordPress?",
+      a: "External origins that do not proxy HTML through Cloudflare can load /visit.js over CORS to count people in hits, while full edge agent and .md counting runs when Cloudflare sits in front of your origin.",
     },
   ],
   related: [

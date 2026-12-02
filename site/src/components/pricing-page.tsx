@@ -16,6 +16,7 @@ import { site } from "../content/site";
 import { eventAttrs } from "../ports/events";
 import { CtaBand } from "./cta-band";
 import { FaqList } from "./faq-list";
+import { RelatedCards } from "./related-cards";
 import { StatusBadge } from "./status-badge";
 
 export function PricingPage({ mode = site.ctaMode }: { mode?: CtaMode } = {}) {
@@ -87,13 +88,7 @@ export function PricingPage({ mode = site.ctaMode }: { mode?: CtaMode } = {}) {
 
       <section className="grid gap-3 border-t border-border/60 pt-6" aria-labelledby="pricing-related">
         <h2 id="pricing-related" className="font-heading text-xl font-semibold text-[var(--sumi)]">Related</h2>
-        <ul className="grid gap-2 text-sm sm:grid-cols-2">
-          {pricingLinks.map((link) => (
-            <li key={link.href}>
-              <a href={link.href} className="underline underline-offset-4">{link.label}</a>
-            </li>
-          ))}
-        </ul>
+        <RelatedCards links={pricingLinks} />
       </section>
 
       <section {...cueAttrs("cta")}>
