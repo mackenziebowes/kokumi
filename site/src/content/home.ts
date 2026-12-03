@@ -1,25 +1,29 @@
 import type { GoalEvent } from "../ports/events";
+export { wayfinding, type WayfindingDoor, type WayfindingLane } from "./home-wayfinding";
 
 export const heroVariants = {
   "ai-traffic": {
-    title: "See the swarm your page script misses.",
+    title: "Free & Open Source Agent Native Cookieless Analytics",
     frame:
-      "Cookie-free Cloudflare edge analytics. Count humans and verified AI agents, run the JSON CLI, zero privacy banners.",
+      "Get enterprise-grade traffic visibility that preserves privacy, shared with your agent, for free.",
     features: ["ai-traffic", "edge-analytics"],
   },
 };
 
 export const proofVariants = {
   "fixture-demo": {
-    title: "Glance and know. Or let your agent brief you.",
-    body: "Open the paper view, or query the same D1 data from your agent CLI.",
+    title: "Your Cloudflare Edge",
+    body: "Run an MIT-licensed Rust Worker and D1 database on your own free Cloudflare account, so both you and your AI agent read the same live numbers with zero vendor fees.",
+    points: [
+      "Free Cloudflare tier: Workers and D1 run inside your own account with zero SaaS rent.",
+      "Shared reality: one live dataset powers the browser dashboard and the JSON agent CLI.",
+      "Edge capture: counts humans, IP-verified AI agents, .md twins, and llms.txt without page scripts.",
+    ],
     feature: "dashboard",
   },
 };
 
-export const ctaVariants = {
-  "config-default": {},
-};
+export const ctaVariants = { "config-default": {} };
 
 export const shown = {
   hero: "ai-traffic",
@@ -60,69 +64,27 @@ export const hypothesis: {
 
 export const home = {
   description:
-    "Kokumi counts people and AI agents at your Cloudflare edge, and checks agents against published IP lists.",
-  jobsTitle: "Three jobs",
-  jobs: [
-    {
-      title: "Know what worked",
-      body: "You publish, and the visit arrives with no source you can name. You want each post set against your own usual, and a source that names the thread.",
-      features: ["post-scorecard", "campaign-links"],
-    },
-    {
-      title: "See what AI reads",
-      body: "You want to know which agents fetched the work, and whether a person arrived from that fetch.",
-      features: ["ai-traffic"],
-    },
-    {
-      title: "Prove the site works",
-      body: "An inquiry comes in and the record names the form. You want the channel and the landing page attached to it.",
-      features: ["goals"],
-    },
-  ],
-  howTitle: "How a request is counted",
+    "Free and open source agent-native cookieless analytics. Run a Rust Worker and D1 on your own Cloudflare account for privacy-preserving traffic visibility shared with your agent.",
   steps: [
     { title: "Edge", body: "The page, the markdown twin, and llms.txt are counted when the request hits Cloudflare." },
-    { title: "Worker", body: "A Rust Worker classifies who asked." },
-    { title: "D1", body: "The row is stored in D1 on that same account." },
-    { title: "Your account", body: "The Worker, the database, and the read token stay in your Cloudflare account." },
+    { title: "Worker", body: "A Rust Worker classifies humans, verified agents, and unverified crawlers." },
+    { title: "D1", body: "Each row is stored in D1 inside your own Cloudflare account." },
+    { title: "Your account", body: "The Worker, the database, and the read token stay yours with zero rent." },
   ],
-  compareTitle: "What a page script misses",
-  compareNote: "A page script runs only after JavaScript loads. Kokumi counts the request at the edge.",
-  rows: [
-    {
-      criterion: "AI agents",
-      script: "A crawler that does not run JavaScript leaves no hit.",
-      edge: "The request is counted, then checked against the operator's published IP list.",
-      feature: "ai-traffic",
-    },
-    {
-      criterion: "Markdown twins",
-      script: "The script on the HTML page does not run when the .md twin is fetched.",
-      edge: "The twin request is counted at the edge, along with llms.txt.",
-      feature: "edge-analytics",
-    },
-    {
-      criterion: "Verified by IP",
-      script: "A page script can read a user-agent string, and that string can be copied.",
-      edge: "Verified means the IP is on the operator's published list.",
-      feature: "ai-traffic",
-    },
-  ],
-  privacyTitle: "No cookie banner. Proof in the schema.",
+  privacyTitle: "Cookieless Privacy",
+  privacyBody:
+    "Drop cookie banners and recover opt-out traffic by stripping raw IPs at the edge and hashing visits with a daily UTC salt.",
   privacy: [
     "Edge counts store no IP, user agent, cookie, or id.",
     "Reader views use a daily UTC salt and drop raw IPs by default.",
     "City totals detach into unlinked daily geo_hits rows.",
   ],
   privacyFeature: "privacy",
+  horizonTitle: "Post Scorecards & Attribution",
+  horizonBody:
+    "Compare every post at day 1, 7, and 30 against your own median, keep campaign links intact through social scrubbers, and separate AI reads from cited clicks.",
+  sovereignTitle: "Sovereign Infrastructure",
   ossTitle: "Open source",
-  oss: "Kokumi is MIT licensed. The Worker and this site are in the public repository. You run the Worker on your own Cloudflare account.",
+  oss: "MIT-licensed Rust Worker and D1 schema running in your own Cloudflare account, with built-in free-tier load shedding so traffic spikes never trigger a surprise bill.",
   ossPath: "/open-source",
-};
-
-export type Band = {
-  cue: CueBlock | ""; level: 1 | 2 | 3; title: string; body?: string;
-  features?: readonly string[]; facts?: readonly string[];
-  steps?: readonly { title: string; body: string }[]; rows?: typeof home.rows;
-  note?: string; card?: boolean; cta?: boolean; link?: boolean; oss?: boolean;
 };

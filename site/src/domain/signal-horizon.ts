@@ -23,36 +23,6 @@ export interface HorizonItem {
   sourceNote: string;
 }
 
-export interface HorizonOutcome {
-  title: string;
-  body: string;
-  links: readonly { href: string; label: string }[];
-}
-
-export const HORIZON_OUTCOMES: readonly HorizonOutcome[] = [
-  {
-    title: "Know what compounds",
-    body: "Set every post against your own day 1, 7, and 30 median, with campaign threads attached instead of 98% direct.",
-    links: [
-      { href: "/features/post-scorecard", label: "Post scorecard" },
-      { href: "/features/campaign-links", label: "Campaign links" },
-    ],
-  },
-  {
-    title: "See what AI reads and sends",
-    body: "Separate training crawls from live search fetches and human clicks arriving from ChatGPT or Perplexity.",
-    links: [
-      { href: "/features/ai-traffic", label: "AI traffic" },
-      { href: "/features/edge-analytics", label: "People vs agents" },
-    ],
-  },
-  {
-    title: "Prove the site pays for itself",
-    body: "Attach the referrer and landing page directly to every inquiry or signup goal inside your own Cloudflare account.",
-    links: [{ href: "/features/goals", label: "Goals" }],
-  },
-];
-
 const REFERENCE_END_MS = Date.parse("2026-12-01T23:59:59Z");
 
 function ratioText(day7: number, median: number): string {

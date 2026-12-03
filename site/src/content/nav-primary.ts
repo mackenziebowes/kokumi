@@ -2,8 +2,8 @@ import type { MegaMenuData } from "../domain/nav";
 
 export const primaryMenus: MegaMenuData[] = [
   {
-    id: "product",
-    label: "Product",
+    id: "features",
+    label: "Features",
     columns: [
       {
         heading: "See",

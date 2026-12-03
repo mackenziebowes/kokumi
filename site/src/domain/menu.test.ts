@@ -10,18 +10,18 @@ test("open and close", () => {
 
 test("section expands and collapses", () => {
   const open = menuTransition(menuClosed, { type: "open" });
-  const product = menuTransition(open, { type: "toggle", id: "product" });
-  expect(product).toEqual({ status: "section", id: "product" });
-  expect(menuTransition(product, { type: "toggle", id: "product" })).toEqual({ status: "open" });
-  expect(menuTransition(product, { type: "toggle", id: "compare" })).toEqual({ status: "section", id: "compare" });
+  const features = menuTransition(open, { type: "toggle", id: "features" });
+  expect(features).toEqual({ status: "section", id: "features" });
+  expect(menuTransition(features, { type: "toggle", id: "features" })).toEqual({ status: "open" });
+  expect(menuTransition(features, { type: "toggle", id: "resources" })).toEqual({ status: "section", id: "resources" });
 });
 
 test("a closed menu ignores section toggles", () => {
-  expect(menuTransition(menuClosed, { type: "toggle", id: "product" })).toEqual(menuClosed);
+  expect(menuTransition(menuClosed, { type: "toggle", id: "features" })).toEqual(menuClosed);
 });
 
 test("opening does not collapse an expanded section", () => {
-  const section = { status: "section", id: "product" } as const;
+  const section = { status: "section", id: "features" } as const;
   expect(menuTransition(section, { type: "open" })).toEqual(section);
   expect(menuTransition(section, { type: "close" })).toEqual(menuClosed);
 });

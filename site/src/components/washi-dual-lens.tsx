@@ -8,6 +8,7 @@ import { WashiPlateSurface } from "./washi-plate-surface";
 export interface WashiDualLensProps {
   title: string;
   body: string;
+  points?: readonly string[];
   data: DualLensData;
   dashboardHref: string;
   demoHref: string;
@@ -50,9 +51,19 @@ export function WashiDualLens(props: WashiDualLensProps) {
           <h2 className="font-heading text-[clamp(2rem,3.4vw,2.9rem)] font-medium leading-[1.06] tracking-[-0.03em] text-[var(--sumi)]">
             {props.title}
           </h2>
-          <p className="mt-4 max-w-[44ch] text-base leading-relaxed text-[var(--sumi-muted)]">{props.body}</p>
+          <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-[var(--sumi-muted)]">{props.body}</p>
+          {props.points?.length ? (
+            <ul className="mt-5 grid gap-2.5 border-t border-[var(--washi-hair)] pt-4 text-sm leading-relaxed text-[var(--sumi)]">
+              {props.points.map((point) => (
+                <li key={point} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-2.5">
+                  <span className="mt-2 h-[2px] w-3 bg-[var(--band-verified)]" aria-hidden="true" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
           <WashiLegend />
-          <div className="mt-6 flex flex-wrap gap-5 text-sm font-medium">
+          <div className="mt-6 grid auto-cols-max grid-flow-col gap-5 text-sm font-medium">
             <a href={props.demoHref} {...eventAttrs({ name: props.demoEvent, label: props.demoLabel })}>
               {props.demoLabel}
             </a>
@@ -82,7 +93,7 @@ export function WashiDualLens(props: WashiDualLensProps) {
                       active ? "bg-[var(--sumi)] font-medium text-[var(--washi)]" : "text-[var(--sumi-muted)] hover:text-[var(--sumi)]"
                     }`}
                   >
-                    {choice === "human" ? "Human Glance" : "Agent Briefing"}
+                    {choice === "human" ? "Human View" : "Agent CLI"}
                   </button>
                 );
               })}

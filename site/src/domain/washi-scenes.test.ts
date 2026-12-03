@@ -9,7 +9,7 @@ import { buildDualLensData } from "./dual-lens";
 import { buildSignalHorizon } from "./signal-horizon";
 import { washiSceneFor, type WashiSceneKind } from "./washi-scenes";
 
-// @mbsi/material-engine/washi barrel evaluates GPUBufferUsage in flow-buffers.ts at load time.
+// @mbsi/material-engine/washi evaluates GPUBufferUsage at load time.
 (globalThis as { GPUBufferUsage?: unknown }).GPUBufferUsage ??= { STORAGE: 128, COPY_DST: 8, COPY_SRC: 4 };
 const { MAX_KEEP_CLEAR, resolveBrass, resolveStipple, resolveStrokes } = await import("@mbsi/material-engine/washi");
 
@@ -30,6 +30,9 @@ describe("washi scenes domain invariants", () => {
     for (const [label, plate] of PLATES) {
       test(`${kind} stays bounded and auto-sleeps on ${label} plate`, () => {
         expect(cfg.fallbackColor).toBe("transparent");
+        expect(cfg.paper).toBe("kozo-noise");
+        expect(cfg.flow).toBe("diffusion");
+        expect(cfg.scale.flowTexelsPerMm <= 2 && cfg.scale.paperTexelsPerMm <= 4).toBe(true);
         const strokes = resolveStrokes(cfg.composition, plate, cfg.framing);
         expect(strokes.length).toBeGreaterThan(0);
         for (const s of strokes) {

@@ -1,31 +1,7 @@
 import type { MegaMenuData } from "../domain/nav";
+import { site } from "./site";
 
 export const moreMenus: MegaMenuData[] = [
-  {
-    id: "compare",
-    label: "Compare",
-    columns: [
-      {
-        heading: "Kokumi vs",
-        links: [
-          { href: "/vs/umami", label: "Umami", note: "The tool Kokumi extends" },
-          { href: "/vs/plausible", label: "Plausible", note: "Hosted privacy analytics" },
-          { href: "/vs/google-analytics", label: "Google Analytics", note: "What you give up and gain" },
-          { href: "/vs/cloudflare-web-analytics", label: "Cloudflare Web Analytics" },
-          { href: "/vs", label: "All comparisons", note: "Side by side" },
-        ],
-      },
-      {
-        heading: "Switch",
-        links: [
-          { href: "/switch/umami", label: "From Umami", feature: "import", note: "Phase 3, needs importer" },
-          { href: "/switch/plausible", label: "From Plausible", feature: "import", note: "Phase 3, needs importer" },
-          { href: "/switch/google-analytics", label: "From Google Analytics" },
-        ],
-      },
-    ],
-    featured: { title: "What JS trackers miss", href: "/vs", note: "AI agents, markdown twins, and checks against published IP lists." },
-  },
   {
     id: "resources",
     label: "Resources",
@@ -46,18 +22,31 @@ export const moreMenus: MegaMenuData[] = [
           { href: "/docs/quickstart", label: "Quickstart" },
           { href: "/docs/api", label: "API reference" },
           { href: "/integrations", label: "Integrations" },
+          { href: "/pricing", label: "Pricing", note: "MIT self-hosted, zero rent" },
         ],
       },
       {
-        heading: "Project",
+        heading: "Compare",
         links: [
-          { href: "/changelog", label: "Changelog" },
-          { href: "/roadmap", label: "Roadmap" },
-          { href: "/open-source", label: "Open source", note: "MIT on GitHub" },
-          { href: "/about", label: "About" },
+          { href: "/vs/umami", label: "Kokumi vs Umami", note: "The tool Kokumi extends" },
+          { href: "/vs/plausible", label: "Kokumi vs Plausible", note: "Hosted privacy analytics" },
+          { href: "/vs/google-analytics", label: "Kokumi vs Google Analytics", note: "What you give up and gain" },
+          { href: "/vs/cloudflare-web-analytics", label: "Kokumi vs Cloudflare Web Analytics" },
+          { href: "/vs", label: "All comparisons", note: "Side by side" },
+          { href: "/switch/umami", label: "Switch from Umami", feature: "import", note: "Phase 3, needs importer" },
+          { href: "/switch/plausible", label: "Switch from Plausible", feature: "import", note: "Phase 3, needs importer" },
+          { href: "/switch/google-analytics", label: "Switch from Google Analytics" },
         ],
       },
     ],
-    featured: { title: "Latest post", href: "/blog", note: "No posts yet." },
+    featured: { title: "What JS trackers miss", href: "/vs", note: "AI agents, markdown twins, and checks against published IP lists." },
+    bottom: [
+      { href: "/demo", label: "Live demo", goal: { name: "demo_open", label: "Live demo" } },
+      { href: site.githubUrl, label: "GitHub", goal: { name: "github_click" }, ariaLabel: "Kokumi on GitHub" },
+      { href: "/changelog", label: "Changelog" },
+      { href: "/roadmap", label: "Roadmap" },
+      { href: "/open-source", label: "Open source" },
+      { href: "/about", label: "About" },
+    ],
   },
 ];

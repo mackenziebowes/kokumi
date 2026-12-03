@@ -1,14 +1,25 @@
 import type {
-  BrassSource, Framing, HairPrim, Hairline, LookPresetName, SizeMm,
-  StippleFieldOp, StippleSource, StrokeSource, StrokeSpec, Vec2, Wrist,
+  BrassSource, FlowModelKind, Framing, HairPrim, Hairline, LookPresetName,
+  PaperPresetName, PhysicalScale, SizeMm, StippleFieldOp, StippleSource,
+  StrokeSource, StrokeSpec, Vec2, Wrist,
 } from "@mbsi/material-engine/washi";
 
 export type WashiSceneKind = "dual-lens" | "signal-horizon";
+
+export const SITE_WASHI_SCALE: PhysicalScale = {
+  cssPxPerMm: 4,
+  flowTexelsPerMm: 2,
+  paperTexelsPerMm: 4,
+  paperTileMm: 192,
+};
 
 export interface WashiSceneConfig {
   readonly kind: WashiSceneKind;
   readonly look: LookPresetName;
   readonly framing: "hero" | "plate";
+  readonly paper: PaperPresetName;
+  readonly flow: FlowModelKind;
+  readonly scale: PhysicalScale;
   readonly fallbackColor: string;
   readonly composition: StrokeSource;
   readonly stipple: StippleSource;
@@ -80,5 +91,11 @@ const SCENES: Readonly<Record<WashiSceneKind, SceneBody>> = {
 
 export function washiSceneFor(kind: WashiSceneKind): WashiSceneConfig {
   const [look, strokes, [angleRad, start, end], areas, brass] = SCENES[kind];
-  return { kind, look, framing: "hero", fallbackColor: "transparent", composition: (p, f) => strokes.map((s) => stroke(p, f, s)), stipple: (p) => [{ kind: "gradient", angleRad, start, end, driftHz: 0 }, ...areas.map((a) => area(p, a))], brass };
+  return {
+    kind, look, framing: "hero", paper: "kozo-noise", flow: "diffusion", scale: SITE_WASHI_SCALE,
+    fallbackColor: "transparent",
+    composition: (p, f) => strokes.map((s) => stroke(p, f, s)),
+    stipple: (p) => [{ kind: "gradient", angleRad, start, end, driftHz: 0 }, ...areas.map((a) => area(p, a))],
+    brass,
+  };
 }

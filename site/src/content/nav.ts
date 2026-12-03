@@ -6,7 +6,4 @@ export type { MegaMenuData, NavColumn, NavLink } from "../domain/nav";
 
 export const menus = [...primaryMenus, ...moreMenus];
 
-export const headerLinks: NavLink[] = [
-  { href: "/pricing", label: "Pricing" },
-  { href: "/docs", label: "Docs" },
-];
+export const headerLinks: NavLink[] = [];

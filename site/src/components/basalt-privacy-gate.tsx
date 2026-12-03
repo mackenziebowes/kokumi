@@ -4,6 +4,7 @@ import { PrivacyGateDiagram } from "./privacy-gate-diagram";
 
 export interface BasaltPrivacyGateProps {
   title: string;
+  body: string;
   facts: readonly string[];
   privacyHref: string;
   docsHref: string;
@@ -41,11 +42,12 @@ export function BasaltPrivacyGate(props: BasaltPrivacyGateProps) {
           <h2 className="font-heading text-[clamp(2rem,3.4vw,2.9rem)] font-medium leading-[1.06] tracking-[-0.03em] text-[var(--basalt-ink)]">
             {props.title}
           </h2>
+          <p className="mt-4 max-w-[44ch] text-base leading-relaxed text-[var(--basalt-ink)]/82">{props.body}</p>
 
           <ul className="mt-6 grid gap-3.5 text-base leading-relaxed text-[var(--basalt-ink)]/82">
             {props.facts.map((fact) => (
-              <li key={fact} className="flex items-start gap-3">
-                <span className="mt-2.5 h-[2px] w-3 shrink-0 bg-[var(--band-verified)]" aria-hidden="true" />
+              <li key={fact} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
+                <span className="mt-2.5 h-[2px] w-3 bg-[var(--band-verified)]" aria-hidden="true" />
                 <span>{fact}</span>
               </li>
             ))}

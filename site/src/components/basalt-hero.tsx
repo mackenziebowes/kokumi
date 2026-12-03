@@ -48,13 +48,13 @@ export function BasaltHero(props: BasaltHeroProps) {
         {info.meridianLabel}
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-16 lg:py-24">
-        <div className="max-w-[520px]" {...props.heroCue}>
-          <h1 className="font-heading text-[clamp(2.35rem,4.5vw,3.9rem)] font-medium leading-[1.04] tracking-[-0.035em] text-[var(--basalt-ink)]">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-14 lg:py-20">
+        <div className="max-w-[600px]" {...props.heroCue}>
+          <h1 className="font-heading text-[clamp(2.25rem,4.3vw,3.75rem)] font-medium leading-[1.04] tracking-[-0.035em] text-[var(--basalt-ink)]">
             {props.title}
           </h1>
 
-          <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-[var(--basalt-ink)]/80 sm:text-[1.05rem]">
+          <p className="mt-5 max-w-[48ch] text-base leading-relaxed text-[var(--basalt-ink)]/82 sm:text-[1.05rem]">
             {props.frame}
           </p>
 
@@ -63,7 +63,7 @@ export function BasaltHero(props: BasaltHeroProps) {
             onSelect={(next) => setMode((cur) => reduceLens(cur, { type: "select", mode: next }))}
           />
 
-          <div className="mt-7 flex flex-wrap items-center gap-3" {...props.ctaCue}>
+          <div className="mt-7 grid auto-cols-max grid-flow-col items-center gap-3" {...props.ctaCue}>
             <a
               data-slot="button"
               href={props.primaryHref}

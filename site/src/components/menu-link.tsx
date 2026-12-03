@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { featureByKey, featureByPath } from "../content/features";
 import type { MegaMenuData, NavLink } from "../content/nav";
 import { routeByPath } from "../content/routes";
+import { eventAttrs } from "../ports/events";
 import { StatusBadge } from "./status-badge";
 
 function labelFor(link: NavLink): string {
@@ -24,6 +25,8 @@ export function MenuLink({ link, pathname }: { link: NavLink; pathname: string }
     <a
       href={link.href}
       aria-current={pathname === link.href ? "page" : undefined}
+      aria-label={link.ariaLabel}
+      {...(link.goal ? eventAttrs(link.goal) : {})}
       className="block px-2 py-1.5 text-sm hover:bg-muted"
     >
       <span className="flex flex-wrap items-center gap-2">

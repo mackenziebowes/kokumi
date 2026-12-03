@@ -1,8 +1,12 @@
+import type { GoalEvent } from "../ports/events";
+
 export type NavLink = {
   href: string;
   label?: string;
   note?: string;
   feature?: string;
+  goal?: { name: GoalEvent; label?: string };
+  ariaLabel?: string;
 };
 
 export type NavColumn = { heading: string; links: NavLink[] };
