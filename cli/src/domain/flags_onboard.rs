@@ -12,17 +12,20 @@ pub(crate) fn take_write_flag(rest: &[String], i: &mut usize, opts: &mut WriteOp
 }
 
 pub fn parse_deploy(rest: &[String]) -> CliCommand {
-    let (mut site, mut config_file, mut opts, mut i) = (None, None, WriteOptions::default(), 0);
+    let (mut site, mut config_file, mut apply_schema, mut init_config, mut opts, mut i) =
+        (None, None, false, false, WriteOptions::default(), 0);
     while i < rest.len() {
         if rest[i] == "-h" || rest[i] == "--help" { return CliCommand::SubcommandHelp { name: "deploy" }; }
         if let Some(res) = take_write_flag(rest, &mut i, &mut opts, "kokumi deploy") { if let Err(e) = res { return e; } continue; }
         match rest[i].as_str() {
             "--site" => match take_val(rest, &mut i, "--site", "kokumi deploy --site <name>") { Ok(v) => site = Some(v.into()), Err(e) => return e },
-            "--config" => match take_val(rest, &mut i, "--config", "kokumi deploy --config wrangler.jsonc") { Ok(v) => config_file = Some(v.into()), Err(e) => return e },
+            "--config" => match take_val(rest, &mut i, "--config", "kokumi deploy --config kokumi/wrangler.jsonc") { Ok(v) => config_file = Some(v.into()), Err(e) => return e },
+            "--apply-schema" => { apply_schema = true; i += 1; }
+            "--init-config" => { init_config = true; i += 1; }
             other => return bad("unknown_flag", format!("Unknown flag `{other}` for `deploy`."), "kokumi deploy"),
         }
     }
-    CliCommand::Deploy { site, config_file, opts }
+    CliCommand::Deploy { site, config_file, apply_schema, init_config, opts }
 }
 
 pub fn parse_snippet(rest: &[String]) -> CliCommand {

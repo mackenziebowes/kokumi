@@ -15,11 +15,13 @@ pub enum WranglerStatus {
 pub struct LocalPrereqs {
     pub has_wrangler_config: bool,
     pub has_worker_bundle: bool,
+    #[serde(default)]
+    pub embedded_worker: bool,
 }
 
 impl Default for LocalPrereqs {
     fn default() -> Self {
-        Self { has_wrangler_config: true, has_worker_bundle: true }
+        Self { has_wrangler_config: true, has_worker_bundle: true, embedded_worker: false }
     }
 }
 

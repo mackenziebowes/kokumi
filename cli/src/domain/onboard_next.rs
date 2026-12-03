@@ -10,9 +10,9 @@ pub fn pick_next(
         if !prereqs.has_wrangler_config {
             return NextAction {
                 step: "deploy",
-                command: "cp wrangler.example.jsonc wrangler.jsonc".into(),
+                command: "kokumi deploy --init-config".into(),
                 human: true,
-                reason: "Copy wrangler.example.jsonc to wrangler.jsonc and set your D1 database_id before deploying.".into(),
+                reason: "Create kokumi/wrangler.jsonc and set your D1 database_id before deploying.".into(),
             };
         }
         return match wrangler {
@@ -84,7 +84,13 @@ pub fn render_onboard_human(report: &OnboardReport) -> String {
         WranglerStatus::Missing { detail } => format!("missing ({detail})"),
     };
     let cfg_label = if report.local_prereqs.has_wrangler_config { "present" } else { "missing" };
-    let wasm_label = if report.local_prereqs.has_worker_bundle { "ready" } else { "needs worker-build" };
+    let wasm_label = if report.local_prereqs.embedded_worker {
+        "embedded"
+    } else if report.local_prereqs.has_worker_bundle {
+        "ready"
+    } else {
+        "needs worker-build"
+    };
 
     let mut out = format!(
         "Kokumi onboarding ({})\nStage: {:?} | Wrangler: {wrangler} | wrangler.jsonc: {cfg_label} | Worker bundle: {wasm_label}\n\nChecklist:\n",

@@ -38,7 +38,7 @@ mod tests {
 
         let onboard = render_onboarding_skill(&payload);
         assert!(onboard.contains("kokumi onboard"));
-        assert!(onboard.contains("wrangler.example.jsonc"));
+        assert!(onboard.contains("kokumi/wrangler.jsonc"));
         assert!(onboard.contains("api_tokens"));
         assert!(!onboard.contains("wrangler secret put WRITE_TOKEN"));
         assert!(onboard.contains("kokumi init"));

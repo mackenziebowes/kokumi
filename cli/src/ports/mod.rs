@@ -92,11 +92,35 @@ pub trait ApiPort {
     }
 }
 
+/// Deployment request options for `kokumi deploy`.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct DeployRequest {
+    pub config_file: Option<String>,
+    pub apply_schema: bool,
+}
+
+/// Resolved deployment strategy based on config and embedded Worker availability.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum DeployPlan {
+    EmbeddedBundle { config_path: String, database_name: Option<String> },
+    LocalSource { config_path: Option<String>, database_name: Option<String> },
+    MissingBundle { config_path: String },
+}
+
 /// Deployment wrapper port (shells out to `wrangler`, never persists CF credentials).
 pub trait DeployPort {
     fn check_wrangler_auth(&self) -> Result<bool, String>;
     fn run_deploy(&self, config_file: Option<&str>) -> Result<String, String>;
     fn check_local_prereqs(&self) -> LocalPrereqs {
         LocalPrereqs::default()
+    }
+    fn resolve_deploy_plan(&self, config_file: Option<&str>) -> Result<DeployPlan, String> {
+        Ok(DeployPlan::LocalSource { config_path: config_file.map(Into::into), database_name: None })
+    }
+    fn run_deploy_request(&self, req: &DeployRequest) -> Result<String, String> {
+        self.run_deploy(req.config_file.as_deref())
+    }
+    fn write_init_config(&self, _path: &str, _content: &str) -> Result<(), String> {
+        Ok(())
     }
 }

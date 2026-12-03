@@ -4,9 +4,9 @@ Counts visits to pages, markdown twins and `llms.txt` at Cloudflare's edge, so a
 
 ## Quickstart (with an AI agent or terminal)
 
-1. Build the CLI: `cargo build --manifest-path cli/Cargo.toml --release` (or run directly with `cargo run --manifest-path cli/Cargo.toml -- onboard --format human`).
+1. Build the CLI with the embedded Worker bundle (`worker-build --release && KOKUMI_REQUIRE_EMBEDDED_WORKER=1 cargo build --manifest-path cli/Cargo.toml --release`) or install a release `kokumi` binary.
 2. Hand your AI assistant the onboarding runbook: `kokumi describe --format onboarding-skill`.
-3. Follow `kokumi onboard` step by step: copy `wrangler.example.jsonc` to `wrangler.jsonc`, create D1 and apply `schema.sql`, set `VISITOR_SALT` + `READ_TOKEN` (or `api_tokens`), run `kokumi deploy`, save your Worker URL with `kokumi init`, paste `kokumi snippet`, verify with `kokumi verify`, and finish with `kokumi handover`.
+3. In your site repository, follow `kokumi onboard`: run `kokumi deploy --init-config` to create `kokumi/wrangler.jsonc`, create D1 (`bunx wrangler d1 create <db>`), set `VISITOR_SALT` + `READ_TOKEN` (or `api_tokens`), run `kokumi deploy --apply-schema`, save your Worker URL with `kokumi init`, paste `kokumi snippet`, verify with `kokumi verify`, and finish with `kokumi handover`.
 
 ## Worker & API notes
 

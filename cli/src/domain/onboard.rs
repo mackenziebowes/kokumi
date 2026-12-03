@@ -69,9 +69,9 @@ mod tests {
     #[test]
     fn builds_report_for_missing_wrangler_cfg_deploy_before_init_midflow_and_complete() {
         let empty = OnboardStateFile::new("main", None);
-        let no_cfg = LocalPrereqs { has_wrangler_config: false, has_worker_bundle: false };
+        let no_cfg = LocalPrereqs { has_wrangler_config: false, has_worker_bundle: false, embedded_worker: false };
         let r0 = build_onboard_report("main", false, false, &empty, WranglerStatus::NotLoggedIn, no_cfg);
-        assert_eq!(r0.next_action.command, "cp wrangler.example.jsonc wrangler.jsonc");
+        assert_eq!(r0.next_action.command, "kokumi deploy --init-config");
 
         let ok_prereqs = LocalPrereqs::default();
         let r_login = build_onboard_report("main", false, false, &empty, WranglerStatus::NotLoggedIn, ok_prereqs);

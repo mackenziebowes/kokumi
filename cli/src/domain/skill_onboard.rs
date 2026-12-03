@@ -6,18 +6,18 @@ const READ_COMMANDS: &[&str] = &["describe", "health", "moved", "post", "agents"
 pub fn render_onboarding_skill(spec: &DescribePayload) -> String {
     let mut out = String::from("# Kokumi Onboarding Skill\n\n");
     out.push_str("## 1. Start or resume\n\n");
-    out.push_str("Run `kokumi onboard` first. It checks local config, `wrangler.jsonc`, `build/worker/shim.mjs`, and Wrangler auth, then prints `next_action`.\n");
-    out.push_str("Note: `kokumi deploy` works before `kokumi init` so you can deploy first and save your `*.workers.dev` URL afterward.\n\n");
+    out.push_str("Run `kokumi onboard` first. It checks local config, `kokumi/wrangler.jsonc` (or `wrangler.jsonc`), embedded/local Worker readiness, and Wrangler auth, then prints `next_action`.\n");
+    out.push_str("Note: `kokumi deploy` works standalone in any client repo (the CLI embeds the prebuilt Worker bundle and `schema.sql`) and works before `kokumi init` so you can deploy first and save your `*.workers.dev` URL afterward.\n\n");
     out.push_str("## 2. Cloudflare Worker, D1 & secrets bootstrap\n\n");
-    out.push_str("1. Copy `wrangler.example.jsonc` to `wrangler.jsonc` and set `ALLOWED_ORIGINS` (for external sites) plus your D1 ID.\n");
-    out.push_str("2. `bunx wrangler d1 create kokumi` (paste `database_id` into `wrangler.jsonc`).\n");
-    out.push_str("3. `bunx wrangler d1 execute kokumi --remote --file schema.sql`\n");
-    out.push_str("4. Set `VISITOR_SALT` (`openssl rand -hex 32` piped to `bunx wrangler secret put VISITOR_SALT`).\n");
+    out.push_str("1. Run `kokumi deploy --init-config` in your site repo to create `kokumi/wrangler.jsonc`, then set `ALLOWED_ORIGINS` and `CANONICAL_HOST`.\n");
+    out.push_str("2. `bunx wrangler d1 create <db-name>` (paste `database_id` into `kokumi/wrangler.jsonc`).\n");
+    out.push_str("3. Run `kokumi deploy --apply-schema` (applies embedded `schema.sql` to D1 and deploys the embedded Worker).\n");
+    out.push_str("4. Set `VISITOR_SALT` (`openssl rand -hex 32` piped to `bunx wrangler secret put VISITOR_SALT --config kokumi/wrangler.jsonc`).\n");
     out.push_str("5. Choose an auth setup matching `src/auth.rs`:\n");
-    out.push_str("   - **Read-only quick path:** `openssl rand -hex 32` piped to `bunx wrangler secret put READ_TOKEN`.\n");
+    out.push_str("   - **Read-only quick path:** `openssl rand -hex 32` piped to `bunx wrangler secret put READ_TOKEN --config kokumi/wrangler.jsonc`.\n");
     out.push_str("   - **Scoped read + temporary write (for `import` / `goal add`):** hash tokens via `sha256sum` and insert into D1 `api_tokens` (`scope='read'` and `scope='write'`), then revoke the write row on handover:\n");
     out.push_str("     `UPDATE api_tokens SET revoked_at = unixepoch()*1000 WHERE token_id = 'bootstrap-write';`\n");
-    out.push_str("6. Rebuilding the Worker requires Rust + `wasm32-unknown-unknown` + `worker-build` (or a prebuilt `build/` bundle).\n\n");
+    out.push_str("6. Only rebuilding the Worker from Kokumi source requires Rust + `wasm32-unknown-unknown` + `worker-build`.\n\n");
     out.push_str("## 3. Safety & human pause gates\n\n");
     out.push_str("- Run `--dry-run` before mutating remote state and save the echoed `idempotency_key`.\n");
     out.push_str("- Prefer `--token-env KOKUMI_READ_TOKEN` and `--write-token-env KOKUMI_WRITE_TOKEN` on `kokumi init` to keep secrets off process argv.\n");

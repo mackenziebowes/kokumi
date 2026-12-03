@@ -1,9 +1,11 @@
 pub mod config_fs;
+pub mod embedded_worker;
 pub mod http_curl;
 pub mod http_curl_campaigns;
 pub mod http_curl_write;
 pub mod http_util;
 pub mod wrangler;
+pub mod wrangler_plan;
 
 use std::io::{self, Write};
 use std::time::{SystemTime, UNIX_EPOCH};

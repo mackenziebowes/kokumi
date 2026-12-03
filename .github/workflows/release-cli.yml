@@ -10,7 +10,24 @@ permissions:
   id-token: write
 
 jobs:
+  build-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - name: Install worker-build
+        run: cargo install worker-build --locked
+      - name: Build Worker bundle
+        run: worker-build --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kokumi-worker-build
+          path: build
+
   build:
+    needs: build-worker
     strategy:
       matrix:
         include:
@@ -29,12 +46,18 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: kokumi-worker-build
+          path: build
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
       - name: Run CLI tests on host
         run: cargo test --manifest-path cli/Cargo.toml --locked
       - name: Build release binary
+        env:
+          KOKUMI_REQUIRE_EMBEDDED_WORKER: "1"
         run: cargo build --manifest-path cli/Cargo.toml --locked --release --target ${{ matrix.target }}
       - name: Package tarball
         run: |

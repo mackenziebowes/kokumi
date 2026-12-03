@@ -33,7 +33,7 @@ pub fn execute_with_all_ports(cmd: CliCommand, cfg: &dyn ConfigPort, api: &dyn A
     let site_req = match cmd {
         CliCommand::Onboard { site, format } => return hst::run_onboard(cfg, dep, site.as_deref(), format),
         CliCommand::Init { site, url, token, write_token, opts } => return hs::run_init(cfg, site, url, token, write_token, opts, now),
-        CliCommand::Deploy { site, config_file, opts } => return hd::run_deploy(cfg, dep, site.as_deref(), config_file.as_deref(), opts, now),
+        CliCommand::Deploy { site, config_file, apply_schema, init_config, opts } => return hd::run_deploy(cfg, dep, site.as_deref(), config_file.as_deref(), apply_schema, init_config, opts, now),
         CliCommand::Snippet { site, platform, cloudflare_proxied: cf, prod_host, opts } => return hv::run_snippet(cfg, site.as_deref(), platform, cf, prod_host.as_deref(), opts, now),
         CliCommand::Verify { site, path, opts } => return hv::run_verify(cfg, api, site.as_deref(), path.as_deref(), opts, now),
         CliCommand::Import { site, source, file, opts } => return ho::run_import(cfg, api, site.as_deref(), source, &file, opts, now),
