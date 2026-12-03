@@ -26,6 +26,14 @@ pub fn parse_goal(body: &serde_json::Value) -> std::result::Result<GoalInput, &'
     if target.is_empty() || target.chars().count() > 200 {
         return Err("goal target must be 1..=200 characters");
     }
+    if kind == "page_reached" {
+        if !target.starts_with('/') || target.starts_with("//") {
+            return Err("page_reached goal target must start with `/` (never `//`)");
+        }
+        if target.contains('?') || target.contains('#') {
+            return Err("page_reached targets cannot contain `?` or `#` because /api/hit strips query strings; use a dedicated path like /contact/thanks, component_submitted, or x-kokumi-goal");
+        }
+    }
     Ok(GoalInput { name: name.to_string(), kind, target: target.to_string() })
 }
 
@@ -62,6 +70,9 @@ mod tests {
         assert!(parse_goal(&serde_json::json!({ "name": "", "kind": "page_reached", "target": "/x" })).is_err());
         assert!(parse_goal(&serde_json::json!({ "name": "g", "kind": "bad", "target": "/x" })).is_err());
         assert!(parse_goal(&serde_json::json!({ "name": "g", "kind": "tool_used", "target": "" })).is_err());
+        assert!(parse_goal(&serde_json::json!({ "name": "g", "kind": "page_reached", "target": "/contact?sent=1" })).is_err());
+        assert!(parse_goal(&serde_json::json!({ "name": "g", "kind": "page_reached", "target": "/contact#thanks" })).is_err());
+        assert!(parse_goal(&serde_json::json!({ "name": "g", "kind": "page_reached", "target": "//evil.com" })).is_err());
 
         let schema = include_str!("../../schema.sql");
         let mig = include_str!("../../migrations/2026-12-02-goals-idempotency.sql");

@@ -10,8 +10,12 @@
     "binding": "ASSETS"
   },
   "vars": {
-    "ALLOWED_ORIGINS": "https://your-site.example"
+    "ALLOWED_ORIGINS": "https://your-site.example",
+    "CANONICAL_HOST": "your-site.example"
   },
+  // Optional: bind an existing SSR/dynamic Worker in front of Kokumi (Option C):
+  // "services": [{ "binding": "UPSTREAM", "service": "your-site-worker" }],
+  // Optional: set `wrangler secret put SIDECAR_SECRET` if using POST /api/internal/edge-hit.
   "d1_databases": [
     {
       "binding": "DB",

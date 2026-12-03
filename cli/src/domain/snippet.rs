@@ -43,17 +43,32 @@ impl Platform {
 pub struct SnippetPlan {
     pub platform: &'static str,
     pub mode: &'static str,
+    pub prod_host: Option<String>,
     pub script_tag: String,
     pub paste_location: &'static str,
     pub progressive_note: &'static str,
 }
 
-pub fn render_snippet(platform: Platform, endpoint: &str, cloudflare_proxied: bool) -> SnippetPlan {
+fn clean_host(raw: &str) -> Option<String> {
+    let h = raw.trim().to_ascii_lowercase();
+    let h = h.strip_prefix("https://").or_else(|| h.strip_prefix("http://")).unwrap_or(&h);
+    let h = h.split('/').next().unwrap_or("").split(':').next().unwrap_or("");
+    let h = h.strip_prefix("www.").unwrap_or(h);
+    if h.is_empty() { None } else { Some(h.to_string()) }
+}
+
+pub fn render_snippet(platform: Platform, endpoint: &str, cloudflare_proxied: bool, prod_host: Option<&str>) -> SnippetPlan {
     let base = endpoint.trim().trim_end_matches('/');
-    let (mode, script_tag) = if cloudflare_proxied {
-        ("same_origin_edge", "<script src=\"/visit.js\" defer></script>".into())
+    let host = prod_host.and_then(clean_host);
+    let host_attr = host.as_ref().map(|h| format!(" data-prod-host=\"{h}\"")).unwrap_or_default();
+    let (mode, raw_tag) = if cloudflare_proxied {
+        ("same_origin_edge", format!("<script src=\"/visit.js\"{host_attr} defer></script>"))
     } else {
-        ("cors_beacon", format!("<script src=\"{base}/visit.js\" data-endpoint=\"{base}\" defer></script>"))
+        ("cors_beacon", format!("<script src=\"{base}/visit.js\" data-endpoint=\"{base}\"{host_attr} defer></script>"))
+    };
+    let script_tag = match (platform, &host) {
+        (Platform::Astro, Some(h)) => format!("{{Astro.url.hostname.replace(/^www\\./, \"\") === \"{h}\" && {raw_tag}}}"),
+        _ => raw_tag,
     };
     let paste_location = match platform {
         Platform::Html => "Before </head> in your base HTML template.",
@@ -67,8 +82,22 @@ pub fn render_snippet(platform: Platform, endpoint: &str, cloudflare_proxied: bo
     SnippetPlan {
         platform: platform.name(),
         mode,
+        prod_host: host,
         script_tag,
         paste_location,
-        progressive_note: "Cloudflare in front unlocks edge AI crawler counts, .md twins, and llms.txt; external CMS mode captures browser beacons over CORS.",
+        progressive_note: "Cloudflare in front unlocks edge AI counts, .md twins, and llms.txt; pair --prod-host with CANONICAL_HOST in wrangler.jsonc to prevent staging writes.",
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn renders_astro_prod_host_guard() {
+        let p = render_snippet(Platform::Astro, "https://timelessphoto.ca", true, Some("https://www.timelessphoto.ca"));
+        assert_eq!(p.prod_host.as_deref(), Some("timelessphoto.ca"));
+        assert!(p.script_tag.contains("Astro.url.hostname"));
+        assert!(p.script_tag.contains("data-prod-host=\"timelessphoto.ca\""));
     }
 }

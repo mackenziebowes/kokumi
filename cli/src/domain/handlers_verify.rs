@@ -13,13 +13,14 @@ pub fn run_snippet(
     site_req: Option<&str>,
     platform: Platform,
     cloudflare_proxied: bool,
+    prod_host: Option<&str>,
     opts: WriteOptions,
     now: i64,
 ) -> CliOutput {
     let (cfg, warnings) = match config.load() { Ok(v) => v, Err(e) => return config_err(e) };
     let (site, entry) = match resolve_site(&cfg, site_req) { Ok(v) => v, Err(e) => return config_err(e) };
     let idem = resolve_idempotency_key(opts.idempotency_key.as_deref(), "snippet", now, site);
-    let plan = render_snippet(platform, &entry.url, cloudflare_proxied);
+    let plan = render_snippet(platform, &entry.url, cloudflare_proxied, prod_host);
     if !opts.dry_run {
         let mut state = config.load_state(site).unwrap_or_else(|_| OnboardStateFile::new(site, Some(entry.url.clone())));
         advance_stage(&mut state, OnboardStage::SnippetPrinted, "snippet");

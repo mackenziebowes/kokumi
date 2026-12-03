@@ -43,8 +43,27 @@ pub fn validate_goal(name: &str, kind: GoalKind, target: &str) -> Result<GoalDef
     if t.is_empty() || t.chars().count() > 200 {
         return Err("goal target must be 1..=200 characters");
     }
-    if kind == GoalKind::PageReached && !t.starts_with('/') {
-        return Err("page_reached goal target must start with `/`");
+    if kind == GoalKind::PageReached {
+        if !t.starts_with('/') || t.starts_with("//") {
+            return Err("page_reached goal target must start with `/` (never `//`)");
+        }
+        if t.contains('?') || t.contains('#') {
+            return Err("page_reached targets cannot contain `?` or `#` because /api/hit strips query strings; use a dedicated path like /contact/thanks, component_submitted, or x-kokumi-goal");
+        }
     }
     Ok(GoalDef { name: n.into(), kind, target: t.into() })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validates_page_reached_against_query_and_fragment() {
+        assert!(validate_goal("c", GoalKind::PageReached, "/contact/thanks").is_ok());
+        assert!(validate_goal("c", GoalKind::PageReached, "/contact?sent=1").is_err());
+        assert!(validate_goal("c", GoalKind::PageReached, "/contact#thanks").is_err());
+        assert!(validate_goal("c", GoalKind::PageReached, "//evil.com").is_err());
+        assert!(validate_goal("c", GoalKind::ComponentSubmitted, "contact_form").is_ok());
+    }
 }

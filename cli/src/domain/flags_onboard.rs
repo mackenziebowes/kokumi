@@ -26,7 +26,7 @@ pub fn parse_deploy(rest: &[String]) -> CliCommand {
 }
 
 pub fn parse_snippet(rest: &[String]) -> CliCommand {
-    let (mut site, mut platform, mut cf, mut opts, mut i) = (None, Platform::Html, true, WriteOptions::default(), 0);
+    let (mut site, mut platform, mut cf, mut prod_host, mut opts, mut i) = (None, Platform::Html, true, None, WriteOptions::default(), 0);
     let fix = "kokumi snippet --platform html";
     while i < rest.len() {
         if rest[i] == "-h" || rest[i] == "--help" { return CliCommand::SubcommandHelp { name: "snippet" }; }
@@ -37,10 +37,11 @@ pub fn parse_snippet(rest: &[String]) -> CliCommand {
                 Ok(v) => match Platform::parse(v) { Some(p) => platform = p, None => return bad("invalid_platform", format!("Unknown platform `{v}`."), fix) },
                 Err(e) => return e,
             },
+            "--prod-host" => match take_val(rest, &mut i, "--prod-host", fix) { Ok(v) => prod_host = Some(v.into()), Err(e) => return e },
             "--external" => { cf = false; i += 1; }
             "--cloudflare" => { cf = true; i += 1; }
             other => return bad("unknown_flag", format!("Unknown flag `{other}` for `snippet`."), fix),
         }
     }
-    CliCommand::Snippet { site, platform, cloudflare_proxied: cf, opts }
+    CliCommand::Snippet { site, platform, cloudflare_proxied: cf, prod_host, opts }
 }

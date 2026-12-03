@@ -14,15 +14,15 @@ pub fn onboarding_commands() -> Vec<CommandSpec> {
             arg("--site <name>", "Target site key.", false),
             arg("--format json|human", "Output JSON envelope (default) or terminal checklist.", false),
         ]),
-        cmd("init", "Save mode-600 site endpoint and tokens.", "Step 1 of onboarding.", "SuccessEnvelope<InitState>", vec![
-            arg("--url <url>", "Worker base URL (https:// or http://localhost).", true),
-            arg("--token <tok>", "Worker READ_TOKEN literal (or use --token-env).", false),
-            arg("--token-env <var>", "Read READ_TOKEN from environment variable.", false),
-            arg("--write-token <tok>", "Temporary bootstrap write token literal.", false),
-            arg("--write-token-env <var>", "Read temporary WRITE_TOKEN from env var.", false),
+        cmd("init", "Save mode-600 site endpoint and tokens.", "Onboarding step 1.", "SuccessEnvelope<InitState>", vec![
+            arg("--url <url>", "Worker base URL (https or localhost).", true),
+            arg("--token <tok>", "Worker READ_TOKEN literal (or --token-env).", false),
+            arg("--token-env <var>", "Env var for READ_TOKEN.", false),
+            arg("--write-token <tok>", "Temporary bootstrap write token.", false),
+            arg("--write-token-env <var>", "Env var for temporary WRITE_TOKEN.", false),
             arg("--site <name>", "Target site key.", false),
             arg("--dry-run", "Plan without writing config.", false),
-            arg("--idempotency-key <key>", "Idempotency key echoed in envelope.", false),
+            arg("--idempotency-key <key>", "Idempotency key.", false),
         ]),
         cmd("deploy", "Check wrangler auth and deploy Worker.", "Step 2 of onboarding.", "SuccessEnvelope<DeployState>", vec![
             arg("--config <file>", "Optional wrangler config path.", false),
@@ -30,7 +30,8 @@ pub fn onboarding_commands() -> Vec<CommandSpec> {
         ]),
         cmd("snippet", "Print CMS tracking tag for /visit.js.", "Step 3 of onboarding.", "SuccessEnvelope<SnippetPlan>", vec![
             arg("--platform html|astro|nextjs|wordpress|shopify|squarespace|wix", "Target CMS/framework.", false),
-            arg("--external", "Emit cross-origin CORS script tag.", false),
+            arg("--external", "Emit cross-origin CORS tag.", false),
+            arg("--prod-host <host>", "Guard tag to prod hostname.", false),
         ]),
         cmd("verify", "Send synthetic beacon and check /api/v1/views.", "Step 4 of onboarding.", "SuccessEnvelope<VerifyState>", vec![
             arg("--path <path>", "Path for synthetic hit.", false),

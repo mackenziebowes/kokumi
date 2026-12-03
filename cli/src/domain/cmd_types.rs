@@ -49,7 +49,7 @@ pub enum CliCommand {
     Onboard { site: Option<String>, format: OnboardFormat },
     Init { site: String, url: String, token: TokenInput, write_token: Option<TokenInput>, opts: WriteOptions },
     Deploy { site: Option<String>, config_file: Option<String>, opts: WriteOptions },
-    Snippet { site: Option<String>, platform: Platform, cloudflare_proxied: bool, opts: WriteOptions },
+    Snippet { site: Option<String>, platform: Platform, cloudflare_proxied: bool, prod_host: Option<String>, opts: WriteOptions },
     Verify { site: Option<String>, path: Option<String>, opts: WriteOptions },
     Import { site: Option<String>, source: ImportSource, file: String, opts: WriteOptions },
     GoalAdd { site: Option<String>, name: String, kind: GoalKind, target: String, opts: WriteOptions },

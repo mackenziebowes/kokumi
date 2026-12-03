@@ -1,26 +1,33 @@
-//! Kokumi: edge analytics + static site server.
+//! Kokumi: edge analytics + static/upstream site server.
 mod auth;
 mod classify;
 mod days;
+mod dry_run;
+mod edge_hit;
 mod go;
+mod goal_header;
+mod host_guard;
 mod lead;
 mod limits;
 mod page;
 mod privacy;
 mod ranges;
 mod read;
+mod serve;
+mod sidecar;
 mod store;
+mod tail;
 mod tool;
 mod types;
 mod write;
 
-use std::net::IpAddr;
 use std::sync::OnceLock;
 use days::day_before;
+use host_guard::HostMode;
 use read::read_api;
 use store::record;
 use types::*;
-use worker::wasm_bindgen::JsValue;
+use worker::wasm_bindgen::{JsValue, prelude::wasm_bindgen};
 use worker::*;
 
 // Same-site clicks strip www.; cross-site links remain referrals.
@@ -47,40 +54,23 @@ pub(crate) fn s(v: &str) -> JsValue {
     JsValue::from_str(v)
 }
 
-// ---------- adapters ----------
-fn hit_of(req: &Request, url: &Url, kind: PageKind) -> Hit {
-    let ua = req.headers().get("user-agent").ok().flatten();
-    let ip: Option<IpAddr> = req.headers().get("cf-connecting-ip").ok().flatten().and_then(|v| v.parse().ok());
-    let caller = classify::caller(book(), ua.as_deref(), ip);
-    let (operator, product) = match &caller {
-        Caller::Agent { operator, product, .. } => (operator.name().to_string(), product.name().to_string()),
-        _ => (String::new(), String::new()),
-    };
-    // ?ref= is ours; utm_source= is how ChatGPT and most others tag a link (utm_source=chatgpt.com).
-    let tag_of = |key: &str| url.query_pairs().find(|(k, _)| k == key).map(|(_, v)| classify::ref_tag(&v)).filter(|t| !t.is_empty());
-    let ref_tag = tag_of("ref").or_else(|| tag_of("utm_source")).unwrap_or_default();
-    let referrer_host = req.headers().get("referer").ok().flatten().map(|r| classify::referrer_host(&r, &[own_host(url).as_str()])).unwrap_or_default();
-    let referrer_path = match kind {
-        PageKind::Page => req.headers().get("referer").ok().flatten().map(|r| classify::referrer_path(&r, &[own_host(url).as_str()])).unwrap_or_default(),
-        _ => String::new(),
-    };
-    Hit { day: today(), path: url.path().chars().take(200).collect(), kind, ref_tag, referrer_host, referrer_path, audience: classify::audience(&caller), operator, product }
-}
-
-fn is_projects(path: &str) -> bool {
-    path == "/projects" || path.starts_with("/projects/")
-}
-
-async fn serve(req: Request, env: &Env, path: &str) -> Result<Response> {
-    if is_projects(path)
-        && req.method() == Method::Get
-        && let Ok(svc) = env.service("PROJECTS")
-        && let Ok(copy) = req.clone()
-        && let Ok(resp) = svc.fetch_request(copy).await
-    {
-        return Ok(resp);
+fn hit_of(req: &Request, url: &Url) -> Option<Hit> {
+    if req.method() != Method::Get {
+        return None;
     }
-    env.assets("ASSETS")?.fetch_request(req).await
+    let ua = req.headers().get("user-agent").ok().flatten();
+    let ip = req.headers().get("cf-connecting-ip").ok().flatten();
+    let referer = req.headers().get("referer").ok().flatten();
+    edge_hit::build_hit(
+        &today(),
+        url.path(),
+        url.query(),
+        ua.as_deref(),
+        ip.as_deref(),
+        referer.as_deref(),
+        url.host_str(),
+        book(),
+    )
 }
 
 #[event(fetch)]
@@ -95,6 +85,9 @@ pub async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     }
     if matches!(path.as_str(), "/api/hit" | "/api/engaged" | "/api/events") {
         return page::page_event(req, &env, &path).await;
+    }
+    if path == "/api/internal/edge-hit" {
+        return sidecar::handle(req, &url, &env, &ctx).await;
     }
     if path == "/api/lead" {
         return lead::submit(req, &env).await;
@@ -111,13 +104,21 @@ pub async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
     if let Some(resp) = go::try_redirect(&req, &env, &ctx, &path).await? {
         return Ok(resp);
     }
-    let counted = if req.method() == Method::Get { classify::kind_of(&path) } else { None };
-    let hit = counted.map(|kind| hit_of(&req, &url, kind));
-    let resp = serve(req, &env, &path).await?;
+    let mode = host_guard::host_mode(&env, &req, &url);
+    let hit = hit_of(&req, &url);
+    let resp = serve::forward(req, &env, &path).await?;
+    let (mut resp, server_goals) = goal_header::strip_goal_header(resp).await?;
+    if mode == HostMode::NonCanonicalDryRun {
+        let _ = resp.headers_mut().set("x-kokumi-dry-run", "skipped-non-canonical");
+        return Ok(resp);
+    }
+    if !server_goals.is_empty() {
+        goal_header::record_server_goals(&env, &ctx, &path, server_goals);
+    }
     if let Some(hit) = hit
         && resp.status_code() == 200
+        && let Ok(db) = db_of(&env)
     {
-        let db = db_of(&env)?;
         ctx.wait_until(async move {
             if let Err(e) = record(&db, &hit).await {
                 limits::note_write_failure(&e.to_string());
@@ -126,4 +127,9 @@ pub async fn fetch(req: Request, env: Env, ctx: Context) -> Result<Response> {
         });
     }
     Ok(resp)
+}
+
+#[wasm_bindgen(js_name = "tail")]
+pub async fn tail(events: JsValue, env: Env, ctx: worker::worker_sys::Context) {
+    tail::handle(events, &env, &Context::new(ctx));
 }

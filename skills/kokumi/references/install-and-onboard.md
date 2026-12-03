@@ -30,6 +30,12 @@ kokumi describe --format onboarding-skill
 2. Copy `wrangler.example.jsonc` to `wrangler.jsonc`:
    - Keep `"binding": "DB"`, `"database_name": "kokumi"`.
    - Set `"ALLOWED_ORIGINS"` in `"vars"` (comma-separated origins, e.g. `"https://example.com,https://www.example.com"`) if serving external sites or allowlisting off-path `/go/` targets.
+   - Set `"CANONICAL_HOST"` in `"vars"` (e.g. `"example.com"`) so preview/staging hosts (`*.pages.dev`, `*.workers.dev`, `localhost`) never write to prod D1 and instead return `X-Kokumi-Dry-Run: true` diagnostics.
+   - **Dynamic-site topologies (zero Kokumi fork):**
+     - *Option A (Partial routes, Workers Free):* Bind Cloudflare route patterns on your domain for `/visit.js`, `/api/hit`, `/api/engaged`, `/api/events`, `/go/*` (`Beacon-Human` + `cited_confirmed` work; edge `IP-Verified-AI` GETs stay `0`).
+     - *Option C (`UPSTREAM` Service Binding, Workers Free):* Add `"services": [{ "binding": "UPSTREAM", "service": "your-site-worker" }]` in `wrangler.jsonc` so Kokumi sits in front, records edge AI reads fail-open, strips/records `x-kokumi-goal`, and forwards unmatched `GET`/`POST` traffic to your site Worker.
+     - *Inverted Sidecar (Site Worker stays in front):* Keep your Worker on the domain and send `ctx.waitUntil(env.KOKUMI.fetch("https://kokumi/api/internal/edge-hit", { method: "POST", headers: { "content-type": "application/json", "x-kokumi-sidecar-secret": env.SIDECAR_SECRET }, body: JSON.stringify({ path: url.pathname, query: url.search, ip: req.headers.get("cf-connecting-ip"), user_agent: req.headers.get("user-agent"), referer: req.headers.get("referer"), host: url.hostname, status: resp.status }) }))`.
+     - *Tail Worker (Workers Paid, 0 ms latency):* Add `"tail_consumers": [{ "service": "kokumi-analytics" }]` to your site Worker's `wrangler.jsonc`; Kokumi exports `tail` and counts edge AI hits + `x-kokumi-goal` headers out-of-band.
 3. Create D1 and paste its returned `database_id` into `wrangler.jsonc`:
    ```bash
    bunx wrangler d1 create kokumi
@@ -90,23 +96,29 @@ Generate the exact copy-paste tracking snippet for the user's stack (`html`, `as
 
 ```bash
 # Same-origin Cloudflare proxied deployment (unlocks edge AI IP verification + .md/llms.txt + /go/):
-kokumi snippet --platform astro --cloudflare
+kokumi snippet --platform astro --cloudflare --prod-host your-site.example
 
 # External origin / non-Cloudflare host (CORS beacon mode):
-kokumi snippet --platform nextjs --external
+kokumi snippet --platform nextjs --external --prod-host your-site.example
 ```
+
+**Prod-host & localhost hygiene:** `/visit.js` automatically skips `localhost`, `127.0.0.1`, `[::1]`, and `file:` unless `data-allow-local` is present, and checks `data-prod-host` when set. Pair with `CANONICAL_HOST` in `wrangler.jsonc` so DevTools / CI on staging hosts receive `{ "dry_run": true, "would_record": ..., "warnings": [...] }` with header `X-Kokumi-Dry-Run: true` instead of polluting prod D1.
 
 **Human pause gate:** If the user manages an external CMS (WordPress, Shopify, Squarespace, Wix) or another repo, pause and hand them the snippet cleanly to paste.
 
-### Optional Post Scorecard & Author Metadata
+### Optional Post Scorecard & Strict-CSP Conversion Tags
 
-To unlock Day 1 / 7 / 30 baselines in `kokumi post <slug>`, add optional `<meta name="kokumi:*">` tags in `<head>` (any page without them stays a normal page):
+To unlock Day 1 / 7 / 30 baselines in `kokumi post <slug>` and strict-CSP confirmation events (e.g., rendering `?sent=1` without inline JS or query-string `page_reached` goals), add optional `<meta name="kokumi:*">` tags in `<head>`:
 
 ```html
 <meta name="kokumi:label" content="post" />        <!-- post | product | offer -->
 <meta name="kokumi:publishedAt" content="2026-12-02T10:00:00-07:00" />
 <meta name="kokumi:title" content="Post Title" />
+<!-- Optional declarative conversion (fires component_submitted on load; also supports data-kokumi-event): -->
+<meta name="kokumi:event" content="contact_form:submitted" />
 ```
+
+For dynamic SSR `POST` handlers (such as `POST /api/contact` -> `303 /contact?sent=1`), emit response header `x-kokumi-goal: contact_submitted`; `UPSTREAM` and `tail` capture it server-side and strip it before reaching the browser. Note: `page_reached` goals reject `?` and `#` because `/api/hit` strips query strings.
 
 ## 4. Verify Live Collection (`verify`)
 

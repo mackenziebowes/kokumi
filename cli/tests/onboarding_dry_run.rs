@@ -1,6 +1,6 @@
 mod common;
 
-use common::onboard::{MemConfig, StubApi, run};
+use common::onboard::{MemConfig, StubApi, run, run_with_deploy};
 use common::{BufOut, s};
 use kokumi_cli::adapters::run_with_args;
 use kokumi_cli::domain::contract::ExitCode;
@@ -26,6 +26,14 @@ fn dry_run_and_dual_skills_work_without_side_effects() {
     let dry_goal = run(&["goal", "add", "lead", "--kind", "component_submitted", "--target", "lead_form", "--dry-run"], &cfg, &api, true);
     assert_eq!(dry_goal["data"]["dry_run"], true);
     assert!(api.goals_posted.borrow().is_empty());
+
+    let (bad_code, bad_goal) = run_with_deploy(&["goal", "add", "contact", "--kind", "page_reached", "--target", "/contact?sent=1", "--dry-run"], &cfg, &api, Ok(true));
+    assert_eq!(bad_code, ExitCode::BadUsage);
+    assert_eq!(bad_goal["error"], "invalid_goal");
+
+    let snip = run(&["snippet", "--platform", "astro", "--prod-host", "timelessphoto.ca", "--dry-run"], &cfg, &api, true);
+    assert_eq!(snip["data"]["snippet"]["prod_host"], "timelessphoto.ca");
+    assert!(snip["data"]["snippet"]["script_tag"].as_str().unwrap().contains("Astro.url.hostname"));
 
     let dry_hand = run(&["handover", "--dry-run"], &cfg, &api, true);
     assert_eq!(dry_hand["data"]["would_drop_write_token"], true);
