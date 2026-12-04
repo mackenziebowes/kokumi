@@ -1,41 +1,46 @@
 import type { PageCopy } from "../../domain/page-copy";
+import {
+  campaignLinksApiSnippet,
+  campaignLinksCliSnippet,
+  campaignLinksLead,
+  campaignLinksPath,
+} from "../campaign-links";
 
 export const featuresCampaignLinksPage: PageCopy = {
-  path: "/features/campaign-links",
-  lead: "Mint branded /go/<channel>/<slug> redirects on your own domain, capture all five UTM parameters without cookies, and separate human edge clicks from link-preview bots and mobile drop-offs.",
+  path: campaignLinksPath,
+  lead: campaignLinksLead,
   sections: [
     {
-      heading: "Be a disciplined operator without third-party shortener rent",
-      body: "Dark-social apps like X, Slack, Discord, and WhatsApp strip referrers and pre-fetch every pasted URL. First-party /go/<channel>/<slug> links live on your own Worker and D1 database at $0 monthly cost, recording human clicks before browsers drop parameters while keeping preview bots out of click counts.",
+      heading: "Mint first-party /go/ links and isolate preview bots",
+      body: "Dark-social apps strip referrers and pre-fetch every pasted link. First-party /go/<channel>/<slug> redirects run on your own Worker and D1 database at zero monthly shortener rent, keeping previewers like Twitterbot and Slackbot in preview_bots while counting real browsers in edge_clicks.",
       bullets: [
-        "Isolates Twitterbot, Slackbot-LinkExpanding, Discordbot, LinkedInBot, WhatsApp, and facebookexternalhit into preview_bots.",
-        "Validates target destinations at both write time and redirect time against relative paths or ALLOWED_ORIGINS.",
+        "Validates target destinations at write time and redirect time against relative paths or ALLOWED_ORIGINS.",
         "Sets Cache-Control: no-store, private and X-Robots-Tag: noindex on every 302 redirect.",
+        "Manages active and archived links with idempotent POST /api/v1/campaigns writes and kokumi link commands.",
       ],
       code: {
         lang: "sh",
-        snippet: "kokumi link add x/launch --target /posts/launch --utm-source x --utm-medium social --utm-campaign dec-launch",
+        snippet: campaignLinksCliSnippet,
       },
     },
     {
-      heading: "Do clean URL sharing with zero-cookie _k scrubbing",
-      body: "Instead of leaving ?utm_source=... query soup in the address bar where copy-paste shares leak tags across channels, /go/<channel>/<slug> passes a tiny ?_k=<channel>/<slug> correlation token. The page beacon reads it once, hydrates canonical UTMs server-side, and scrubs _k immediately via history.replaceState.",
+      heading: "Scrub ?_k= without cookies and keep query parameters",
+      body: "Instead of leaving ?utm_source=... query soup in the address bar where shares leak tags across channels, /go/<channel>/<slug> passes ?_k=<channel>/<slug>. The beacon reads _k once on POST /api/hit, hydrates canonical UTMs in D1, and removes _k via history.replaceState.",
       bullets: [
-        "Zero cookies set and RAW_IP_OPT_IN=false stays untouched.",
-        "Preserves existing query parameters and #hash fragments while scrubbing _k from the URL bar.",
-        "Captures utm_source, utm_medium, utm_campaign, utm_content, and utm_term on organic UTM landings too.",
+        "Zero cookies set while keeping RAW_IP_OPT_IN=false untouched.",
+        "Preserves existing query parameters and #hash fragments when scrubbing _k from the URL bar.",
+        "Captures up to 5 UTM parameters on links (4 in hit rollups) plus organic ?utm_* landings.",
       ],
       code: {
         lang: "sh",
-        snippet: "kokumi campaigns --since 14d --channel x --format markdown",
+        snippet: campaignLinksApiSnippet,
       },
     },
     {
-      heading: "Have edge-vs-beacon drop-off visibility in one ledger",
-      body: "Comparing pre-JS edge clicks against JS-verified beacon landings exposes slow landing pages and in-app webview drops immediately. Any link with at least 5 edge clicks and a landing rate below 65% is flagged in the Dashboard Campaigns panel and Markdown proof exports.",
+      heading: "Spot mobile webview drop-offs in one ledger",
+      body: "Comparing pre-JS edge_clicks against JS-verified beacon_visits surfaces slow pages and in-app browser drop-offs. Any link with at least 5 edge clicks and a landing rate below 65% is flagged in the ledger and CLI exports.",
       bullets: [
-        "Inspect active and archived links plus organic 5-field UTMs in GET /api/v1/campaigns.",
-        "Export deterministic Markdown and JSON campaign proof with zero em dashes.",
+        "Inspect registered links, organic UTM rows, and landing rates in GET /api/v1/campaigns.",
         "Quarantine visitor-written UTM strings inside {\"untrusted\": ...} wrappers in CLI JSON.",
       ],
     },

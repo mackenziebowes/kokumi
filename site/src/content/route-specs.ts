@@ -26,7 +26,7 @@ export const routeSpecs: RouteSpec[] = [
   page("/features/api", "Read API", "api"),
   page("/features/privacy", "Privacy", "privacy"),
   page("/features/post-scorecard", "Post scorecard", "post-scorecard"),
-  stub("/features/campaign-links", "Campaign links", "launch", "campaign-links"),
+  page("/features/campaign-links", "Campaign links", "campaign-links"),
   stub("/features/digest", "What moved digest", "launch", "digest"),
   stub("/features/goals", "Goals", "launch", "goals"),
   stub("/features/data-health", "Data health alerts", "launch", "data-health"),
