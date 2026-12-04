@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isMobileUserAgent, washiBootBlockReason, type WashiBootEnv } from "./mobile-ua";
+import { isMobileBrowser, isMobileUserAgent, washiBootBlockReason, type WashiBootEnv } from "./mobile-ua";
 
 const DESKTOP_LINUX_UA =
   "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
@@ -57,5 +57,12 @@ describe("washiBootBlockReason", () => {
 
   test("returns null when desktop browser supports offscreen WebGPU workers", () => {
     expect(washiBootBlockReason(true, fullDesktop)).toBeNull();
+  });
+});
+
+describe("isMobileBrowser", () => {
+  test("reads passed environment fields cleanly", () => {
+    expect(isMobileBrowser({ userAgent: MOBILE_UAS[0] })).toBe(true);
+    expect(isMobileBrowser({ userAgent: DESKTOP_MAC_UA, uaDataMobile: false })).toBe(false);
   });
 });

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { createCallouts, createParticles, stepMurmuration, type MurmurationState } from "../adapters/murmuration-engine";
 import type { ChoreographyMode } from "../domain/hero-lens";
+import { isMobileBrowser } from "../domain/mobile-ua";
 
 export function MurmurationCanvas({ choreography = "split" }: { choreography?: ChoreographyMode }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -10,9 +11,14 @@ export function MurmurationCanvas({ choreography = "split" }: { choreography?: C
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    const parent = canvas?.parentElement;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !parent || !ctx) return;
+    if (!canvas) return;
+    if (isMobileBrowser()) {
+      canvas.dataset.murmurationStatus = "disabled:mobile";
+      return;
+    }
+    const parent = canvas.parentElement;
+    const ctx = canvas.getContext("2d");
+    if (!parent || !ctx) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const state: MurmurationState = {

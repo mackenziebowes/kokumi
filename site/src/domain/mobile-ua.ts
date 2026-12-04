@@ -27,10 +27,16 @@ function readBrowserEnv(): WashiBootEnv {
   };
 }
 
+/** Return true when the active browser environment identifies as mobile or tablet. */
+export function isMobileBrowser(env?: Pick<WashiBootEnv, "userAgent" | "uaDataMobile">): boolean {
+  const e = env ?? readBrowserEnv();
+  return isMobileUserAgent(e.userAgent, e.uaDataMobile);
+}
+
 /** Return the reason Washi WebGPU shader boot is skipped, or null when ready to boot. */
 export function washiBootBlockReason(hasOffscreen: boolean, env?: WashiBootEnv): WashiBootBlockReason | null {
   const e = env ?? readBrowserEnv();
-  if (isMobileUserAgent(e.userAgent, e.uaDataMobile)) return "disabled:mobile";
+  if (isMobileBrowser(e)) return "disabled:mobile";
   if (!e.hasWorker || !e.hasGpu || !hasOffscreen) return "unsupported";
   return null;
 }
