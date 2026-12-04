@@ -73,7 +73,7 @@ describe("WCAG AA contrast & surface isolation", () => {
 
   it("uses semantic CSS vars for surfaces without descendant overrides", () => {
     expect(read("site/src/components/mega-menu.tsx")).toContain('data-surface="washi"');
-    expect(read("site/src/components/mobile-nav.tsx")).toContain('data-surface="washi"');
+    expect(read("site/src/components/mobile-nav-drawer.tsx")).toContain('data-surface="washi"');
     for (const s of [washiVars, basaltVars]) {
       expect(s["--surface-link"]).toBeDefined();
       expect(s["--status-live-fg"]).toBeDefined();

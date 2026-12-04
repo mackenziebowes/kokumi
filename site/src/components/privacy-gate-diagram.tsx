@@ -20,7 +20,7 @@ export function PrivacyGateDiagram({
   }
 
   return (
-    <div className="overflow-hidden border border-[var(--basalt-hair)] bg-[var(--basalt-elevated)]/75 backdrop-blur-sm">
+    <div className="overflow-hidden border border-[var(--basalt-hair)] bg-[var(--basalt-elevated)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--basalt-hair)] bg-black/30 px-4 py-3">
         <div
           className="inline-flex flex-wrap border border-[var(--basalt-hair)] bg-black/45 p-0.5"

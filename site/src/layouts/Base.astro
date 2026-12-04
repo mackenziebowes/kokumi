@@ -49,14 +49,6 @@ const breadcrumbLd = crumbs.length > 1
     {site.beacon && <script defer src={site.beacon}></script>}
   </head>
   <body>
-    <svg class="pointer-events-none fixed h-0 w-0" aria-hidden="true">
-      <filter id="stone-grain">
-        <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch" />
-      </filter>
-      <filter id="paper-grain">
-        <feTurbulence type="fractalNoise" baseFrequency="0.88" numOctaves="4" stitchTiles="stitch" />
-      </filter>
-    </svg>
     <a class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-background focus:px-3 focus:py-2" href="#content">Skip to content</a>
     <SiteHeader client:load pathname={path} surface={headerSurface} />
     <main id="content" data-surface={surface}>

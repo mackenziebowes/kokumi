@@ -22,7 +22,7 @@ const { title, path, indexable, description, sections, loadout, fallbackMarkdown
 ---
 
 <Base title={title} path={path} indexable={indexable} description={description}>
-  <DocMinimap client:load variant="mobile" sections={sections} />
+  <DocMinimap client:media="(max-width: 1023px)" variant="mobile" sections={sections} />
   <div class="mx-auto grid w-full max-w-7xl gap-8 px-4 py-8 lg:grid-cols-[14.5rem_minmax(0,1fr)_14rem] lg:items-start lg:gap-10 lg:py-10">
     <DocsQuestRail client:load currentPath={path} />
     <article class="min-w-0 max-w-3xl">
@@ -38,6 +38,6 @@ const { title, path, indexable, description, sections, loadout, fallbackMarkdown
       </div>
       <DocsPrevNext currentPath={path} />
     </article>
-    <DocMinimap client:load variant="desktop" sections={sections} />
+    <DocMinimap client:media="(min-width: 1024px)" variant="desktop" sections={sections} />
   </div>
 </Base>

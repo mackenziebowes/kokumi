@@ -1,11 +1,15 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { reduceDualLens, type DualLensData, type DualLensTab } from "../domain/dual-lens";
+import { isMobileBrowser } from "../domain/mobile-ua";
 import { goalSpec, INITIAL_FIT_STATE, reduceFit, type FitGoal } from "../domain/phase2-fit";
 import type { GoalEvent } from "../ports/events";
 import { DualLensPanels } from "./dual-lens-panels";
 import { FitArtifactCard } from "./fit-artifact-card";
 import { FitGoalPicker } from "./fit-goal-picker";
-import { WashiPlateSurface } from "./washi-plate-surface";
+
+const LazyWashiPlateSurface = lazy(() =>
+  import("./washi-plate-surface").then((m) => ({ default: m.WashiPlateSurface })),
+);
 
 export interface WashiDualLensProps {
   title: string;
@@ -19,14 +23,20 @@ export interface WashiDualLensProps {
   proofCue: Record<string, string>;
 }
 
+const washiCls = "pointer-events-none absolute inset-0 z-[1] block h-full w-full";
 const tabClass = (on: boolean) =>
   `px-3 py-1.5 font-mono text-sm ${on ? "bg-sumi font-medium text-washi" : "text-sumi-muted hover:text-sumi"}`;
 
 export function WashiDualLens({ title, body, data, proofCue }: WashiDualLensProps) {
   const [fit, setFit] = useState(INITIAL_FIT_STATE);
   const [tab, setTab] = useState<DualLensTab>("human");
+  const [desktopReady, setDesktopReady] = useState(false);
+  const [mobileSkipped, setMobileSkipped] = useState(false);
 
   useEffect(() => {
+    if (isMobileBrowser()) setMobileSkipped(true);
+    else setDesktopReady(true);
+
     const applyThread = (thread?: string | null) => {
       if (!thread) return;
       const next = reduceFit(INITIAL_FIT_STATE, { type: "from_thread", thread });
@@ -62,7 +72,13 @@ export function WashiDualLens({ title, body, data, proofCue }: WashiDualLensProp
       aria-label="Fit bench"
     >
       <div className="material-grain-washi" aria-hidden="true" />
-      <WashiPlateSurface scene="dual-lens" attendKey={`${fit.goal}:${fit.host}:${tab}`} />
+      {desktopReady ? (
+        <Suspense fallback={<canvas className={washiCls} aria-hidden="true" />}>
+          <LazyWashiPlateSurface scene="dual-lens" attendKey={`${fit.goal}:${fit.host}:${tab}`} />
+        </Suspense>
+      ) : (
+        <canvas className={washiCls} data-washi-status={mobileSkipped ? "disabled:mobile" : undefined} aria-hidden="true" />
+      )}
       <div className="relative z-10 mx-auto max-w-6xl px-4">
         <div className="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]" {...proofCue}>
           <FitGoalPicker title={title} body={body} selectedGoal={fit.goal} onSelectGoal={handleSelectGoal} />

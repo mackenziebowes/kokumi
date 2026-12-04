@@ -25,7 +25,9 @@ export function createScrollSpyObserver(): ScrollSpyPort {
       }
 
       let lastAtBottom = false;
+      let raf = 0;
       const checkBottom = () => {
+        raf = 0;
         const atBottom =
           window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
         if (atBottom !== lastAtBottom) {
@@ -33,8 +35,15 @@ export function createScrollSpyObserver(): ScrollSpyPort {
           onSignal({ type: "scroll_edge", atBottom });
         }
       };
-      window.addEventListener("scroll", checkBottom, { passive: true });
-      cleanups.push(() => window.removeEventListener("scroll", checkBottom));
+      const onScroll = () => {
+        if (raf) return;
+        raf = window.requestAnimationFrame(checkBottom);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      cleanups.push(() => {
+        window.removeEventListener("scroll", onScroll);
+        if (raf) window.cancelAnimationFrame(raf);
+      });
 
       return () => {
         for (const fn of cleanups) fn();

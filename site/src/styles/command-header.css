@@ -6,17 +6,15 @@
   }
 
   header[data-surface="washi"] {
-    background: oklch(0.962 0.009 84 / 92%);
+    background: oklch(0.962 0.009 84 / 98%);
     color: var(--sumi);
     border-color: var(--border);
-    backdrop-filter: blur(12px);
   }
 
   header[data-surface="basalt"] {
-    background: oklch(0.145 0.009 258 / 90%);
+    background: oklch(0.145 0.009 258 / 98%);
     color: var(--basalt-ink);
     border-color: var(--basalt-hair);
-    backdrop-filter: blur(12px);
   }
 
   header[data-surface="washi"] [data-slot="navigation-menu-link"][aria-current="page"] {
@@ -30,11 +28,27 @@
   }
 
   [data-floating-cmd] {
-    background-color: oklch(0.145 0.009 258 / 92%);
+    background-color: oklch(0.145 0.009 258 / 98%);
     border-color: oklch(0.928 0.011 84 / 24%);
     color: var(--basalt-ink);
-    backdrop-filter: blur(12px);
     box-shadow: 0 6px 20px oklch(0.08 0.01 258 / 28%);
+  }
+
+  @media (min-width: 961px) and (hover: hover) and (pointer: fine) {
+    header[data-surface="washi"] {
+      background: oklch(0.962 0.009 84 / 92%);
+      backdrop-filter: blur(12px);
+    }
+
+    header[data-surface="basalt"] {
+      background: oklch(0.145 0.009 258 / 90%);
+      backdrop-filter: blur(12px);
+    }
+
+    [data-floating-cmd] {
+      background-color: oklch(0.145 0.009 258 / 92%);
+      backdrop-filter: blur(12px);
+    }
   }
 
   [data-floating-cmd]:hover {

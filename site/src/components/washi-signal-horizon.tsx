@@ -1,8 +1,14 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { home } from "../content/home";
+import { isMobileBrowser } from "../domain/mobile-ua";
 import { reduceHorizon, type HorizonItem } from "../domain/signal-horizon";
 import { SignalHorizonChart } from "./signal-horizon-chart";
-import { WashiPlateSurface } from "./washi-plate-surface";
+
+const LazyWashiPlateSurface = lazy(() =>
+  import("./washi-plate-surface").then((m) => ({ default: m.WashiPlateSurface })),
+);
+
+const washiCls = "pointer-events-none absolute inset-0 z-[1] block h-full w-full";
 
 export interface WashiSignalHorizonProps {
   items: HorizonItem[];
@@ -16,6 +22,13 @@ export function WashiSignalHorizon({
   body = home.horizonBody,
 }: WashiSignalHorizonProps) {
   const [index, setIndex] = useState(0);
+  const [desktopReady, setDesktopReady] = useState(false);
+  const [mobileSkipped, setMobileSkipped] = useState(false);
+
+  useEffect(() => {
+    if (isMobileBrowser()) setMobileSkipped(true);
+    else setDesktopReady(true);
+  }, []);
 
   useEffect(() => {
     const raw = Number(new URLSearchParams(window.location.search).get("post"));
@@ -43,7 +56,13 @@ export function WashiSignalHorizon({
       aria-label="Post scorecards"
     >
       <div className="material-grain-washi" aria-hidden="true" />
-      <WashiPlateSurface scene="signal-horizon" attendKey={index} />
+      {desktopReady ? (
+        <Suspense fallback={<canvas className={washiCls} aria-hidden="true" />}>
+          <LazyWashiPlateSurface scene="signal-horizon" attendKey={index} />
+        </Suspense>
+      ) : (
+        <canvas className={washiCls} data-washi-status={mobileSkipped ? "disabled:mobile" : undefined} aria-hidden="true" />
+      )}
 
       <div className="relative z-10 mx-auto max-w-6xl px-4">
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.2fr)]">

@@ -11,7 +11,7 @@ export function HeroLensToggle({
   const isEdge = mode === "edge";
 
   return (
-    <div className="mt-7 border border-[var(--basalt-hair)] bg-[var(--basalt)]/85 p-3.5 backdrop-blur-sm">
+    <div className="mt-7 border border-[var(--basalt-hair)] bg-[var(--basalt)]/96 p-3.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           className="inline-flex border border-[var(--basalt-hair)] bg-black/40 p-0.5"
