@@ -75,11 +75,11 @@ test("posts, health and privacy failures leave notes while counts still render",
   expect(notes).toContain("Privacy did not load")
 })
 
-test("a counts failure fails the board", async () => {
+test("counts failure fails board", async () => {
   await expect(live(collector(["/api/v1/counts"]).fetchImpl)).rejects.toThrow("/api/v1/counts returned 503")
 })
 
-test("live mode with no origin is a setup error and calls nothing", async () => {
+test("no origin is setup error", async () => {
   const { calls, fetchImpl } = collector()
   await expect(live(fetchImpl, "  ")).rejects.toBeInstanceOf(SetupError)
   expect(calls).toEqual([])
@@ -98,7 +98,6 @@ test("fixture mode serves bundled health and privacy without calling out", async
 })
 
 test("the token never reaches board JSON", async () => {
-  for (const fail of [[], ["/api/v1/posts", "/api/v1/health", "/api/v1/privacy"]]) {
-    expect(JSON.stringify(await live(collector(fail).fetchImpl))).not.toContain(TOKEN)
-  }
+  const res = await Promise.all([[], ["/api/v1/posts", "/api/v1/health", "/api/v1/privacy"]].map((f) => live(collector(f).fetchImpl)))
+  res.forEach((b) => expect(JSON.stringify(b)).not.toContain(TOKEN))
 })

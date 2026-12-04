@@ -43,9 +43,14 @@ test("createFetchLead maps 400 to invalid and other failures to unavailable", as
   const bad = createFetchLead((async () => new Response("{}", { status: 400 })) as unknown as typeof fetch);
   expect(await bad.submit("/api/lead", payload)).toEqual({ ok: false, reason: "invalid" });
 
-  for (const status of [429, 500, 503]) {
-    const port = createFetchLead((async () => new Response("{}", { status })) as unknown as typeof fetch);
-    expect(await port.submit("/api/lead", payload)).toEqual({ ok: false, reason: "unavailable" });
+  const results = await Promise.all(
+    [429, 500, 503].map((status) => {
+      const port = createFetchLead((async () => new Response("{}", { status })) as unknown as typeof fetch);
+      return port.submit("/api/lead", payload);
+    }),
+  );
+  for (const result of results) {
+    expect(result).toEqual({ ok: false, reason: "unavailable" });
   }
 
   const down = createFetchLead((async () => { throw new Error("network"); }) as unknown as typeof fetch);

@@ -46,22 +46,27 @@ test("ShellForm orchestration handles 201, 503/429, rejected fetch, and unwired 
   });
   expect(calls.length).toBe(1);
 
-  for (const status of [503, 429]) {
-    const port = createFetchLead((async () => new Response("{}", { status })) as unknown as typeof fetch);
-    const run = recorder();
-    expect(await submitLeadViaPort({ spec: contact, values, port, dispatch: run.dispatch })).toEqual({ status: "error", reason: "unavailable" });
-    expect(run.events).toEqual([{ type: "submit", valid: true }, { type: "fail", reason: "unavailable" }]);
-  }
+  const unavail = { status: "error", reason: "unavailable" } as const;
+  const mockFetch = (status: number, body = "{}") =>
+    createFetchLead((async () => new Response(body, { status })) as unknown as typeof fetch);
+  const runs = await Promise.all(
+    [503, 429].map(async (status) => {
+      const run = recorder();
+      return { res: await submitLeadViaPort({ spec: contact, values, port: mockFetch(status), dispatch: run.dispatch }), events: run.events };
+    }),
+  );
+  runs.forEach(({ res, events }) => {
+    expect(res).toEqual(unavail);
+    expect(events).toEqual([{ type: "submit", valid: true }, { type: "fail", reason: "unavailable" }]);
+  });
 
   const net = createFetchLead((async () => { throw new Error("down"); }) as unknown as typeof fetch);
-  expect(await submitLeadViaPort({ spec: contact, values, port: net, dispatch: recorder().dispatch })).toEqual({ status: "error", reason: "unavailable" });
+  expect(await submitLeadViaPort({ spec: contact, values, port: net, dispatch: recorder().dispatch })).toEqual(unavail);
 
-  const okFetch = createFetchLead((async () => new Response(JSON.stringify({ ok: true, id: "abc" }), { status: 201 })) as unknown as typeof fetch);
+  const okFetch = mockFetch(201, '{"ok":true,"id":"abc"}');
   expect(await okFetch.submit("/api/lead", { kind: "contact", email: "a@b.co", message: "hi" })).toEqual({ ok: true, id: "abc" });
 
-  expect(await submitLeadViaPort({ spec: newsletterForm, values: { email: "a@b.co" }, port: stub, dispatch: recorder().dispatch })).toEqual({
-    status: "error", reason: "unavailable",
-  });
+  expect(await submitLeadViaPort({ spec: newsletterForm, values: { email: "a@b.co" }, port: stub, dispatch: recorder().dispatch })).toEqual(unavail);
   expect(calls.length).toBe(1);
 });
 
