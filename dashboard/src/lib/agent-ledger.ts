@@ -39,10 +39,10 @@ function addKind(sums: KindSums, row: EdgeRow, n: number) {
   sums.total += n
 }
 
+const AUDIENCE_STATUS: Record<string, AgentStatus> = { "verified-agent": "verified", "claimed-agent": "claimed" }
+
 function statusOf(audience: string): AgentStatus | null {
-  if (audience === "verified-agent") return "verified"
-  if (audience === "claimed-agent") return "claimed"
-  return null
+  return AUDIENCE_STATUS[audience] ?? null
 }
 
 export function agentLedger(edge: readonly EdgeRow[]): AgentLedger {

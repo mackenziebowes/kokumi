@@ -57,6 +57,8 @@ export function paletteReduce(state: PaletteState, event: PaletteEvent): Palette
       return { ...state, copiedId: event.id };
     case "clearCopied":
       return { ...state, copiedId: null };
+    default:
+      throw new Error(`Unhandled palette event: ${JSON.stringify(event)}`);
   }
 }
 

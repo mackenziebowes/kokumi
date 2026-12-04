@@ -16,10 +16,13 @@ export type FilterAction = { type: "toggle"; filter: ActiveFilter } | { type: "r
 export const NO_FILTER: BoardFilter = { kind: "none" }
 
 export function filterValue(filter: BoardFilter): string {
-  if (filter.kind === "day") return filter.day
-  if (filter.kind === "path") return filter.path
-  if (filter.kind === "source") return filter.source
-  return ""
+  switch (filter.kind) {
+    case "day": return filter.day
+    case "path": return filter.path
+    case "source": return filter.source
+    case "none": return ""
+    default: throw new Error(`Unhandled filter: ${JSON.stringify(filter)}`)
+  }
 }
 
 export function sameFilter(a: BoardFilter, b: BoardFilter): boolean {
@@ -51,9 +54,12 @@ export function writeQuery(query: BoardQuery): string {
 }
 
 export function filterLabel(filter: ActiveFilter): string {
-  if (filter.kind === "day") return `Day ${formatDay(filter.day)}`
-  if (filter.kind === "path") return `Page ${filter.path}`
-  return `Source ${filter.source}`
+  switch (filter.kind) {
+    case "day": return `Day ${formatDay(filter.day)}`
+    case "path": return `Page ${filter.path}`
+    case "source": return `Source ${filter.source}`
+    default: throw new Error(`Unhandled filter: ${JSON.stringify(filter)}`)
+  }
 }
 
 export type BoardSlice = { series: DayPoint[]; pages: PageRow[]; referrers: SourceRow[]; tags: SourceRow[]; note: string | null }
@@ -85,20 +91,14 @@ function sources(rows: SourceRow[], people: Map<string, number>): SourceRow[] {
   return rows.filter((r) => (people.get(r.name) ?? 0) > 0).map((r) => ({ ...r, people: people.get(r.name) ?? 0 })).sort((a, b) => b.people - a.people)
 }
 
-// Only the beacon has day, path and source on one row, so a slice recomputes People.
-// Agent, browser, twin and edge columns have no day or join in /counts and stay whole-range.
+// Beacon has day/path/source on one row; /counts does not, so those columns stay whole-range.
 export function sliceBoard(board: Board, filter: BoardFilter): BoardSlice {
   const whole = { series: board.series, pages: board.pages, referrers: board.referrers, tags: board.tags }
   if (filter.kind === "none") return { ...whole, note: null }
-  const rows = board.beaconByDay.filter(
-    (r) =>
-      (filter.kind === "day" && r.day === filter.day) ||
-      (filter.kind === "path" && r.path === filter.path) ||
-      (filter.kind === "source" && (r.referrer_host === filter.source || r.ref === filter.source)),
-  )
+  const rows = board.beaconByDay.filter((r) =>
+    (filter.kind === "day" && r.day === filter.day) || (filter.kind === "path" && r.path === filter.path) || (filter.kind === "source" && (r.referrer_host === filter.source || r.ref === filter.source)))
   const byPath = tally(rows, (r) => r.path)
-  const range = formatRange(board.payloadFrom, board.payloadTo)
-  const note = `People follow the filter. Agents, Browser, Unrecognised, Twin and Edge stay on ${range}, because /counts keeps no day or source on those rows.`
+  const note = `People follow the filter. Agents, Browser, Unrecognised, Twin and Edge stay on ${formatRange(board.payloadFrom, board.payloadTo)}, because /counts keeps no day or source on those rows.`
   return {
     series: filter.kind === "day" ? board.series : seriesOf(rows, board.seriesFrom, board.seriesTo),
     pages:

@@ -57,6 +57,8 @@ export function reduceDispatch(state: DispatchState, event: DispatchEvent): Disp
       return { ...state, copy: "failed" };
     case "copy_reset":
       return { ...state, copy: "idle" };
+    default:
+      throw new Error(`Unhandled dispatch event: ${JSON.stringify(event)}`);
   }
 }
 

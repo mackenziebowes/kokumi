@@ -71,11 +71,14 @@ function LoadedCampaigns({ report, board }: { report: CampaignsReport; board: Bo
 
 export function CampaignsPanel({ board }: { board: Board }) {
   const feed = board.campaigns
-  if (feed.status === "unsupported") {
-    return <p className="dash-panel border border-dashed border-[var(--border)] p-4 text-sm text-muted-foreground" role="status">{feed.note}</p>
+  switch (feed.status) {
+    case "unsupported":
+      return <p className="dash-panel border border-dashed border-[var(--border)] p-4 text-sm text-muted-foreground" role="status">{feed.note}</p>
+    case "unavailable":
+      return <p className="dash-panel border border-dashed border-[var(--border)] p-4 text-sm text-muted-foreground" role="status">Campaigns unavailable: {feed.reason}</p>
+    case "loaded":
+      return <LoadedCampaigns report={feed.data} board={board} />
+    default:
+      throw new Error(`Unhandled campaigns feed: ${JSON.stringify(feed)}`)
   }
-  if (feed.status === "unavailable") {
-    return <p className="dash-panel border border-dashed border-[var(--border)] p-4 text-sm text-muted-foreground" role="status">Campaigns unavailable: {feed.reason}</p>
-  }
-  return <LoadedCampaigns report={feed.data} board={board} />
 }

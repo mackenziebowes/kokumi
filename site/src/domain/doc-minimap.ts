@@ -94,6 +94,8 @@ export function minimapReduce(state: MinimapState, event: MinimapEvent): Minimap
       return { ...state, drawerOpen: !state.drawerOpen };
     case "close_drawer":
       return state.drawerOpen ? { ...state, drawerOpen: false } : state;
+    default:
+      throw new Error(`Unhandled minimap event: ${JSON.stringify(event)}`);
   }
 }
 
@@ -113,10 +115,7 @@ export function sectionWeight(input: {
     input.paragraphs +
     (input.hasCode ? 1 : 0) +
     (input.tableRows && input.tableRows > 4 ? 2 : input.tableRows ? 1 : 0);
-  if (score <= 1) return 1;
-  if (score === 2) return 2;
-  if (score === 3) return 3;
-  return 4;
+  return Math.min(4, Math.max(1, score)) as 1 | 2 | 3 | 4;
 }
 
 export function sectionsFromDocSpec(spec: DocSpec): MinimapSection[] {

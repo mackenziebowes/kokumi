@@ -10,6 +10,8 @@ export function reduceLens(mode: LensMode, event: LensEvent): LensMode {
       return event.mode;
     case "toggle":
       return mode === "edge" ? "script" : "edge";
+    default:
+      throw new Error(`Unhandled lens event: ${JSON.stringify(event)}`);
   }
 }
 

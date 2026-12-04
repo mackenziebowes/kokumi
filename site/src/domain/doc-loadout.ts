@@ -71,6 +71,8 @@ export function nextBriefingState(state: BriefingCopyState, event: BriefingCopyE
       return { kind: "failed", reason: event.reason };
     case "RESET":
       return { kind: "idle" };
+    default:
+      throw new Error(`Unhandled briefing event: ${JSON.stringify(event)}`);
   }
 }
 

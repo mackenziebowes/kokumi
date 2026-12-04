@@ -5,12 +5,12 @@ import { site } from "../content/site";
 import { StatusBadge } from "./status-badge";
 
 export function RegistryBlocks({ path }: { path: string }) {
-  if (path === "/product") return <FeatureGroups />;
-  if (path === "/roadmap") return <Roadmap />;
-  if (path === "/demo") {
-    return <p data-demo-source={site.demoSource}>Fixture data. No read token in the browser.</p>;
-  }
-  return null;
+  const blocks: Record<string, () => React.ReactNode> = {
+    "/product": () => <FeatureGroups />,
+    "/roadmap": () => <Roadmap />,
+    "/demo": () => <p data-demo-source={site.demoSource}>Fixture data. No read token in the browser.</p>,
+  };
+  return blocks[path]?.() ?? null;
 }
 
 function FeatureGroups() {

@@ -120,5 +120,7 @@ scope.onmessage = (e: MessageEvent<WashiWorkerIn>) => {
       handle = null;
       scope.close();
       break;
+    default:
+      throw new Error(`Unhandled washi worker message: ${JSON.stringify(msg)}`);
   }
 };

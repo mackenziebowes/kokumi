@@ -13,5 +13,7 @@ export function copyReduce(state: CopyState, event: CopyEvent): CopyState {
       return "failed";
     case "reset":
       return "idle";
+    default:
+      throw new Error(`Unhandled copy event: ${JSON.stringify(event)}`);
   }
 }

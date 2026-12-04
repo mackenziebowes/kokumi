@@ -74,6 +74,8 @@ export function reduceQuest(state: QuestState, action: QuestAction): QuestState 
     }
     case "reset":
       return initialQuestState();
+    default:
+      throw new Error(`Unhandled quest action: ${JSON.stringify(action)}`);
   }
 }
 

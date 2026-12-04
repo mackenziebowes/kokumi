@@ -43,8 +43,17 @@ export function evaluateHealth(board: Pick<Board, "health" | "series" | "medianP
     }
     for (const g of limits.gauges) {
       topPct = Math.max(topPct, g.pct)
-      if (g.level === "ok") continue
-      if (g.level === "limit_reached") alert = true
+      switch (g.level) {
+        case "ok":
+          continue
+        case "limit_reached":
+          alert = true
+          break
+        case "near_limit":
+          break
+        default:
+          throw new Error(`Unhandled gauge level: ${String(g.level)}`)
+      }
       reasons.push({ kind: "quota", level: g.level, resource: g.resource, pct: g.pct })
     }
     if (limits.level !== "ok") {
@@ -94,5 +103,7 @@ export function reasonText(reason: HealthReason, formatDay: (day: string) => str
         .join(", ")}.`
     case "health_unavailable":
       return `Health did not load (${reason.reason}), so the canary and quotas are unknown.`
+    default:
+      throw new Error(`Unhandled health reason: ${JSON.stringify(reason)}`)
   }
 }

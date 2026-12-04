@@ -71,5 +71,7 @@ export function resolveCta(mode: CtaMode, audience: CtaAudience = "default"): Ct
       return { primary: startHosted, secondary: selfHost };
     case "both":
       return { primary: deploy, secondary: waitlist };
+    default:
+      throw new Error(`Unhandled CTA mode: ${String(mode)}`);
   }
 }

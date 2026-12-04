@@ -12,23 +12,28 @@ export function LabelTag({ label }: { label: PostLabel }) {
 // counted (a number, zero included), outside (the day is not in the payload) or undated.
 export function DayCell({ point, median, align = "right" }: { point: Checkpoint; median: number; align?: "left" | "right" }) {
   const side = align === "right" ? "text-right" : "text-left"
-  if (point.state === "undated") return <span className={`block ${side} text-muted-foreground`}>No day</span>
-  if (point.state === "outside") {
-    return (
-      <span className={`block ${side} text-muted-foreground`}>
-        Outside
-        <span className="block text-xs">{formatDay(point.day)}</span>
-      </span>
-    )
+  switch (point.state) {
+    case "undated":
+      return <span className={`block ${side} text-muted-foreground`}>No day</span>
+    case "outside":
+      return (
+        <span className={`block ${side} text-muted-foreground`}>
+          Outside
+          <span className="block text-xs">{formatDay(point.day)}</span>
+        </span>
+      )
+    case "counted":
+      return (
+        <span className={`block ${side} tabular-nums`}>
+          {formatNumber(point.people)}
+          <span className="block text-xs text-muted-foreground">
+            {point.people === 0 ? "None counted" : vsMedianLabel(point.people, median)}
+          </span>
+        </span>
+      )
+    default:
+      throw new Error(`Unhandled checkpoint state: ${JSON.stringify(point)}`)
   }
-  return (
-    <span className={`block ${side} tabular-nums`}>
-      {formatNumber(point.people)}
-      <span className="block text-xs text-muted-foreground">
-        {point.people === 0 ? "None counted" : vsMedianLabel(point.people, median)}
-      </span>
-    </span>
-  )
 }
 
 const CHECKPOINTS = [

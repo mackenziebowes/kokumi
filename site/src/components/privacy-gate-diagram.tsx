@@ -10,13 +10,10 @@ export function PrivacyGateDiagram({
   const trace = gateTrace(sample);
 
   function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      onSelect(reduceGate(sample, { type: "step", dir: 1 }));
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      onSelect(reduceGate(sample, { type: "step", dir: -1 }));
-    }
+    const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    onSelect(reduceGate(sample, { type: "step", dir }));
   }
 
   return (

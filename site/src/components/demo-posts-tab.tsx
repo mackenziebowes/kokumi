@@ -2,21 +2,24 @@ import type { DemoPostRow } from "../domain/demo-fixture";
 import type { Checkpoint } from "../domain/demo-posts";
 
 function Cell({ cp }: { cp: Checkpoint }) {
-  if (cp.state === "undated") return <span className="font-mono text-xs text-[var(--sumi-muted)]">Undated</span>;
-  if (cp.state === "outside") {
-    return (
+  switch (cp.state) {
+    case "undated": return <span className="font-mono text-xs text-[var(--sumi-muted)]">Undated</span>;
+    case "outside": return (
       <span className="inline-block border border-dashed border-border bg-[var(--washi)] px-2 py-0.5 font-mono text-xs text-[var(--sumi-muted)]">
         {cp.relation === "pending" ? `Pending ${cp.day.slice(5)}` : "Before 14d"}
       </span>
     );
+    case "counted": {
+      const tone = cp.people > 0 ? "border-[var(--band-human-ink)]/40 text-[var(--band-human-ink)]" : "border-border text-[var(--sumi)]";
+      return (
+        <span className={`inline-grid grid-cols-[auto_auto] items-baseline gap-1.5 border bg-[var(--washi)] px-2 py-0.5 font-mono text-xs ${tone}`}>
+          <strong className="telemetry-num font-semibold">{cp.people}</strong>
+          <span className="text-[var(--sumi-muted)]">{cp.day.slice(5)}</span>
+        </span>
+      );
+    }
+    default: throw new Error(`Bad cp: ${JSON.stringify(cp)}`);
   }
-  const tone = cp.people > 0 ? "border-[var(--band-human-ink)]/40 text-[var(--band-human-ink)]" : "border-border text-[var(--sumi)]";
-  return (
-    <span className={`inline-grid grid-cols-[auto_auto] items-baseline gap-1.5 border bg-[var(--washi)] px-2 py-0.5 font-mono text-xs ${tone}`}>
-      <strong className="telemetry-num font-semibold">{cp.people}</strong>
-      <span className="text-[var(--sumi-muted)]">{cp.day.slice(5)}</span>
-    </span>
-  );
 }
 
 export function DemoPostsTab({ posts }: { posts: DemoPostRow[] }) {

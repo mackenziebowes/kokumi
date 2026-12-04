@@ -12,6 +12,8 @@ export function reduceDualLens(tab: DualLensTab, event: DualLensEvent): DualLens
       return event.tab;
     case "toggle":
       return tab === "human" ? "agent" : "human";
+    default:
+      throw new Error(`Unhandled dual-lens event: ${JSON.stringify(event)}`);
   }
 }
 

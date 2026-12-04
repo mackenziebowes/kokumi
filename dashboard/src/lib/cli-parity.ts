@@ -29,16 +29,31 @@ function quote(arg: string): string {
 export function cliParity(state: CliState): CliParity {
   const windowCmd = moved(`${state.days}d`)
   const { filter } = state
-  if (filter.kind === "day") return { command: moved(filter.day), note: null }
-  if (filter.kind === "path") {
-    return state.postPaths.includes(filter.path)
-      ? { command: `kokumi post ${quote(filter.path)}`, note: null }
-      : { command: windowCmd, note: NO_DIRECT_FILTER }
+  switch (filter.kind) {
+    case "day":
+      return { command: moved(filter.day), note: null }
+    case "path":
+      return state.postPaths.includes(filter.path)
+        ? { command: `kokumi post ${quote(filter.path)}`, note: null }
+        : { command: windowCmd, note: NO_DIRECT_FILTER }
+    case "source":
+      return { command: windowCmd, note: NO_DIRECT_FILTER }
+    case "none":
+      break
+    default:
+      throw new Error(`Unhandled filter kind: ${JSON.stringify(filter)}`)
   }
-  if (filter.kind === "source") return { command: windowCmd, note: NO_DIRECT_FILTER }
-  if (state.view === "campaigns") return { command: `kokumi campaigns --since ${state.days}d`, note: null }
-  if (state.view === "agents") return { command: `kokumi citations --since ${state.days}d`, note: null }
-  if (state.view === "privacy") return { command: "kokumi privacy --table", note: null }
-  if (state.healthAlert) return { command: "kokumi health", note: null }
-  return { command: windowCmd, note: null }
+  switch (state.view) {
+    case "campaigns":
+      return { command: `kokumi campaigns --since ${state.days}d`, note: null }
+    case "agents":
+      return { command: `kokumi citations --since ${state.days}d`, note: null }
+    case "privacy":
+      return { command: "kokumi privacy --table", note: null }
+    case "pages":
+    case "sources":
+      return state.healthAlert ? { command: "kokumi health", note: null } : { command: windowCmd, note: null }
+    default:
+      throw new Error(`Unhandled view: ${String(state.view)}`)
+  }
 }

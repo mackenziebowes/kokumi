@@ -56,6 +56,8 @@ export function reduceDemoBoard(state: DemoBoardState, event: DemoBoardEvent): D
       return { ...state, filter: { kind: "none" } };
     case "setNoiseMode":
       return { ...state, noiseMode: event.mode };
+    default:
+      throw new Error(`Unhandled demo board event: ${JSON.stringify(event)}`);
   }
 }
 
@@ -67,8 +69,7 @@ export function parseDemoQuery(search: string): Partial<Pick<DemoBoardState, "wi
   const params = new URLSearchParams(search);
   const out: Partial<Pick<DemoBoardState, "windowDays" | "tab">> = {};
   const win = params.get("win");
-  if (win === "7") out.windowDays = 7;
-  if (win === "14") out.windowDays = 14;
+  if (win === "7" || win === "14") out.windowDays = Number(win) as 7 | 14;
   const tab = params.get("tab");
   if (isDemoTab(tab)) out.tab = tab;
   return out;

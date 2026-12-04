@@ -46,6 +46,8 @@ export function nextCopyState(state: CopyState, event: CopyEvent): CopyState {
         return { status: "idle" };
       }
       return state;
+    default:
+      throw new Error(`Unhandled copy event: ${JSON.stringify(event)}`);
   }
 }
 
@@ -63,6 +65,8 @@ export function scopeBadge(scope: CommandScope): {
       };
     case "embed":
       return { label: "EMBED", tone: "human" };
+    default:
+      throw new Error(`Unhandled scope: ${JSON.stringify(scope)}`);
   }
 }
 

@@ -57,11 +57,11 @@ function isUnguardedCssBlur(css: string, matchIdx: number): boolean {
         desktopMediaDepth = depth;
       }
       buf = "";
-    } else if (ch === "}") {
-      if (depth === desktopMediaDepth) desktopMediaDepth = -1;
-      depth = Math.max(0, depth - 1);
-      buf = "";
-    } else if (ch === ";") {
+    } else if (ch === ";" || ch === "}") {
+      if (ch === "}") {
+        if (depth === desktopMediaDepth) desktopMediaDepth = -1;
+        depth = Math.max(0, depth - 1);
+      }
       buf = "";
     } else {
       buf += ch;

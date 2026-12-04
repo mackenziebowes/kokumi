@@ -7,9 +7,16 @@ export const demoDescription =
   "Interactive zero-token demo running on a real 14-day mackenziebowes.com fixture: people vs verified agents, top pages, sources, and posts.";
 
 function formatCheckpoint(cp: Checkpoint): string {
-  if (cp.state === "undated") return "undated";
-  if (cp.state === "outside") return cp.relation === "pending" ? `pending (${cp.day})` : `before (${cp.day})`;
-  return `${cp.people} (${cp.day})`;
+  switch (cp.state) {
+    case "undated":
+      return "undated";
+    case "outside":
+      return cp.relation === "pending" ? `pending (${cp.day})` : `before (${cp.day})`;
+    case "counted":
+      return `${cp.people} (${cp.day})`;
+    default:
+      throw new Error(`Unhandled checkpoint: ${JSON.stringify(cp)}`);
+  }
 }
 
 export function demoMarkdown(snap: DemoSnapshot): string {

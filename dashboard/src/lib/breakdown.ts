@@ -53,8 +53,8 @@ export function breakdown(counts: Counts): {
   for (const row of counts.edge) {
     const n = num(row.n)
     const audience = row.audience ?? ""
-    if (audience === "verified-agent") agents.verified += n
-    else if (audience === "claimed-agent") agents.claimed += n
+    const bucket = audience === "verified-agent" ? "verified" : audience === "claimed-agent" ? "claimed" : null
+    if (bucket) agents[bucket] += n
     if (isAgent(audience)) {
       agents.total += n
       const status: AgentRow["status"] = audience === "claimed-agent" ? "claimed" : "verified"

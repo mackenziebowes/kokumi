@@ -51,13 +51,16 @@ function rawPublishedMap(): Map<string, string> {
 }
 
 function mapCp(cp: Checkpoint, med: number): WorkbenchCheckpoint {
-  const base = { name: cp.name, label: LABELS[cp.name], day: null, people: null, changePct: null, againstMedian: null };
-  if (cp.state === "counted") {
-    const changePct = med === 0 ? (cp.people > 0 ? 100 : 0) : Math.round(((cp.people - med) / med) * 100);
-    return { ...base, state: "counted", day: cp.day, people: cp.people, changePct, againstMedian: cp.againstMedian };
+  const b = { name: cp.name, label: LABELS[cp.name], day: null, people: null, changePct: null, againstMedian: null };
+  switch (cp.state) {
+    case "counted": {
+      const changePct = med === 0 ? (cp.people > 0 ? 100 : 0) : Math.round(((cp.people - med) / med) * 100);
+      return { ...b, state: "counted", day: cp.day, people: cp.people, changePct, againstMedian: cp.againstMedian };
+    }
+    case "outside": return { ...b, state: cp.relation === "pending" ? "pending" : "outside", day: cp.day };
+    case "undated": return { ...b, state: "undated" };
+    default: throw new Error("Bad cp");
   }
-  if (cp.state === "outside") return { ...base, state: cp.relation === "pending" ? "pending" : "outside", day: cp.day };
-  return { ...base, state: "undated" };
 }
 
 function toEntry(p: DemoPostRow, pubIso: string, med: number, id?: string, isExample?: boolean): WorkbenchEntry {
@@ -69,25 +72,17 @@ function toEntry(p: DemoPostRow, pubIso: string, med: number, id?: string, isExa
   const summary = cps.map((c) => c.state === "counted"
     ? `${c.name}: ${c.people} (${(c.changePct ?? 0) >= 0 ? `+${c.changePct}` : c.changePct}% vs median)`
     : c.state === "pending" ? `${c.name}: pending (${c.day})` : c.state === "outside" ? `${c.name}: outside window` : `${c.name}: undated`);
+  const k = { untrusted: title, truncated: false };
   return {
     id: id ?? (path.slice(1).replace(/[^a-z0-9]+/gi, "-") || "post"),
-    path,
-    title,
-    label,
-    publishedAt,
-    people14d,
-    siteDailyMedian: med,
+    path, title, label, publishedAt, people14d, siteDailyMedian: med,
     ...(isExample ? { isExample } : {}),
     metaSnippet: `<meta name="kokumi:label" content="${label}">\n${pubIso ? `<meta name="kokumi:publishedAt" content="${pubIso}">\n` : ""}<meta name="kokumi:title" content="${title}">`,
     cliCommand: `kokumi post ${path} --site main --json`,
     cliJson: JSON.stringify({
-      path: { untrusted: path, truncated: false },
-      title: { untrusted: title, truncated: false },
-      label,
-      ...(pubIso ? { published_at: pubIso } : {}),
-      site_daily_median: med,
-      checkpoints,
-      meaning: `Site median is ${med}/day; ${summary.join(", ")}.`,
+      path: { untrusted: path, truncated: false }, title: k, label,
+      ...(pubIso ? { published_at: pubIso } : {}), site_daily_median: med,
+      checkpoints, meaning: `Site median is ${med}/day; ${summary.join(", ")}.`,
     }, null, 2),
     checkpoints: cps,
   };
@@ -101,7 +96,7 @@ export function buildScorecardWorkbench(): ScorecardWorkbenchData {
   const med = !full.length ? 0 : full.length % 2 ? full[m]! : Math.round((full[m - 1]! + full[m]!) / 2);
   const rawPub = rawPublishedMap();
   const entries = snap.posts.map((p) => toEntry(p, rawPub.get(p.path) ?? (p.publishedAt ? `${p.publishedAt}T16:00:00Z` : ""), med));
-  const u = (name: "day1" | "day7" | "day30"): Checkpoint => ({ state: "undated", name });
+  const u = (name: Checkpoint["name"]): Checkpoint => ({ state: "undated", name });
   entries.push(toEntry({
     path: "/notes/draft-post", title: "Unlabelled publish date example", label: "post", publishedAt: "", people14d: 0,
     publish: { state: "undated" }, day1: u("day1"), day7: u("day7"), day30: u("day30"),

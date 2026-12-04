@@ -33,24 +33,29 @@ export function loadDemoSnapshot(): DemoSnapshot {
   const rawPosts = JSON.parse(readFileSync(join(root, "dashboard", "fixtures", "posts.json"), "utf8")) as RawPost[];
   const allDays = [...new Set(counts.beacon_by_day.map((r) => r.day))].sort();
   const agents = new Map<string, DemoAgentRow>();
-  let verifiedAgents14d = 0, claimedAgents14d = 0, unconfirmedBrowsers14d = 0, unrecognisedEdge14d = 0;
+  const audienceTotals: Record<string, number> = {
+    "verified-agent": 0,
+    "claimed-agent": 0,
+    "unconfirmed-browser": 0,
+    unrecognised: 0,
+  };
 
   for (const e of counts.edge) {
-    if (e.audience === "verified-agent") verifiedAgents14d += e.n;
-    else if (e.audience === "claimed-agent") claimedAgents14d += e.n;
-    else if (e.audience === "unconfirmed-browser") unconfirmedBrowsers14d += e.n;
-    else if (e.audience === "unrecognised") unrecognisedEdge14d += e.n;
+    if (e.audience in audienceTotals) audienceTotals[e.audience] += e.n;
     if (e.audience !== "verified-agent" && e.audience !== "claimed-agent") continue;
     const band = e.audience === "verified-agent" ? "verified" : "claimed";
     const op = e.operator || "Unknown", prod = e.product || "Unknown";
     const k = `${band}:${op}:${prod}`;
     const cur = agents.get(k) ?? { operator: op, product: prod, band, total: 0, pageHits: 0, twinHits: 0, llmsHits: 0 };
     cur.total += e.n;
-    if (e.kind === "twin") cur.twinHits += e.n;
-    else if (e.kind === "llms.txt") cur.llmsHits += e.n;
-    else cur.pageHits += e.n;
+    const kindKey = e.kind === "twin" ? "twinHits" : e.kind === "llms.txt" ? "llmsHits" : "pageHits";
+    cur[kindKey] += e.n;
     agents.set(k, cur);
   }
+  const verifiedAgents14d = audienceTotals["verified-agent"];
+  const claimedAgents14d = audienceTotals["claimed-agent"];
+  const unconfirmedBrowsers14d = audienceTotals["unconfirmed-browser"];
+  const unrecognisedEdge14d = audienceTotals.unrecognised;
 
   const page14 = new Map<string, number>();
   for (const r of counts.beacon_by_day) page14.set(r.path, (page14.get(r.path) ?? 0) + r.n);

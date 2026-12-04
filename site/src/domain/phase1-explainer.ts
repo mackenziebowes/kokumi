@@ -99,6 +99,7 @@ export function reducePhase1(state: Phase1State, event: Phase1Event): Phase1Stat
     case "steer": return event.thread === "overview" ? { thread: "overview", beat: 0 } : { thread: event.thread, beat: 1 };
     case "next": return { thread: state.thread, beat: state.beat === 0 ? 1 : 2 };
     case "prev": return state.beat === 2 ? { thread: state.thread, beat: 1 } : { thread: "overview", beat: 0 };
+    default: throw new Error(`Unhandled event: ${JSON.stringify(event)}`);
   }
 }
 

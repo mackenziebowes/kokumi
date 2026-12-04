@@ -69,10 +69,10 @@ function NumberCell({ value }: { value: number }) {
   return <span className="block text-right tabular-nums">{formatNumber(value)}</span>
 }
 
+const COLUMN_LABELS: Record<string, string> = { unrecognised: "Unrecognised", twin: "Twin" }
+
 export function columnLabel(id: string): string {
-  if (id === "unrecognised") return "Unrecognised"
-  if (id === "twin") return "Twin"
-  return id.slice(0, 1).toUpperCase() + id.slice(1)
+  return COLUMN_LABELS[id] ?? id.slice(0, 1).toUpperCase() + id.slice(1)
 }
 
 export function usePageTable(pages: PageRow[]) {

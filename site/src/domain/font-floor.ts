@@ -11,8 +11,11 @@ export function toPx(value: number, unit: string): number {
       return value * 16;
     case "pt":
       return value * (4 / 3);
-    default:
+    case "px":
+    case "":
       return value;
+    default:
+      throw new Error(`Unsupported font unit: ${unit}`);
   }
 }
 

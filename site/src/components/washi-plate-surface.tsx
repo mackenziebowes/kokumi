@@ -51,16 +51,16 @@ export function WashiPlateSurface({ scene, attendKey }: WashiPlateSurfaceProps) 
       if (next.state.status === "fallback" && import.meta.env.DEV) {
         console.warn("[washi]", scene, next.state.reason);
       }
-      if (next.effect === "boot") bootWorker();
-      else if (next.effect === "pause") post({ type: "pause" });
-      else if (next.effect === "resume") post({ type: "resume" });
-      else if (next.effect === "terminate") {
-        if (workerRef.current) {
-          post({ type: "dispose" });
-          workerRef.current.terminate();
-          workerRef.current = null;
-        }
-        canvas.style.backgroundColor = "transparent";
+      switch (next.effect) {
+        case "boot": bootWorker(); break;
+        case "pause": post({ type: "pause" }); break;
+        case "resume": post({ type: "resume" }); break;
+        case "terminate":
+          if (workerRef.current) { post({ type: "dispose" }); workerRef.current.terminate(); workerRef.current = null; }
+          canvas.style.backgroundColor = "transparent";
+          break;
+        case "none": break;
+        default: throw new Error(`Unhandled effect: ${String(next.effect)}`);
       }
     };
 

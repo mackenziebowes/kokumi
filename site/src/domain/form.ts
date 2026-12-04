@@ -16,30 +16,38 @@ export type FormEvent =
 export const formIdle: FormState = { status: "idle" };
 
 export function formTransition(state: FormState, event: FormEvent): FormState {
-  if (event.type === "reset") return formIdle;
-  if (event.type === "submit") {
-    if (state.status === "submitting" || state.status === "done") return state;
-    return event.valid ? { status: "submitting" } : { status: "error", reason: "invalid" };
+  switch (event.type) {
+    case "reset":
+      return formIdle;
+    case "submit":
+      if (state.status === "submitting" || state.status === "done") return state;
+      return event.valid ? { status: "submitting" } : { status: "error", reason: "invalid" };
+    case "succeed":
+      return state.status === "submitting" ? { status: "done" } : state;
+    case "fail":
+      return state.status === "submitting" ? { status: "error", reason: event.reason } : state;
+    default:
+      throw new Error(`Unhandled form event: ${JSON.stringify(event)}`);
   }
-  if (state.status !== "submitting") return state;
-  if (event.type === "succeed") return { status: "done" };
-  return { status: "error", reason: event.reason };
 }
 
 export function validateFormFields(fields: FormField[], values: Record<string, string>): boolean {
   return fields.every((field) => {
     const value = (values[field.name] ?? "").trim();
-    if (field.type === "email") {
-      return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+    switch (field.type) {
+      case "email":
+        return value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+      case "number": {
+        const n = Number(value);
+        return value.length > 0 && Number.isFinite(n) && n >= 0;
+      }
+      case "text":
+      case "textarea":
+      case "select":
+        return field.name === "message" ? value.length > 0 && value.length <= 4000 : value.length > 0;
+      default:
+        throw new Error(`Unhandled field type: ${JSON.stringify(field)}`);
     }
-    if (field.type === "number") {
-      const n = Number(value);
-      return value.length > 0 && Number.isFinite(n) && n >= 0;
-    }
-    if (field.name === "message") {
-      return value.length > 0 && value.length <= 4000;
-    }
-    return value.length > 0;
   });
 }
 

@@ -39,13 +39,10 @@ export function WashiSignalHorizon({
   if (!active) return null;
 
   function onKeyDown(e: React.KeyboardEvent) {
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      setIndex((cur) => reduceHorizon(cur, items.length, { type: "step", dir: 1 }));
-    } else if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      setIndex((cur) => reduceHorizon(cur, items.length, { type: "step", dir: -1 }));
-    }
+    const dir = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    setIndex((cur) => reduceHorizon(cur, items.length, { type: "step", dir }));
   }
 
   return (

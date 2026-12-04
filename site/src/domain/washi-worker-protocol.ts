@@ -87,6 +87,8 @@ export function reduceWashiSurface(
 
     case "fallback":
       return { state, effect: "none" };
+    default:
+      throw new Error(`Unhandled washi worker state: ${JSON.stringify(state)}`);
   }
 }
 

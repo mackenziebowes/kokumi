@@ -125,6 +125,8 @@ export function reduceCodex(
         expandedId: hit.id,
       };
     }
+    default:
+      throw new Error(`Unhandled codex event: ${JSON.stringify(event)}`);
   }
 }
 
