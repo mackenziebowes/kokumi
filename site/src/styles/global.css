@@ -107,6 +107,10 @@
     font-family: var(--font-heading);
     font-variant-numeric: lining-nums tabular-nums;
     letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  p, li, blockquote {
+    text-wrap: pretty;
   }
   a {
     color: inherit;

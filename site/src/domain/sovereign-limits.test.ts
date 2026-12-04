@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { loadSovereignQuota } from "../adapters/sovereign-quota";
-import { GUARD_LOADS, guardScenario, reduceGuard } from "./sovereign-limits";
+import { AGENT_HANDOFF_PROMPT, GUARD_LOADS, guardScenario, reduceGuard } from "./sovereign-limits";
 
 test("guard state machine selects and wraps cleanly", () => {
   expect(reduceGuard("quiet", { type: "select", load: "spike" })).toBe("spike");
@@ -19,5 +19,11 @@ test("sovereign quota reads grounded Cloudflare free tier limits", () => {
     expect(s.bill).toBe("$0.00");
     expect(JSON.stringify(s).includes("\u2014")).toBe(false);
   }
-  expect(guardScenario("shed", q).status).toContain("EXIT 5");
+  const shed = guardScenario("shed", q);
+  expect(shed.status).toBe("BILL CAP · EXIT 5");
+  expect(shed.status).toContain("EXIT 5");
+  expect(shed.behavior).toContain("No surprise billing on viral spikes");
+  expect(shed.behavior).toContain("Paid Workers");
+  expect(AGENT_HANDOFF_PROMPT.length).toBeGreaterThan(0);
+  expect(AGENT_HANDOFF_PROMPT.includes("\u2014")).toBe(false);
 });

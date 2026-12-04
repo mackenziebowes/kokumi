@@ -77,6 +77,13 @@ async function initSurface(msg: Extract<WashiWorkerIn, { type: "init" }>): Promi
 
     handle = mounted;
     if (pendingPaused) handle.pause();
+    if (cfg.scrubMs > 0 && !msg.reducedMotion) {
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          if (!disposed && handle === mounted) mounted.scrubToMs(cfg.scrubMs);
+        }),
+      );
+    }
     scope.postMessage({ type: "ready" });
   } catch (err) {
     if (disposed) return;

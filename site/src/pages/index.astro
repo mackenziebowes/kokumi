@@ -5,7 +5,7 @@ import { WashiDualLens } from "../components/washi-dual-lens";
 import { BasaltPrivacyGate } from "../components/basalt-privacy-gate";
 import { WashiSignalHorizon } from "../components/washi-signal-horizon";
 import { BasaltSovereign } from "../components/basalt-sovereign";
-import { ctaVariants, heroVariants, home, hypothesis, proofVariants, shown, wayfinding, type CueBlock } from "../content/home";
+import { ctaVariants, heroVariants, home, hypothesis, proofVariants, shown, type CueBlock } from "../content/home";
 import { featureByKey } from "../content/features";
 import { liveCta, site } from "../content/site";
 import { resolveCta } from "../domain/cta";
@@ -41,14 +41,7 @@ function mark(block: CueBlock | ""): Record<string, string> {
   client:load
   title={hero.title}
   frame={hero.frame}
-  primaryHref={primary.href}
-  primaryLabel={primary.label}
-  primaryEvent={primary.event}
-  demoHref={demo.href}
-  demoLabel={demo.label}
-  demoEvent={demo.event}
   heroCue={mark("hero")}
-  ctaCue={mark("cta")}
 />
 <WashiDualLens
   client:visible
@@ -75,9 +68,6 @@ function mark(block: CueBlock | ""): Record<string, string> {
   items={horizonItems}
   title={home.horizonTitle}
   body={home.horizonBody}
-  wayfindingTitle={wayfinding.title}
-  wayfindingBody={wayfinding.body}
-  lanes={wayfinding.lanes}
 />
 <BasaltSovereign
   client:visible

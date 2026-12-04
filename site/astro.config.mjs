@@ -14,6 +14,8 @@ export default defineConfig({
   integrations: [react()],
   vite: {
     plugins: [tailwindcss()],
+    worker: { format: "es" },
+    optimizeDeps: { exclude: ["@mbsi/material-engine"] },
     resolve: {
       alias: { "@": path.resolve(src) },
     },

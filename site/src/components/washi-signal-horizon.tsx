@@ -1,26 +1,19 @@
 import { useEffect, useState } from "react";
-import { home, wayfinding, type WayfindingLane } from "../content/home";
+import { home } from "../content/home";
 import { reduceHorizon, type HorizonItem } from "../domain/signal-horizon";
 import { SignalHorizonChart } from "./signal-horizon-chart";
 import { WashiPlateSurface } from "./washi-plate-surface";
-import { WayfindingBoard } from "./wayfinding-board";
 
 export interface WashiSignalHorizonProps {
   items: HorizonItem[];
   title?: string;
   body?: string;
-  wayfindingTitle?: string;
-  wayfindingBody?: string;
-  lanes?: readonly WayfindingLane[];
 }
 
 export function WashiSignalHorizon({
   items,
   title = home.horizonTitle,
   body = home.horizonBody,
-  wayfindingTitle = wayfinding.title,
-  wayfindingBody = wayfinding.body,
-  lanes = wayfinding.lanes,
 }: WashiSignalHorizonProps) {
   const [index, setIndex] = useState(0);
 
@@ -47,7 +40,7 @@ export function WashiSignalHorizon({
       id="signal-horizon"
       className="surface-washi relative overflow-hidden border-b border-[var(--washi-hair)] py-20 lg:py-24"
       data-surface="washi"
-      aria-label="Post scorecards and wayfinding"
+      aria-label="Post scorecards"
     >
       <div className="material-grain-washi" aria-hidden="true" />
       <WashiPlateSurface scene="signal-horizon" attendKey={index} />
@@ -91,8 +84,6 @@ export function WashiSignalHorizon({
             <SignalHorizonChart item={active} />
           </div>
         </div>
-
-        <WayfindingBoard title={wayfindingTitle} body={wayfindingBody} lanes={lanes} />
       </div>
     </section>
   );

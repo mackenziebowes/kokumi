@@ -28,16 +28,18 @@ describe("washi scenes domain invariants", () => {
   for (const kind of KINDS) {
     const cfg = washiSceneFor(kind);
     for (const [label, plate] of PLATES) {
-      test(`${kind} stays bounded and auto-sleeps on ${label} plate`, () => {
+      test(`${kind} stays bounded and sleeps on ${label}`, () => {
         expect(cfg.fallbackColor).toBe("transparent");
         expect(cfg.paper).toBe("kozo-noise");
         expect(cfg.flow).toBe("diffusion");
         expect(cfg.scale.flowTexelsPerMm <= 2 && cfg.scale.paperTexelsPerMm <= 4).toBe(true);
+        expect(cfg.scrubMs).toBeGreaterThan(0);
         const strokes = resolveStrokes(cfg.composition, plate, cfg.framing);
-        expect(strokes.length).toBeGreaterThan(0);
+        expect(strokes.length).toBeGreaterThanOrEqual(10);
+        expect(strokes[0]!.points.length).toBeGreaterThanOrEqual(30);
         for (const s of strokes) {
-          expect(Number.isFinite(s.widthMm) && s.widthMm > 0).toBe(true);
-          expect(Number.isFinite(s.speedMmPerS) && s.speedMmPerS > 0).toBe(true);
+          expect(s.points.length).toBeGreaterThanOrEqual(4);
+          expect(s.widthMm > 0 && s.speedMmPerS > 0).toBe(true);
           for (const p of s.points) expect(inPlate(p.x, p.y, plate)).toBe(true);
         }
 
@@ -78,26 +80,18 @@ describe("washi scenes domain invariants", () => {
   }
 });
 
+const snap = loadDemoSnapshot();
 describe("washi SSR sections", () => {
-  test("WashiDualLens and WashiSignalHorizon mount Washi plate cleanly", () => {
-    const snap = loadDemoSnapshot();
-    const dualHtml = renderToStaticMarkup(
-      createElement(WashiDualLens, {
-        title: "Human glance. Agent briefing.",
-        body: "One verified ledger for editorial review and agent automation.",
-        data: buildDualLensData(snap),
-        dashboardHref: "/features/dashboard",
-        demoHref: "/demo",
-        demoLabel: "Open demo",
-        demoEvent: "demo_click",
-        proofCue: {},
-      }),
-    );
+  test("WashiDualLens and WashiSignalHorizon mount Washi plate", () => {
+    const dualHtml = renderToStaticMarkup(createElement(WashiDualLens, {
+      title: "Human glance.", body: "One ledger.", data: buildDualLensData(snap),
+      dashboardHref: "/features/dashboard", demoHref: "/demo", demoLabel: "Open demo", demoEvent: "demo_click", proofCue: {},
+    }));
     const horizonHtml = renderToStaticMarkup(createElement(WashiSignalHorizon, { items: buildSignalHorizon(snap) }));
 
     for (const [name, html, expectedKeepClear] of [
-      ["dual-lens", dualHtml, 2],
-      ["signal-horizon", horizonHtml, 3],
+      ["dual-lens", dualHtml, 3],
+      ["signal-horizon", horizonHtml, 2],
     ] as const) {
       expect(html, `${name} canvas`).toContain("<canvas");
       const keepClearCount = html.match(/data-keep-clear/g)?.length ?? 0;

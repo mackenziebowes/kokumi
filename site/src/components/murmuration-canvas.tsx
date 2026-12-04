@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
 import { createCallouts, createParticles, stepMurmuration, type MurmurationState } from "../adapters/murmuration-engine";
-import type { LensMode } from "../domain/hero-lens";
+import type { ChoreographyMode } from "../domain/hero-lens";
 
-export function MurmurationCanvas({ mode }: { mode: LensMode }) {
+export function MurmurationCanvas({ choreography = "split" }: { choreography?: ChoreographyMode }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const modeRef = useRef<LensMode>(mode);
-  modeRef.current = mode;
+  const choreographyRef = useRef<ChoreographyMode>(choreography);
+  const redrawRef = useRef<(() => void) | null>(null);
+  choreographyRef.current = choreography;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -18,7 +19,7 @@ export function MurmurationCanvas({ mode }: { mode: LensMode }) {
       w: 0,
       h: 0,
       mx: 0,
-      blend: modeRef.current === "edge" ? 1 : 0,
+      blend: 1,
       particles: [],
       callouts: createCallouts(),
     };
@@ -43,9 +44,14 @@ export function MurmurationCanvas({ mode }: { mode: LensMode }) {
 
     function tick(now: number) {
       if (!ctx) return;
-      stepMurmuration(ctx, state, modeRef.current, (now - startTs) * 0.001);
+      stepMurmuration(ctx, state, choreographyRef.current, (now - startTs) * 0.001);
       if (!reducedMotion) rafId = requestAnimationFrame(tick);
     }
+
+    redrawRef.current = () => {
+      if (!reducedMotion) return;
+      for (let i = 0; i < 40; i++) tick(startTs + i * 16);
+    };
 
     resize();
     window.addEventListener("resize", resize);
@@ -56,10 +62,15 @@ export function MurmurationCanvas({ mode }: { mode: LensMode }) {
     }
 
     return () => {
+      redrawRef.current = null;
       cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
     };
   }, []);
+
+  useEffect(() => {
+    redrawRef.current?.();
+  }, [choreography]);
 
   return <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" />;
 }

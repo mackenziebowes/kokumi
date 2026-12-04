@@ -1,3 +1,6 @@
+export const AGENT_HANDOFF_PROMPT =
+  "Follow https://kokumi.dev/docs/quickstart to install the CLI, run kokumi onboard on my Cloudflare account, run kokumi handover to lock yourself to read-only access, and verify with kokumi status --json.";
+
 export type GuardLoad = "quiet" | "spike" | "shed";
 
 export type GuardEvent =
@@ -27,7 +30,7 @@ export interface GuardScenario {
   reqPct: number;
   writesPerDay: number;
   writePct: number;
-  status: "NOMINAL" | "SOFT WARN" | "HARD SHED · EXIT 5";
+  status: "NOMINAL" | "SOFT WARN" | "BILL CAP · EXIT 5";
   bill: "$0.00";
   behavior: string;
 }
@@ -39,21 +42,21 @@ export function guardScenario(load: GuardLoad, quota: SovereignQuota): GuardScen
       reqFrac: 0.04,
       writeFrac: 0.03,
       status: "NOMINAL",
-      behavior: "All edge counts, D1 views, and geo totals stored inside 4% of your daily free allocation.",
+      behavior: "All edge counts, D1 views, and geo totals land inside 4% of the daily quota.",
     },
     spike: {
       label: "Viral post",
       reqFrac: 0.82,
       writeFrac: 0.81,
       status: "SOFT WARN",
-      behavior: "Crosses 80% threshold: health surface flags a soft warning while keeping every write intact.",
+      behavior: "Above 80% quota: health surface flags a soft warning while keeping every write intact.",
     },
     shed: {
       label: "HN front page",
       reqFrac: 0.97,
       writeFrac: 0.96,
-      status: "HARD SHED · EXIT 5",
-      behavior: "Above 95%: Worker drops non-essential writes before paid billing triggers and exits 5 in CLI.",
+      status: "BILL CAP · EXIT 5",
+      behavior: "No surprise billing on viral spikes: at 95% of Cloudflare's 100k/day free limit, writes pause and CLI exits 5 so your bill stays $0.00. Enable Paid Workers ($5/mo) anytime for uncapped capture.",
     },
   };
   const s = specs[load];

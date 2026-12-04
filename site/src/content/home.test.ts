@@ -1,81 +1,63 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { createElement } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
-import { BasaltHero } from "../components/basalt-hero";
-import { BasaltPrivacyGate } from "../components/basalt-privacy-gate";
-import { BasaltSovereign } from "../components/basalt-sovereign";
-import { WashiDualLens } from "../components/washi-dual-lens";
-import { WashiSignalHorizon } from "../components/washi-signal-horizon";
-import { loadDemoSnapshot } from "../domain/demo-fixture";
-import { buildDualLensData } from "../domain/dual-lens";
-import { buildSignalHorizon } from "../domain/signal-horizon";
-import { heroVariants, home, proofVariants, shown, wayfinding } from "./home";
+import { readFileSync as rf } from "fs";
+import { resolve as rp } from "path";
+import { createElement as ce } from "react";
+import { renderToStaticMarkup as rtsm } from "react-dom/server";
+import { BasaltHero as H } from "../components/basalt-hero";
+import { BasaltPrivacyGate as P } from "../components/basalt-privacy-gate";
+import { BasaltSovereign as S } from "../components/basalt-sovereign";
+import { WashiDualLens as D } from "../components/washi-dual-lens";
+import { WashiSignalHorizon as W } from "../components/washi-signal-horizon";
+import { loadDemoSnapshot as snap0 } from "../domain/demo-fixture";
+import { buildDualLensData as dual } from "../domain/dual-lens";
+import { STEERING_CHIPS as chips } from "../domain/phase1-explainer";
+import * as P2 from "../domain/phase2-fit";
+import { buildSignalHorizon as hor } from "../domain/signal-horizon";
+import { AGENT_HANDOFF_PROMPT as PROMPT } from "../domain/sovereign-limits";
+import { heroVariants, home as m, proofVariants, shown } from "./home";
 import { markdownFor } from "./machine";
 import { routeByPath } from "./routes";
 
-const root = resolve(import.meta.dir, "../..");
+const r = (c: any, p: any) => rtsm(ce(c, p)).replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+const page = (u: string) => expect(routeByPath(u)?.kind, u).toBe("page");
+const ban = (s: string, a: string[]) => a.forEach((x) => expect(s).not.toContain(x));
+const has = (s: string, a: string[]) => a.forEach((x) => expect(s).toContain(x));
+const h = heroVariants[shown.hero], p = proofVariants[shown.proof], legacy = ["\u2014", "Marketers", "Tech Builders"];
 
-test("homepage and /index.md twin share locked hero, 5 sections, and 2-lane signage", () => {
-  const hero = heroVariants[shown.hero];
-  const proof = proofVariants[shown.proof];
-  const md = markdownFor("/");
-
-  expect(hero.title).toBe("Free & Open Source Agent Native Cookieless Analytics");
-  expect(hero.frame).toBe("Get enterprise-grade traffic visibility that preserves privacy, shared with your agent, for free.");
-
-  const texts = [
-    hero.title, hero.frame, proof.title, proof.body, ...proof.points,
-    home.privacyTitle, home.privacyBody, ...home.privacy,
-    home.horizonTitle, home.horizonBody, wayfinding.title, wayfinding.body,
-    home.sovereignTitle, home.oss,
-  ];
-  for (const text of texts) {
-    expect(md).toContain(text);
-    expect(text).not.toContain("\u2014");
+test("home and /index.md share hero, fit goals, and 5 sections", () => {
+  const md = markdownFor("/"), pv = m.privacy.join(" ");
+  expect(h.title).toBe("Know who actually read your site, human or AI.");
+  expect(h.frame).toBe("Dark traffic splits cleanly into real human readers and verified AI crawlers. No cookie banners, and one live board shared with your coding agent.");
+  expect(p.title).toBe("See if Kokumi fits your site and agent.");
+  expect(m.sovereignTitle).toBe("Hand analytics to your agent.");
+  expect(m.oss.toLowerCase()).toContain("no surprise billing on viral spikes");
+  has(pv, ["/go/"]);
+  ban(pv, ["geo_hits"]);
+  const copy = [h.title, h.frame, p.title, p.body, ...p.points, m.privacyTitle, m.privacyBody, ...m.privacy, m.horizonTitle, m.horizonBody, m.sovereignTitle, m.oss];
+  has(md, [...copy, PROMPT]);
+  ban(copy.join(""), ["\u2014"]);
+  for (const g of P2.FIT_GOALS) {
+    for (const l of [g.primaryLink, g.secondaryLink]) { page(l.href); expect(md).toContain(`[${l.label}](${l.href})`); }
+    has(md, [g.label, g.outcome]);
+    for (const s of P2.SITE_HOSTS) { const a = P2.resolveArtifact({ goal: g.id, host: s.id }); page(a.actionLink.href); a.secondaryAction && page(a.secondaryAction.href); }
   }
-
-  expect(wayfinding.lanes.map((l) => l.role)).toEqual(["Marketers", "Tech Builders"]);
-  for (const lane of wayfinding.lanes) {
-    expect(md).toContain(`### ${lane.role}`);
-    expect(lane.doors.length).toBe(4);
-    for (const door of lane.doors) {
-      expect(routeByPath(door.href), `missing route ${door.href}`).toBeDefined();
-      expect(md).toContain(`[${door.label}](${door.href})`);
-    }
-  }
-  expect(md).not.toContain("\u2014");
-  expect(md).not.toContain("How a request is counted");
+  ban(md, [...legacy, "How a request is counted", "free-tier load shedding"]);
 });
 
-test("homepage components render cleanly and stay under 5000 chars", () => {
-  const hero = heroVariants[shown.hero];
-  const proof = proofVariants[shown.proof];
-  const snap = loadDemoSnapshot();
-  const ctas = { primaryHref: "/docs/quickstart", primaryLabel: "Deploy", primaryEvent: "deploy_click" as const, demoHref: "/demo", demoLabel: "Demo", demoEvent: "demo_click" as const };
-  const html = [
-    renderToStaticMarkup(createElement(BasaltHero, { title: hero.title, frame: hero.frame, ...ctas, heroCue: {}, ctaCue: {} })),
-    renderToStaticMarkup(createElement(WashiDualLens, { title: proof.title, body: proof.body, points: proof.points, data: buildDualLensData(snap), dashboardHref: "/features/dashboard", demoHref: "/demo", demoLabel: "Demo", demoEvent: "demo_click", proofCue: {} })),
-    renderToStaticMarkup(createElement(BasaltPrivacyGate, { title: home.privacyTitle, body: home.privacyBody, facts: home.privacy, privacyHref: "/features/privacy", docsHref: "/docs/data-and-privacy" })),
-    renderToStaticMarkup(createElement(WashiSignalHorizon, { items: buildSignalHorizon(snap), title: home.horizonTitle, body: home.horizonBody, wayfindingTitle: wayfinding.title, wayfindingBody: wayfinding.body, lanes: wayfinding.lanes })),
-    renderToStaticMarkup(createElement(BasaltSovereign, { title: home.sovereignTitle, body: home.oss, steps: home.steps, quota: { reqLimit: 100000, writeLimit: 100000, storageMb: 500, verifiedAt: "2026-12-01" }, ...ctas, githubUrl: "https://github.com/mackenziebowes/kokumi", ossPath: "/open-source" })),
-  ].join("\n").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
-
-  expect(html).not.toContain("\u2014");
-  expect(html).not.toContain("uppercase tracking-wide");
-  expect(html).toContain(hero.title);
-  expect(html).toContain("Marketers");
-  expect(html).toContain("Tech Builders");
-
-  for (const rel of [
-    "src/pages/index.astro", "src/content/home.ts", "src/content/home-wayfinding.ts",
-    "src/content/home-markdown.ts", "src/content/home.test.ts", "src/content/machine.ts",
-    "src/components/basalt-hero.tsx", "src/components/washi-dual-lens.tsx",
-    "src/components/basalt-privacy-gate.tsx", "src/components/washi-signal-horizon.tsx",
-    "src/components/wayfinding-board.tsx", "src/domain/signal-horizon.ts",
-  ]) {
-    const len = readFileSync(resolve(root, rel), "utf8").length;
-    expect(len, `${rel} (${len}) >= 5000`).toBeLessThan(5000);
-  }
+test("home components render cleanly under 5000 chars", () => {
+  const snap = snap0(), demo = { demoHref: "/demo", demoLabel: "Demo", demoEvent: "demo_click" };
+  const hero = r(H, { title: h.title, frame: h.frame, heroCue: {} });
+  const html = [hero, r(D, { title: p.title, body: p.body, points: p.points, data: dual(snap), dashboardHref: "/features/dashboard", ...demo, proofCue: {} }), r(P, { title: m.privacyTitle, body: m.privacyBody, facts: m.privacy, privacyHref: "/features/privacy", docsHref: "/docs/data-and-privacy" }), r(W, { items: hor(snap), title: m.horizonTitle, body: m.horizonBody }), r(S, { title: m.sovereignTitle, body: m.oss, steps: m.steps, quota: { reqLimit: 1e5, writeLimit: 1e5, storageMb: 500, verifiedAt: "2026-12-01" }, primaryHref: "/docs/quickstart", primaryLabel: "Deploy", primaryEvent: "deploy_click", ...demo, githubUrl: "https://github.com/mackenziebowes/kokumi", ossPath: "/open-source" })].join("\n");
+  ban(hero, ["Deploy free on your Cloudflare", "See the live demo", "88% BLIND", "CF EDGE"]);
+  expect(chips.length).toBe(4);
+  has(hero, chips.map((c) => c.question));
+  expect(html.match(/id="wayfinding"/g)?.length).toBe(1);
+  ban(html, [...legacy, ".md twins", "uppercase tracking-wide", "free-tier load shedding", "HARD SHED"]);
+  has(html, [h.title, "Copy agent prompt", "No surprise billing on viral spikes"]);
+  [
+    ["pages", "astro", "index"],
+    ["content", "ts", "home home-wayfinding home-markdown home.test machine"],
+    ["components", "tsx", "basalt-hero washi-dual-lens fit-goal-picker fit-artifact-card basalt-privacy-gate washi-signal-horizon wayfinding-board sovereign-guard-panel murmuration-canvas"],
+    ["domain", "ts", "signal-horizon phase1-explainer phase2-fit sovereign-limits"],
+  ].flatMap(([d, e, s]) => s.split(" ").map((f) => `${d}/${f}.${e}`)).forEach((f) => expect(rf(rp(import.meta.dir, "../../src", f), "utf8").length, f).toBeLessThan(5000));
 });

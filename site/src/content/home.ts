@@ -3,21 +3,21 @@ export { wayfinding, type WayfindingDoor, type WayfindingLane } from "./home-way
 
 export const heroVariants = {
   "ai-traffic": {
-    title: "Free & Open Source Agent Native Cookieless Analytics",
+    title: "Know who actually read your site, human or AI.",
     frame:
-      "Get enterprise-grade traffic visibility that preserves privacy, shared with your agent, for free.",
+      "Dark traffic splits cleanly into real human readers and verified AI crawlers. No cookie banners, and one live board shared with your coding agent.",
     features: ["ai-traffic", "edge-analytics"],
   },
 };
 
 export const proofVariants = {
   "fixture-demo": {
-    title: "Your Cloudflare Edge",
-    body: "Run an MIT-licensed Rust Worker and D1 database on your own free Cloudflare account, so both you and your AI agent read the same live numbers with zero vendor fees.",
+    title: "See if Kokumi fits your site and agent.",
+    body: "Pick your goal and where your site lives to get the exact install snippet, cookie-banner fix, or 4-line engineering brief alongside the live dataset.",
     points: [
-      "Free Cloudflare tier: Workers and D1 run inside your own account with zero SaaS rent.",
-      "Shared reality: one live dataset powers the browser dashboard and the JSON agent CLI.",
-      "Edge capture: counts humans, IP-verified AI agents, .md twins, and llms.txt without page scripts.",
+      "Any host via one lightweight tag: drop garish cookie banners on static, Vercel, or Netlify sites with a single cookieless script.",
+      "Cloudflare engine plus MIT core: Workers and D1 run in your account at $0 SaaS rent, with hexagonal crates/kokumi-core ready to adapt.",
+      "Shared live reality: one dataset powers the browser board, JSON agent CLI, and IP-verified AI traffic counts.",
     ],
     feature: "dashboard",
   },
@@ -64,27 +64,27 @@ export const hypothesis: {
 
 export const home = {
   description:
-    "Free and open source agent-native cookieless analytics. Run a Rust Worker and D1 on your own Cloudflare account for privacy-preserving traffic visibility shared with your agent.",
+    "Open source, agent-native cookieless analytics. Run a fast Rust Worker and D1 in your own Cloudflare account, with zero cookie banners and no surprise billing on viral spikes.",
   steps: [
-    { title: "Edge", body: "The page, the markdown twin, and llms.txt are counted when the request hits Cloudflare." },
-    { title: "Worker", body: "A Rust Worker classifies humans, verified agents, and unverified crawlers." },
-    { title: "D1", body: "Each row is stored in D1 inside your own Cloudflare account." },
-    { title: "Your account", body: "The Worker, the database, and the read token stay yours with zero rent." },
+    { title: "Edge", body: "Every page, AI read, and /go/ link is counted at the Cloudflare edge." },
+    { title: "Worker", body: "A fast Rust Worker separates human readers, verified AI agents, and unverified crawlers." },
+    { title: "D1", body: "Structured rows land in D1 inside your own Cloudflare account." },
+    { title: "Your agent", body: "Your coding agent queries the same live board via read-only CLI and JSON API." },
   ],
   privacyTitle: "Cookieless Privacy",
   privacyBody:
-    "Drop cookie banners and recover opt-out traffic by stripping raw IPs at the edge and hashing visits with a daily UTC salt.",
+    "Drop cookie banners without losing clarity. Raw IPs are stripped at the edge, visits hash with a daily UTC salt, and same-visit /go/ links and goals still work cleanly.",
   privacy: [
-    "Edge counts store no IP, user agent, cookie, or id.",
-    "Reader views use a daily UTC salt and drop raw IPs by default.",
-    "City totals detach into unlinked daily geo_hits rows.",
+    "Edge counts store no IP, user agent, cookie, or visitor id.",
+    "Reader views hash with a daily UTC salt and drop raw IPs by default.",
+    "City totals detach from visits, while same-visit /go/ links and goals work without cross-day tracking.",
   ],
   privacyFeature: "privacy",
   horizonTitle: "Post Scorecards & Attribution",
   horizonBody:
-    "Compare every post at day 1, 7, and 30 against your own median, keep campaign links intact through social scrubbers, and separate AI reads from cited clicks.",
-  sovereignTitle: "Sovereign Infrastructure",
+    "Compare every post at day 1, 7, and 30 against your own median, keep cookieless /go/ campaign links intact through social scrubbers, and separate AI reads from cited clicks.",
+  sovereignTitle: "Hand analytics to your agent.",
   ossTitle: "Open source",
-  oss: "MIT-licensed Rust Worker and D1 schema running in your own Cloudflare account, with built-in free-tier load shedding so traffic spikes never trigger a surprise bill.",
+  oss: "The LLM that already writes and ships your site should handle analytics complexity too. Fast MIT Rust Worker and D1 in your own Cloudflare account, with no surprise billing on viral spikes.",
   ossPath: "/open-source",
 };

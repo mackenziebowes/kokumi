@@ -1,3 +1,5 @@
+import { FIT_GOALS, goalSpec, type FitGoal } from "../domain/phase2-fit";
+
 export interface WayfindingDoor {
   readonly label: string;
   readonly detail: string;
@@ -10,29 +12,29 @@ export interface WayfindingLane {
   readonly doors: readonly WayfindingDoor[];
 }
 
+function doorsFor(ids: readonly FitGoal[]): readonly WayfindingDoor[] {
+  return ids.flatMap((id) => {
+    const goal = goalSpec(id);
+    return [
+      { label: goal.primaryLink.label, detail: goal.question, href: goal.primaryLink.href },
+      { label: goal.secondaryLink.label, detail: goal.label, href: goal.secondaryLink.href },
+    ];
+  });
+}
+
 export const wayfinding = {
-  title: "Choose Your Door",
-  body: "Jump directly to the workflow that removes your current analytics blind spot.",
+  title: "Choose Your Next Step",
+  body: "Jump straight to the live demo, privacy spec, or setup path matched to your site.",
   lanes: [
     {
-      role: "Marketers",
-      summary: "Keep full visibility without cookie banners, scrubbed social links, or broken journeys.",
-      doors: [
-        { label: "Drop cookie banners", detail: "Count every visit without opt-in loss", href: "/features/privacy" },
-        { label: "Survive social link scrubbers", detail: "First-party /go/ links and UTMs", href: "/features/campaign-links" },
-        { label: "Track journeys and goals", detail: "Attach referrers and landing pages to conversions", href: "/features/goals" },
-        { label: "Grade posts against your median", detail: "Day 1, 7, and 30 scorecards", href: "/features/post-scorecard" },
-      ],
+      role: "Measurement & Privacy",
+      summary: `${FIT_GOALS[0].label} and ${FIT_GOALS[2].label.toLowerCase()} without consent popups.`,
+      doors: doorsFor(["launch", "privacy"]),
     },
     {
-      role: "Tech Builders",
-      summary: "Give your coding agent live, IP-verified site telemetry on infrastructure you own.",
-      doors: [
-        { label: "Separate AI reads from citations", detail: "IP-verified crawlers vs human clicks", href: "/features/ai-traffic" },
-        { label: "Query traffic from your agent CLI", detail: "JSON CLI, /api/v1/*, and onboarding skill", href: "/docs/cli" },
-        { label: "Deploy on your Cloudflare account", detail: "Single binary with kokumi onboard", href: "/docs/quickstart" },
-        { label: "Inspect live fixture data", detail: "Browser dashboard and CLI JSON side by side", href: "/demo" },
-      ],
+      role: "Agents & Handoff",
+      summary: `${FIT_GOALS[1].label} with read-only tokens or send one self-hosted brief.`,
+      doors: doorsFor(["agent", "team"]),
     },
   ] as readonly WayfindingLane[],
 };
