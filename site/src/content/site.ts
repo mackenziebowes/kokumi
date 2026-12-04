@@ -10,7 +10,7 @@ export const site = {
   demoSource: "fixture" as const,
   xUrl: null as string | null,
   linkedInUrl: null as string | null,
-  beacon: null as string | null,
+  beacon: "/visit.js" as string | null,
   legalEntity: "Mackenzie Bowes Services Inc.",
 };
 

@@ -3,6 +3,7 @@ import "../styles/global.css";
 import { SiteHeader } from "../components/site-header";
 import SiteFooter from "../components/site-footer.astro";
 import { trail } from "../content/routes";
+import { site } from "../content/site";
 
 interface Props {
   title: string;
@@ -45,6 +46,7 @@ const breadcrumbLd = crumbs.length > 1
     {!indexable && <meta name="robots" content="noindex" />}
     {indexable && <link rel="alternate" type="text/markdown" href={markdown} />}
     {breadcrumbLd && <script type="application/ld+json" set:html={JSON.stringify(breadcrumbLd)} />}
+    {site.beacon && <script defer src={site.beacon}></script>}
   </head>
   <body>
     <svg class="pointer-events-none fixed h-0 w-0" aria-hidden="true">
