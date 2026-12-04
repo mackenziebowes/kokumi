@@ -45,32 +45,4 @@ export function reduceFit(s: FitState, e: FitEvent): FitState {
   return { goal, host: goalSpec(goal).defaultHost };
 }
 
-const META: Record<FitGoal, readonly [S, S]> = {
-  launch: ["kokumi post --day 7", "Scorecards, /go/ links, AI split."],
-  agent: ["kokumi agents --cited", "Read-only /api/v1/* + CLI."],
-  privacy: ["kokumi privacy --table", "Drop banners via one tag."],
-  team: ["kokumi moved --json", "AI citations, /go/ links, scorecards."],
-};
-const DEMO = lk("Demo", "/demo");
-const a = (badge: S, lift: S, boundary: S, codeLabel: S, code: S, copyLabel: S, actionLink: FitLink): FitArtifact =>
-  ({ badge, lift, boundary, codeLabel, code, copyLabel, actionLink, secondaryAction: DEMO });
-
-export function resolveArtifact(s: FitState): FitArtifact {
-  const [cmd, brief] = META[s.goal];
-  if (s.host === "cloudflare") {
-    return a("Edge + D1", "Edge AI + humans, zero bloat.",
-      "CF Worker + D1 ($0); MIT crates/kokumi-core ports out.", "Run in repo",
-      `cargo build --manifest-path cli/Cargo.toml --release\nkokumi onboard && kokumi handover\n${cmd}`, "Copy CLI",
-      s.goal === "agent" ? lk("CLI docs", "/docs/cli") : lk("Quickstart", "/docs/quickstart"));
-  }
-  if (s.host === "other") {
-    return a("Tag + CF collector", "~2 KB gzipped tag drops cookie banners.",
-      "CORS visit.js tracks human views, dwell, and goals. Use CF Edge for non-JS AI crawlers; MIT crates/kokumi-core ports out.", "Tag + collector",
-      '<script defer src="https://k.example.com/visit.js" data-endpoint="https://k.example.com"></script>\n# CF collector via kokumi onboard (or crates/kokumi-core)',
-      "Copy tag", s.goal === "privacy" ? lk("Salt spec", "/docs/data-and-privacy") : lk("Self-hosting", "/docs/self-hosting"));
-  }
-  return a("Self-hosted today", "4-line brief + waitlist vote.",
-    "Self-hosted today; no cloud yet. Send brief or vote.", "4-line brief",
-    `Tool: Kokumi (MIT Rust Worker+D1, $0 + 95% bill cap).\nGoal: ${brief}\nSafe: kokumi onboard && kokumi handover (read-only key).\nDocs: https://kokumi.dev/docs/quickstart | /demo`,
-    "Copy brief", lk("Waitlist", "/waitlist"));
-}
+export { resolveArtifact } from "./phase2-fit-artifacts";

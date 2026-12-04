@@ -71,6 +71,10 @@ export function compileDispatchEnvelope(state: Pick<DispatchState, "preset" | "h
     state.preset === "external-cms"
       ? "- Tier: external CMS over CORS. Expect human engagement and goals only; edge AI verification needs the Cloudflare proxy."
       : "- Tier: Cloudflare-proxied Worker where available.";
+  const campaignRule =
+    state.preset === "external-cms"
+      ? "- First-party /go/<channel>/<slug> redirects pass ?_k=<channel>/<slug>; /visit.js reads and scrubs ?_k= via history.replaceState with zero cookies."
+      : "- Mint and verify first-party /go/<channel>/<slug> links (`kokumi link add x/launch --target /` and `kokumi campaigns --json`) before `kokumi handover`, or read `kokumi campaigns --json` after handover.";
   return [
     `# Kokumi dispatch: ${state.preset}`,
     "",
@@ -83,6 +87,7 @@ export function compileDispatchEnvelope(state: Pick<DispatchState, "preset" | "h
     "",
     "## Rules",
     tierNote,
+    campaignRule,
     `- First run \`${onboardingSkillCommand}\` and follow it.`,
     "- Run every write with --dry-run first and show the plan.",
     "- Exit 5 means Cloudflare quota is near its limit. Stop and report.",

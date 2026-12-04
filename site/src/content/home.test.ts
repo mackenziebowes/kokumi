@@ -34,7 +34,7 @@ test("home and /index.md share hero, fit goals, and 5 sections", () => {
   has(pv, ["/go/"]);
   ban(pv, ["geo_hits"]);
   const copy = [h.title, h.frame, p.title, p.body, ...p.points, m.privacyTitle, m.privacyBody, ...m.privacy, m.horizonTitle, m.horizonBody, m.sovereignTitle, m.oss];
-  has(md, [...copy, PROMPT]);
+  has(md, [...copy, PROMPT, "/go/", "kokumi link add", "kokumi campaigns"]);
   ban(copy.join(""), ["\u2014"]);
   for (const g of P2.FIT_GOALS) {
     for (const l of [g.primaryLink, g.secondaryLink]) { page(l.href); expect(md).toContain(`[${l.label}](${l.href})`); }
@@ -58,6 +58,6 @@ test("home components render cleanly under 5000 chars", () => {
     ["pages", "astro", "index"],
     ["content", "ts", "home home-wayfinding home-markdown home.test machine"],
     ["components", "tsx", "basalt-hero washi-dual-lens fit-goal-picker fit-artifact-card basalt-privacy-gate washi-signal-horizon wayfinding-board sovereign-guard-panel murmuration-canvas"],
-    ["domain", "ts", "signal-horizon phase1-explainer phase2-fit sovereign-limits"],
+    ["domain", "ts", "signal-horizon phase1-explainer phase2-fit phase2-fit-artifacts sovereign-limits"],
   ].flatMap(([d, e, s]) => s.split(" ").map((f) => `${d}/${f}.${e}`)).forEach((f) => expect(rf(rp(import.meta.dir, "../../src", f), "utf8").length, f).toBeLessThan(5000));
 });

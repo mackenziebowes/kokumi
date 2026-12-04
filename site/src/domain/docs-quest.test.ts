@@ -80,6 +80,19 @@ describe("docs-quest causal track and evidence-staged objectives", () => {
     expect(brief).not.toContain("Add /visit.js script tag");
     expect(brief).toContain("Optional: name editorial pages (snippet copied, unconfirmed)");
     expect(brief).toContain("https://kokumi.dev/docs/quickstart.md");
+    expect(brief).toContain("/go/<channel>/<slug>");
+    expect(brief).toContain("kokumi link add x/launch --target /");
+    expect(brief).toContain("kokumi campaigns --json");
+
+    let allDone = s;
+    for (const id of ["verify-ingest", "name-page", "read-api"] as const) {
+      allDone = reduceQuest(allDone, { type: "toggle_confirm", id, now: 3 });
+    }
+    const doneBrief = buildAgentHandoff(allDone, "https://kokumi.dev");
+    expect(doneBrief).toContain("kokumi health");
+    expect(doneBrief).toContain("/go/<channel>/<slug>");
+    expect(doneBrief).toContain("kokumi link add x/launch --target /");
+    expect(doneBrief).toContain("kokumi campaigns --json");
 
     const railHtml = renderToStaticMarkup(createElement(DocsQuestRail, { currentPath: "/docs/quickstart" }));
     const prevNextHtml = renderToStaticMarkup(createElement(DocsPrevNext, { currentPath: "/docs/api" }));

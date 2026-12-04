@@ -19,6 +19,7 @@ const BANNED = ["\u2014", ".md twins", "88% BLIND", "free-tier load shedding", "
 function clean(text: string, label: string) {
   for (const bad of BANNED) expect(text, `${label} has ${bad}`).not.toContain(bad);
 }
+const has = (s: string, parts: readonly string[]) => parts.forEach((p) => expect(s).toContain(p));
 
 test("goalFromThread and reduceFit follow Phase 2 state machine rules", () => {
   expect(INITIAL_FIT_STATE).toEqual({ goal: "launch", host: "cloudflare" });
@@ -51,21 +52,24 @@ test("resolveArtifact covers every goal x host with concrete artifacts and page 
     clean(`${spec.label} ${spec.question} ${spec.outcome}`, goal);
 
     const cf = resolveArtifact({ goal, host: "cloudflare" });
-    expect(cf.code).toContain("kokumi onboard");
+    expect(cf.code).toContain("kokumi onboard && kokumi handover");
     expect(cf.boundary).toContain("crates/kokumi-core");
     expect(PAGES.has(cf.actionLink.href)).toBe(true);
 
     const other = resolveArtifact({ goal, host: "other" });
-    expect(other.code).toContain("visit.js");
+    has(other.code, ['<script defer src="https://k.example.com/visit.js" data-endpoint="https://k.example.com"></script>', "/go/", "kokumi link add", "?_k="]);
     expect(other.boundary).toContain("crates/kokumi-core");
     expect(PAGES.has(other.actionLink.href)).toBe(true);
 
     const noDeploy = resolveArtifact({ goal, host: "no_deploy" });
     expect(noDeploy.code.split("\n")).toHaveLength(4);
+    has(noDeploy.code, ["/go/", "kokumi link add x/launch --target /", "kokumi handover", "https://kokumi.mackenziebowes.com/docs/quickstart | /demo"]);
     expect(noDeploy.actionLink.href).toBe("/waitlist");
     expect(noDeploy.secondaryAction?.href).toBe("/demo");
     expect(PAGES.has(noDeploy.actionLink.href)).toBe(true);
   }
+  has(resolveArtifact({ goal: "launch", host: "cloudflare" }).code, ["kokumi link add x/launch --target /", "kokumi post --day 7", "kokumi campaigns --since 14d --json"]);
+  has(resolveArtifact({ goal: "team", host: "cloudflare" }).code, ["kokumi moved --json", "kokumi campaigns --json"]);
   expect(FIT_GOALS).toHaveLength(4);
 });
 
@@ -89,4 +93,5 @@ test("home proof, wayfinding, and homeMarkdown obey Phase 2 contracts", () => {
   for (const h of SITE_HOSTS) expect(md).toContain(h.label);
   expect(md.indexOf("### Goals")).toBeLessThan(md.indexOf("## Cookieless Privacy"));
   expect(md).not.toContain(wayfinding.title);
+  has(md, ["/go/", "kokumi link add", "kokumi campaigns", "?_k="]);
 });

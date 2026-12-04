@@ -31,12 +31,19 @@ export function homeMarkdown(): string {
     "",
     "### Hosts",
     "",
-    ...SITE_HOSTS.map((h) => {
+    ...SITE_HOSTS.flatMap((h) => {
       const a = resolveArtifact({ goal: HOST_SAMPLE_GOAL[h.id], host: h.id });
       const links = a.secondaryAction
         ? `[${a.actionLink.label}](${a.actionLink.href}) | [${a.secondaryAction.label}](${a.secondaryAction.href})`
         : `[${a.actionLink.label}](${a.actionLink.href})`;
-      return `- **${h.label}** (${a.badge}): ${a.boundary} (${links})`;
+      return [
+        `- **${h.label}** (${a.badge}): ${a.boundary} (${links})`,
+        "",
+        "```",
+        a.code,
+        "```",
+        "",
+      ];
     }),
     "",
     `## ${home.privacyTitle}`,

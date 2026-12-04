@@ -1,5 +1,5 @@
 export const AGENT_HANDOFF_PROMPT =
-  "Follow https://kokumi.dev/docs/quickstart to install the CLI, run kokumi onboard on my Cloudflare account, run kokumi handover to lock yourself to read-only access, and verify with kokumi status --json.";
+  "Follow https://kokumi.mackenziebowes.com/docs/quickstart to install the CLI, run kokumi onboard on my Cloudflare account, mint a first-party /go/<channel>/<slug> campaign link with kokumi link add x/launch --target / --utm-source x --utm-medium social, run kokumi handover to lock yourself to read-only access, and verify with kokumi status --json and kokumi campaigns --json.";
 
 export type GuardLoad = "quiet" | "spike" | "shed";
 

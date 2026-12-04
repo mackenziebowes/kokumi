@@ -60,6 +60,21 @@ describe("compileDispatchEnvelope", () => {
     }
   });
 
+  test("wires /go/ campaign links by preset", () => {
+    for (const preset of ["cf-worker", "rust-cli", "privacy-audit"] as const) {
+      const env = compileDispatchEnvelope({ preset, have: [] }, origin);
+      expect(env).toContain("/go/<channel>/<slug>");
+      expect(env).toContain("kokumi link add x/launch --target /");
+      expect(env).toContain("kokumi campaigns --json");
+      expect(env).toContain("kokumi handover");
+    }
+    const cms = compileDispatchEnvelope({ preset: "external-cms", have: [] }, origin);
+    expect(cms).toContain("/go/<channel>/<slug>");
+    expect(cms).toContain("?_k=<channel>/<slug>");
+    expect(cms).toContain("history.replaceState");
+    expect(cms).toContain("zero cookies");
+  });
+
   test("is deterministic", () => {
     const s = { preset: "rust-cli" as const, have: [] };
     expect(compileDispatchEnvelope(s, origin)).toBe(compileDispatchEnvelope(s, origin));

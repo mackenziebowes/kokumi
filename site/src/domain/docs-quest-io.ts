@@ -34,7 +34,11 @@ export function buildAgentHandoff(state: QuestState, origin = "https://kokumi.de
   const remaining = quickstartObjectives.filter((o) => state.objectives[o.id].kind !== "confirmed");
   const docs = docsQuestTwins.map((d) => `${clean}${d}`);
   if (!remaining.length) {
-    return `All Kokumi quickstart objectives are confirmed. Run \`kokumi health\` to verify.\nDocs: ${docs.join(" ")}`;
+    return [
+      "All Kokumi quickstart objectives are confirmed. Run `kokumi health` to verify.",
+      "Mint and verify first-party `/go/<channel>/<slug>` links: `kokumi link add x/launch --target /` then `kokumi campaigns --json`.",
+      `Docs: ${docs.join(" ")}`,
+    ].join("\n");
   }
   return [
     "Complete remaining Kokumi setup steps:",
@@ -42,6 +46,9 @@ export function buildAgentHandoff(state: QuestState, origin = "https://kokumi.de
       const st = state.objectives[o.id].kind === "staged" ? " (snippet copied, unconfirmed)" : "";
       return `- ${o.label}${st} -> ${clean}${o.docPath}${o.sectionAnchor}`;
     }),
+    "",
+    "Post-verify:",
+    "- Mint first-party `/go/<channel>/<slug>` campaign links (`kokumi link add x/launch --target /`) and verify with `kokumi campaigns --json`.",
     "",
     "Canonical Markdown twins:",
     ...docs.map((d) => `- ${d}`),

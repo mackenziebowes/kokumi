@@ -25,5 +25,11 @@ test("sovereign quota reads grounded Cloudflare free tier limits", () => {
   expect(shed.behavior).toContain("No surprise billing on viral spikes");
   expect(shed.behavior).toContain("Paid Workers");
   expect(AGENT_HANDOFF_PROMPT.length).toBeGreaterThan(0);
+  expect(AGENT_HANDOFF_PROMPT).toContain("https://kokumi.mackenziebowes.com/docs/quickstart");
+  expect(AGENT_HANDOFF_PROMPT).toContain("/go/<channel>/<slug>");
+  expect(AGENT_HANDOFF_PROMPT).toContain("kokumi link add x/launch --target / --utm-source x --utm-medium social");
+  expect(AGENT_HANDOFF_PROMPT).toContain("kokumi handover");
+  expect(AGENT_HANDOFF_PROMPT).toContain("kokumi status --json");
+  expect(AGENT_HANDOFF_PROMPT).toContain("kokumi campaigns --json");
   expect(AGENT_HANDOFF_PROMPT.includes("\u2014")).toBe(false);
 });
