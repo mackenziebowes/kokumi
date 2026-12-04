@@ -16,6 +16,8 @@ test("page files on disk are the real routes the catch-alls skip", () => {
   expect(files).toContain("features/dashboard.md.ts");
   expect(files).toContain("features/privacy.astro");
   expect(files).toContain("features/privacy.md.ts");
+  expect(files).toContain("features/post-scorecard.astro");
+  expect(files).toContain("features/post-scorecard.md.ts");
   expect(files).toContain("demo.astro");
   expect(files).toContain("demo.md.ts");
   expect(files).toContain("docs/quickstart.astro");
@@ -45,7 +47,7 @@ test("page files on disk are the real routes the catch-alls skip", () => {
   const markdown = realRoutes("markdown");
   for (const path of [
     "/", "/product", "/demo", "/features/ai-traffic", "/features/edge-analytics",
-    "/features/dashboard", "/features/privacy", "/docs/quickstart", "/docs/cli",
+    "/features/dashboard", "/features/privacy", "/features/post-scorecard", "/docs/quickstart", "/docs/cli",
     "/docs/self-hosting", "/docs/api", "/docs/data-and-privacy",
     "/pricing", "/vs", "/vs/umami", "/vs/plausible", "/vs/google-analytics",
   ]) {
