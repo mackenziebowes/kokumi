@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { washiBootBlockReason } from "../domain/mobile-ua";
 import type { WashiSceneKind } from "../domain/washi-scenes";
 import {
   capWorkerDpr,
@@ -29,13 +30,9 @@ export function WashiPlateSurface({ scene, attendKey }: WashiPlateSurfaceProps) 
     if (!canvas || !host) return;
 
     canvas.style.backgroundColor = "transparent";
-    if (
-      typeof Worker === "undefined" ||
-      typeof navigator === "undefined" ||
-      !("gpu" in navigator) ||
-      typeof canvas.transferControlToOffscreen !== "function"
-    ) {
-      canvas.dataset.washiStatus = "unsupported";
+    const blocked = washiBootBlockReason(typeof canvas.transferControlToOffscreen === "function");
+    if (blocked) {
+      canvas.dataset.washiStatus = blocked;
       return;
     }
 
