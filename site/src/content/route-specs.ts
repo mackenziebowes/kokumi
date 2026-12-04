@@ -29,7 +29,7 @@ export const routeSpecs: RouteSpec[] = [
   page("/features/campaign-links", "Campaign links", "campaign-links"),
   stub("/features/digest", "What moved digest", "launch", "digest"),
   page("/features/goals", "Goals", "goals"),
-  stub("/features/data-health", "Data health alerts", "launch", "data-health"),
+  page("/features/data-health", "Data health alerts", "data-health"),
   stub("/features/multi-site", "Many sites, one deploy", "launch", "multi-site"),
   stub("/features/share-links", "Public share links", "launch", "share-links"),
   page("/features/cli", "CLI and agent skills", "cli"),
