@@ -1,0 +1,34 @@
+---
+import Base from "../../layouts/Base.astro";
+import { GoalsPage } from "../../components/goals-page";
+import { GoalsWorkbench } from "../../components/goals-workbench";
+import { InsideHeader } from "../../components/inside-header";
+import { featureByKey } from "../../content/features";
+import { goalsPath } from "../../content/goals";
+import { routeByPath } from "../../content/routes";
+import { buildGoalsWorkbench } from "../../domain/goals-workbench";
+
+const route = routeByPath(goalsPath);
+if (!route) throw new Error("Missing goals route");
+const item = featureByKey("goals");
+const data = buildGoalsWorkbench();
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={item.oneLiner}>
+  <article class="mx-auto w-full max-w-5xl px-4 py-10">
+    <InsideHeader
+      path={route.path}
+      title={route.title}
+      feature={item.key}
+      lead={item.oneLiner}
+      note={item.statusNote}
+      prUrl={item.prUrl}
+      action={{ href: "/demo", label: "Live demo" }}
+    />
+    <div class="mt-8" data-slot="content">
+      <GoalsPage data={data}>
+        <GoalsWorkbench client:visible data={data} />
+      </GoalsPage>
+    </div>
+  </article>
+</Base>
