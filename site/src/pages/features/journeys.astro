@@ -1,0 +1,34 @@
+---
+import Base from "../../layouts/Base.astro";
+import { InsideHeader } from "../../components/inside-header";
+import { JourneysPage } from "../../components/journeys-page";
+import { JourneysWorkbench } from "../../components/journeys-workbench";
+import { featureByKey } from "../../content/features";
+import { journeysPath } from "../../content/journeys";
+import { routeByPath } from "../../content/routes";
+import { buildJourneysWorkbench } from "../../domain/journeys-trace";
+
+const route = routeByPath(journeysPath);
+if (!route) throw new Error("Missing journeys route");
+const item = featureByKey("journeys");
+const data = buildJourneysWorkbench();
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={item.oneLiner}>
+  <article class="mx-auto w-full max-w-5xl px-4 py-10">
+    <InsideHeader
+      path={route.path}
+      title={route.title}
+      feature={item.key}
+      lead={item.oneLiner}
+      note={item.statusNote}
+      prUrl={item.prUrl}
+      action={{ href: "/demo", label: "Live demo" }}
+    />
+    <div class="mt-8" data-slot="content">
+      <JourneysPage data={data}>
+        <JourneysWorkbench client:visible data={data} />
+      </JourneysPage>
+    </div>
+  </article>
+</Base>

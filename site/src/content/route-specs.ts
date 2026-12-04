@@ -35,7 +35,7 @@ export const routeSpecs: RouteSpec[] = [
   page("/features/cli", "CLI and agent skills", "cli"),
   page("/features/import", "Umami and Plausible importer", "import"),
   stub("/features/reading", "Read time and scroll", "2", "reading"),
-  stub("/features/journeys", "Page to page clicks and tool use", "2", "journeys"),
+  page("/features/journeys", "Page to page clicks and tool use", "journeys"),
   page("/solutions", "Solutions"),
   stub("/solutions/writers", "Writers and indie builders", "2", undefined, "writers"),
   stub("/solutions/publishers", "Publishers", "2", undefined, "publishers"),
