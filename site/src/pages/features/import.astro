@@ -1,0 +1,34 @@
+---
+import Base from "../../layouts/Base.astro";
+import { ImportPage } from "../../components/import-page";
+import { ImportWorkbench } from "../../components/import-workbench";
+import { InsideHeader } from "../../components/inside-header";
+import { featureByKey } from "../../content/features";
+import { importPath } from "../../content/import";
+import { routeByPath } from "../../content/routes";
+import { buildImportWorkbench } from "../../domain/import-workbench";
+
+const route = routeByPath(importPath);
+if (!route) throw new Error("Missing import route");
+const item = featureByKey("import");
+const data = buildImportWorkbench();
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={item.oneLiner}>
+  <article class="mx-auto w-full max-w-5xl px-4 py-10">
+    <InsideHeader
+      path={route.path}
+      title={route.title}
+      feature={item.key}
+      lead={item.oneLiner}
+      note={item.statusNote}
+      prUrl={item.prUrl}
+      action={{ href: "/demo", label: "Live demo" }}
+    />
+    <div class="mt-8" data-slot="content">
+      <ImportPage data={data}>
+        <ImportWorkbench client:visible data={data} />
+      </ImportPage>
+    </div>
+  </article>
+</Base>
