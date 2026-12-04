@@ -2,8 +2,15 @@ import type { CtaAudience } from "../domain/cta";
 import type { Phase } from "../domain/feature";
 import type { RouteSpec } from "../domain/route";
 
-function page(path: string, title: string, feature?: string): RouteSpec {
-  return { path, title, phase: "launch", kind: "page", ...(feature ? { feature } : {}) };
+function page(path: string, title: string, feature?: string, audience?: CtaAudience): RouteSpec {
+  return {
+    path,
+    title,
+    phase: "launch",
+    kind: "page",
+    ...(feature ? { feature } : {}),
+    ...(audience ? { audience } : {}),
+  };
 }
 
 function stub(path: string, title: string, phase: Phase, feature?: string, audience?: CtaAudience): RouteSpec {
@@ -41,7 +48,7 @@ export const routeSpecs: RouteSpec[] = [
   stub("/solutions/publishers", "Publishers", "2", undefined, "publishers"),
   stub("/solutions/small-business", "Small businesses", "2", undefined, "small-business"),
   stub("/solutions/agencies", "Agencies and web builders", "2", undefined, "agencies"),
-  stub("/solutions/developers", "Developers", "2", undefined, "developers"),
+  page("/solutions/developers", "Developers", undefined, "developers"),
   page("/vs", "Comparisons"),
   page("/vs/umami", "Kokumi vs Umami"),
   page("/vs/plausible", "Kokumi vs Plausible"),

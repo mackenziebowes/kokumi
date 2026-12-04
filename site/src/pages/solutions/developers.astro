@@ -1,0 +1,29 @@
+---
+import Base from "../../layouts/Base.astro";
+import { DevelopersPage } from "../../components/developers-page";
+import { DevelopersWorkbench } from "../../components/developers-workbench";
+import { InsideHeader } from "../../components/inside-header";
+import { developersLead, developersPath } from "../../content/developers";
+import { routeByPath } from "../../content/routes";
+import { buildDevelopersWorkbench } from "../../domain/developers-workbench";
+
+const route = routeByPath(developersPath);
+if (!route) throw new Error("Missing developers route");
+const data = buildDevelopersWorkbench();
+---
+
+<Base title={route.title} path={route.path} indexable={route.indexable} description={developersLead}>
+  <article class="mx-auto w-full max-w-5xl px-4 py-10">
+    <InsideHeader
+      path={route.path}
+      title={route.title}
+      lead="Your Cloudflare account, your 15-table D1 database, MIT."
+      action={{ href: "/docs/quickstart", label: "Quickstart" }}
+    />
+    <div class="mt-8" data-slot="content">
+      <DevelopersPage data={data}>
+        <DevelopersWorkbench client:visible data={data} />
+      </DevelopersPage>
+    </div>
+  </article>
+</Base>
