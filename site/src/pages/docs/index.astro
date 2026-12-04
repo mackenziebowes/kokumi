@@ -12,7 +12,7 @@ import { routeByPath } from "../../content/routes";
 
 const route = routeByPath(docsHubPath);
 if (!route) throw new Error("Missing docs route");
-const tokens = await machineTokenSizes();
+const tokens = machineTokenSizes();
 ---
 
 <Base title={route.title} path={route.path} indexable={route.indexable} description={docsHubLead}>
