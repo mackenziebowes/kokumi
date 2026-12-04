@@ -32,7 +32,7 @@ export const routeSpecs: RouteSpec[] = [
   stub("/features/data-health", "Data health alerts", "launch", "data-health"),
   stub("/features/multi-site", "Many sites, one deploy", "launch", "multi-site"),
   stub("/features/share-links", "Public share links", "launch", "share-links"),
-  stub("/features/cli", "CLI and agent skills", "launch", "cli"),
+  page("/features/cli", "CLI and agent skills", "cli"),
   stub("/features/import", "Umami and Plausible importer", "launch", "import"),
   stub("/features/reading", "Read time and scroll", "2", "reading"),
   stub("/features/journeys", "Page to page clicks and tool use", "2", "journeys"),

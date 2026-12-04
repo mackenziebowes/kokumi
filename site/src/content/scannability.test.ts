@@ -36,7 +36,7 @@ const has = (h: string, xs: readonly string[], m?: string) => { for (const x of 
 const sh = (p: string, s: string) => s.split(" ").map((x) => `src/pages/${p}${x}.astro`);
 const shells = [
   ...sh("", "product pricing vs/index vs/umami vs/plausible vs/google-analytics"),
-  ...sh("features/", "ai-traffic edge-analytics dashboard privacy post-scorecard campaign-links goals"),
+  ...sh("features/", "ai-traffic edge-analytics dashboard privacy post-scorecard campaign-links goals cli"),
   "src/components/page-main.astro",
 ];
 
