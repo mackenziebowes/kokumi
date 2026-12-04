@@ -57,6 +57,14 @@
     color: var(--basalt-ink);
   }
 
+  [data-floating-cmd]:focus-visible {
+    outline: 2px solid var(--band-claimed);
+    outline-offset: 2px;
+    background-color: oklch(0.21 0.012 256);
+    border-color: oklch(0.73 0.115 76 / 65%);
+    color: var(--basalt-ink);
+  }
+
   .cmd-scroll {
     color-scheme: dark;
     scrollbar-width: thin;

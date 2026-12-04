@@ -111,6 +111,7 @@ export function SiteHeader({
         onClick={openPalette}
         data-floating-cmd
         aria-label="Open command palette"
+        aria-keyshortcuts="Meta+k Control+k"
         className={`fixed right-4 z-40 grid h-10 w-10 place-items-center border transition-colors lg:h-9 lg:w-auto lg:px-3 ${
           showStickyCta ? "bottom-[4.5rem] lg:bottom-4" : "bottom-4"
         }`}
