@@ -27,7 +27,7 @@ pub fn post_campaign(
     payload: &CampaignWriteRequest,
     idem_key: &str,
 ) -> Result<serde_json::Value, ApiError> {
-    let tok = site.write_or_read_token().expose();
+    let tok = if payload.status == "archived" { site.write_or_read_token() } else { site.config_bearer() }.expose();
     let (status, body) = post_json(&site.url, "/api/v1/campaigns", Some(tok), Some(idem_key), payload)?;
     parse_write_resp(status, &body)
 }

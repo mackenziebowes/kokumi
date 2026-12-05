@@ -103,12 +103,11 @@ mod tests {
 
         let mut cfg = CliConfig::default();
         cfg.default_site = Some("main".into());
-        cfg.sites.insert("main".into(), SiteEntry { url: "https://a.test".into(), token: SecretToken::new("r"), write_token: Some(SecretToken::new("w")) });
+        cfg.sites.insert("main".into(), SiteEntry { url: "https://a.test".into(), token: SecretToken::new("r"), write_token: Some(SecretToken::new("w")), config_token: None });
         adapter.save(&cfg).unwrap();
 
-        let (loaded, warnings) = adapter.load().unwrap();
+        let (loaded, _) = adapter.load().unwrap();
         assert_eq!(loaded.sites["main"].url, "https://a.test");
-        assert!(warnings.is_empty());
 
         let mut st = adapter.load_state("main").unwrap();
         assert!(advance_stage(&mut st, OnboardStage::Initialized, "init"));

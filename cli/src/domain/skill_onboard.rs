@@ -1,6 +1,6 @@
 use crate::domain::registry::DescribePayload;
 
-const READ_COMMANDS: &[&str] = &["describe", "health", "moved", "post", "agents", "citations", "campaigns", "privacy"];
+const READ_COMMANDS: &[&str] = &["describe", "health", "moved", "post", "agents", "citations", "campaigns", "privacy", "reading", "ladder", "since"];
 
 /// Render the high-trust Markdown onboarding runbook for AI agents and technical founders.
 pub fn render_onboarding_skill(spec: &DescribePayload) -> String {
@@ -13,10 +13,11 @@ pub fn render_onboarding_skill(spec: &DescribePayload) -> String {
     out.push_str("2. `bunx wrangler d1 create <db-name>` (paste `database_id` into `kokumi/wrangler.jsonc`).\n");
     out.push_str("3. Run `kokumi deploy --apply-schema` (applies embedded `schema.sql` to D1 and deploys the embedded Worker).\n");
     out.push_str("4. Set `VISITOR_SALT` (`openssl rand -hex 32` piped to `bunx wrangler secret put VISITOR_SALT --config kokumi/wrangler.jsonc`).\n");
-    out.push_str("5. Choose an auth setup matching `src/auth.rs`:\n");
-    out.push_str("   - **Read-only quick path:** `openssl rand -hex 32` piped to `bunx wrangler secret put READ_TOKEN --config kokumi/wrangler.jsonc`.\n");
-    out.push_str("   - **Scoped read + temporary write (for `import` / `goal add`):** hash tokens via `sha256sum` and insert into D1 `api_tokens` (`scope='read'` and `scope='write'`), then revoke the write row on handover:\n");
-    out.push_str("     `UPDATE api_tokens SET revoked_at = unixepoch()*1000 WHERE token_id = 'bootstrap-write';`\n");
+    out.push_str("5. Create tokens with `kokumi token add`. The CLI hashes them into D1 `api_tokens` with your existing Wrangler login and prints the raw token once:\n");
+    out.push_str("   - `kokumi token add --scope read --label owner --expires 365d`\n");
+    out.push_str("   - `kokumi token add --scope config --label \"analytics agent\"` for goals, links, and markers only\n");
+    out.push_str("   - `kokumi token add --scope write --label import` only when you need `kokumi import` or `kokumi link archive`\n");
+    out.push_str("   Revoke with `kokumi token revoke <id>`. A lost token cannot be recovered. `goal add`, `link add`, and `mark` mint a 12 hour config token themselves when none is saved.\n");
     out.push_str("6. Only rebuilding the Worker from Kokumi source requires Rust + `wasm32-unknown-unknown` + `worker-build`.\n\n");
     out.push_str("## 3. Safety & human pause gates\n\n");
     out.push_str("- Run `--dry-run` before mutating remote state and save the echoed `idempotency_key`.\n");

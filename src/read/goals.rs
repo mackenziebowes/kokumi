@@ -7,5 +7,10 @@ pub(super) async fn report(db: &D1Database) -> Result<Response> {
         .all()
         .await?
         .results::<serde_json::Value>()?;
-    Response::from_json(&serde_json::json!({ "goals": goals }))
+    let ladders = db
+        .prepare("SELECT name, steps_json, created_at FROM goal_ladders ORDER BY created_at DESC LIMIT 200")
+        .all()
+        .await?
+        .results::<serde_json::Value>()?;
+    Response::from_json(&serde_json::json!({ "goals": goals, "ladders": ladders }))
 }

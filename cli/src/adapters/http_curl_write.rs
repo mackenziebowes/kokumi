@@ -54,7 +54,7 @@ pub(super) fn parse_write_resp(status: u16, body: &str) -> Result<serde_json::Va
 }
 
 pub fn post_goal(site: &SiteEntry, goal: &GoalDef, idem_key: &str) -> Result<serde_json::Value, ApiError> {
-    let tok = site.write_or_read_token().expose();
+    let tok = site.config_bearer().expose();
     let (status, body) = post_json(&site.url, "/api/v1/goals", Some(tok), Some(idem_key), goal)?;
     parse_write_resp(status, &body)
 }

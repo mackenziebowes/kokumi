@@ -13,6 +13,7 @@ fn edge(path: &str, kind: &str, aud: &str, op: &str, prod: &str, n: u64) -> Edge
 }
 
 struct StubApi;
+impl kokumi_cli::ports::LoopApi for StubApi {}
 impl ApiPort for StubApi {
     fn fetch_counts(&self, _s: &SiteEntry, _d: u32) -> Result<CountsResponse, ApiError> {
         Ok(CountsResponse {

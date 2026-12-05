@@ -4,7 +4,10 @@ use crate::domain::flags::{bad, parse_since, take_budget, take_val};
 use crate::domain::flags_campaigns::parse_campaigns;
 use crate::domain::flags_citations::{parse_agents, parse_citations};
 use crate::domain::flags_cmd::{parse_describe, parse_health, parse_post, parse_privacy};
-use crate::domain::flags_goals::{parse_digest, parse_goal, parse_handover};
+use crate::domain::flags_goals::{parse_digest, parse_goal};
+use crate::domain::flags_loop::{parse_ladder, parse_reading, parse_since_cmd};
+use crate::domain::flags_mark::{parse_handover, parse_mark};
+use crate::domain::flags_token::parse_token;
 use crate::domain::flags_init::{parse_init, parse_onboard};
 use crate::domain::flags_link::parse_link;
 use crate::domain::flags_onboard::{parse_deploy, parse_snippet};
@@ -36,6 +39,11 @@ pub fn parse_args(args: &[String]) -> CliCommand {
         "verify" => parse_verify(&args[1..]),
         "import" => parse_import(&args[1..]),
         "goal" => parse_goal(&args[1..]),
+        "token" => parse_token(&args[1..]),
+        "reading" => parse_reading(&args[1..]),
+        "ladder" => parse_ladder(&args[1..]),
+        "since" => parse_since_cmd(&args[1..]),
+        "mark" => parse_mark(&args[1..]),
         "digest" => parse_digest(&args[1..]),
         "handover" => parse_handover(&args[1..]),
         other => bad("unknown_command", format!("Unknown command `{other}`."), "kokumi describe"),

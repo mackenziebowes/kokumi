@@ -9,6 +9,7 @@ use kokumi_cli::domain::privacy::{PrivacyConfigDto, PrivacyResponse};
 use kokumi_cli::ports::ApiPort;
 
 struct StubApi { counts: CountsResponse, views: ViewsResponse, unauthorized: bool }
+impl kokumi_cli::ports::LoopApi for StubApi {}
 impl ApiPort for StubApi {
     fn fetch_counts(&self, _s: &SiteEntry, _d: u32) -> Result<CountsResponse, ApiError> {
         if self.unauthorized { Err(ApiError::Unauthorized) } else { Ok(self.counts.clone()) }

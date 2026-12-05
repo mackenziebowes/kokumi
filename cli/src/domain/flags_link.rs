@@ -22,7 +22,7 @@ pub fn parse_link(rest: &[String]) -> CliCommand {
 
 fn parse_link_add(rest: &[String]) -> CliCommand {
     let fix = "kokumi link add <channel>/<slug> --target /path";
-    let (mut site, mut link, mut target, mut opts) = (None, None, None, WriteOptions::default());
+    let (mut site, mut link, mut target, mut local, mut opts) = (None, None, None, false, WriteOptions::default());
     let (mut src, mut med, mut cmp, mut cnt, mut trm, mut i) = (None, None, None, None, None, 0);
     while i < rest.len() {
         if matches!(rest[i].as_str(), "-h" | "--help") { return CliCommand::SubcommandHelp { name: "link add" }; }
@@ -30,6 +30,7 @@ fn parse_link_add(rest: &[String]) -> CliCommand {
         match rest[i].as_str() {
             "--site" => match take_val(rest, &mut i, "--site", fix) { Ok(v) => site = Some(v.into()), Err(e) => return e },
             "--target" => match take_val(rest, &mut i, "--target", fix) { Ok(v) => target = Some(v.into()), Err(e) => return e },
+            "--local" => { local = true; i += 1; },
             f @ ("--utm-source" | "--utm-medium" | "--utm-campaign" | "--utm-content" | "--utm-term") => {
                 let v = match take_val(rest, &mut i, f, fix) { Ok(v) => Some(v.into()), Err(e) => return e };
                 match f {
@@ -46,7 +47,7 @@ fn parse_link_add(rest: &[String]) -> CliCommand {
         }
     }
     match (link, target) {
-        (Some(link), Some(target)) => CliCommand::LinkAdd { site, link, target, utm_source: src, utm_medium: med, utm_campaign: cmp, utm_content: cnt, utm_term: trm, opts },
+        (Some(link), Some(target)) => CliCommand::LinkAdd { site, link, target, utm_source: src, utm_medium: med, utm_campaign: cmp, utm_content: cnt, utm_term: trm, opts, local },
         _ => bad("missing_args", "Command `link add` requires `<channel>/<slug>` and `--target <path>`.", fix),
     }
 }

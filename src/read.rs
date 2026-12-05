@@ -10,17 +10,22 @@ mod citations_rows;
 mod components;
 mod counts;
 mod geo;
+mod defs;
 mod goals;
 mod health;
+mod ladders;
+mod loop_rows;
 mod hits;
 mod internal;
 mod links;
 mod posts;
 mod privacy;
+mod reading;
+mod since;
 mod tools;
 mod views;
 
-use crate::auth::{TokenScope, authenticate};
+use crate::auth::{Need, authenticate};
 use crate::db_of;
 use worker::*;
 
@@ -36,7 +41,11 @@ pub(super) fn one_day_of(given: Option<String>) -> std::result::Result<String, R
 
 pub(crate) async fn read_api(req: &Request, url: &Url, env: &Env, ctx: &Context) -> Result<Response> {
     let route = url.path();
-    let _auth = match authenticate(req, env, ctx, route, TokenScope::Read).await? {
+    let need = match route {
+        "/api/v1/goals" | "/api/v1/markers" | "/api/v1/campaign-links" => Need::ListConfig,
+        _ => Need::Read,
+    };
+    let _auth = match authenticate(req, env, ctx, route, need).await? {
         Ok(state) => state,
         Err(resp) => return Ok(resp),
     };
@@ -54,9 +63,14 @@ pub(crate) async fn read_api(req: &Request, url: &Url, env: &Env, ctx: &Context)
         "/api/v1/tools" => tools::report(&db, &q).await,
         "/api/v1/geo" => geo::report(&db, &q).await,
         "/api/v1/goals" => goals::report(&db).await,
+        "/api/v1/ladders" => ladders::report(&db, &q).await,
+        "/api/v1/reading" => reading::report(&db, &q).await,
+        "/api/v1/markers" => defs::markers(&db).await,
+        "/api/v1/campaign-links" => defs::campaign_links(&db).await,
+        "/api/v1/since" => since::report(&db, &q).await,
         "/api/v1/posts" => posts::report(&db, &q).await,
         "/api/v1/privacy" => privacy::report(env).await,
         "/api/v1/health" => health::report(&db).await,
-        _ => Response::error("not found: /api/v1/counts, /api/v1/citations, /api/v1/hits, /api/v1/internal, /api/v1/views, /api/v1/links, /api/v1/components, /api/v1/tools, /api/v1/geo, /api/v1/posts, /api/v1/privacy, or /api/v1/health", 404),
+        _ => Response::error("not found: /api/v1/counts, /api/v1/citations, /api/v1/hits, /api/v1/internal, /api/v1/views, /api/v1/links, /api/v1/components, /api/v1/tools, /api/v1/geo, /api/v1/goals, /api/v1/ladders, /api/v1/reading, /api/v1/markers, /api/v1/campaign-links, /api/v1/since, /api/v1/posts, /api/v1/privacy, or /api/v1/health", 404),
     }
 }

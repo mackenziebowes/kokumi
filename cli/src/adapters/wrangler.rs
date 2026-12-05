@@ -74,6 +74,10 @@ impl DeployPort for WranglerDeployAdapter {
         }
     }
 
+    fn d1_execute(&self, sql: &str, local: bool) -> Result<String, String> {
+        crate::adapters::d1_exec::d1_execute(sql, local)
+    }
+
     fn write_init_config(&self, path: &str, content: &str) -> Result<(), String> {
         let p = Path::new(path);
         if p.exists() { return Err(format!("refusing to overwrite existing `{path}`")); }

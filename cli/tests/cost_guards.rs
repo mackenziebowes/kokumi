@@ -15,6 +15,7 @@ struct LimitsApi {
     limits: LimitSnapshot,
 }
 
+impl kokumi_cli::ports::LoopApi for LimitsApi {}
 impl ApiPort for LimitsApi {
     fn fetch_counts(&self, _s: &SiteEntry, _d: u32) -> Result<CountsResponse, ApiError> { Ok(self.counts.clone()) }
     fn fetch_views(&self, _s: &SiteEntry, _d: u32) -> Result<ViewsResponse, ApiError> { Ok(self.views.clone()) }

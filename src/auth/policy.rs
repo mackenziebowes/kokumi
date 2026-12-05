@@ -1,32 +1,75 @@
 use sha2::{Digest, Sha256};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TokenScope {
     Read,
+    Config,
     Write,
     Admin,
+}
+
+/// What a route is allowed to do. Config is not a step on the read/write ladder.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Need {
+    Read,
+    ListConfig,
+    ConfigWrite,
+    Write,
+}
+
+impl Need {
+    pub fn name(self) -> &'static str {
+        match self {
+            Self::Read => "read",
+            Self::ListConfig => "read|config",
+            Self::ConfigWrite => "config",
+            Self::Write => "write",
+        }
+    }
+
+    pub fn satisfied_by(self, scope: TokenScope) -> bool {
+        match self {
+            Self::Read => matches!(scope, TokenScope::Read | TokenScope::Write | TokenScope::Admin),
+            Self::ListConfig => matches!(scope, TokenScope::Read | TokenScope::Config | TokenScope::Write | TokenScope::Admin),
+            Self::ConfigWrite => matches!(scope, TokenScope::Config | TokenScope::Write | TokenScope::Admin),
+            Self::Write => matches!(scope, TokenScope::Write | TokenScope::Admin),
+        }
+    }
+
+    pub fn legacy_read_ok(self) -> bool {
+        matches!(self, Self::Read | Self::ListConfig)
+    }
 }
 
 impl TokenScope {
     pub fn parse(raw: &str) -> Option<Self> {
         match raw {
             "read" => Some(Self::Read),
+            "config" => Some(Self::Config),
             "write" => Some(Self::Write),
             "admin" => Some(Self::Admin),
             _ => None,
         }
     }
 
+    #[allow(dead_code)]
     pub fn name(self) -> &'static str {
         match self {
             Self::Read => "read",
+            Self::Config => "config",
             Self::Write => "write",
             Self::Admin => "admin",
         }
     }
 
     pub fn allows(self, required: Self) -> bool {
-        self >= required
+        match (self, required) {
+            (Self::Admin, _) => true,
+            (Self::Write, Self::Write | Self::Read | Self::Config) => true,
+            (Self::Config, Self::Config) => true,
+            (Self::Read, Self::Read) => true,
+            _ => false,
+        }
     }
 }
 
@@ -47,7 +90,7 @@ pub enum AuthState {
     InvalidOrUnknown,
     Expired { token_id: String, expired_at: i64 },
     Revoked { token_id: String },
-    ForbiddenScope { token_id: String, required: TokenScope, actual: TokenScope },
+    ForbiddenScope { token_id: String, required: &'static str, actual: TokenScope },
     RateLimited { token_id: String },
 }
 
@@ -84,7 +127,7 @@ pub fn same_const_time(a: &str, b: &str) -> bool {
 
 pub fn evaluate_token(
     row: &StoredToken,
-    required: TokenScope,
+    need: Need,
     now_ms: i64,
     country: &str,
     colo: &str,
@@ -97,8 +140,8 @@ pub fn evaluate_token(
     {
         return AuthState::Expired { token_id: row.token_id.clone(), expired_at: exp };
     }
-    if !row.scope.allows(required) {
-        return AuthState::ForbiddenScope { token_id: row.token_id.clone(), required, actual: row.scope };
+    if !need.satisfied_by(row.scope) {
+        return AuthState::ForbiddenScope { token_id: row.token_id.clone(), required: need.name(), actual: row.scope };
     }
     let changed_country = row.last_country.as_deref().is_some_and(|c| !c.is_empty() && c != country);
     let changed_colo = row.last_colo.as_deref().is_some_and(|c| !c.is_empty() && c != colo);
@@ -111,34 +154,5 @@ pub fn evaluate_token(
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn scope_hierarchy_and_token_states_work() {
-        assert!(TokenScope::Admin.allows(TokenScope::Read));
-        assert!(TokenScope::Write.allows(TokenScope::Read));
-        assert!(!TokenScope::Read.allows(TokenScope::Write));
-        assert!(same_const_time("abc", "abc") && !same_const_time("abc", "abd"));
-        assert_eq!(hash_token("kkm_test").len(), 64);
-
-        let tok = StoredToken {
-            token_id: "kkm_1".into(), scope: TokenScope::Read,
-            expires_at: Some(2000), revoked_at: None,
-            last_country: Some("CA".into()), last_colo: Some("YVR".into()),
-        };
-        assert!(matches!(evaluate_token(&tok, TokenScope::Read, 1000, "CA", "YVR"), AuthState::Allowed { new_origin: false, .. }));
-        assert!(matches!(evaluate_token(&tok, TokenScope::Read, 1000, "US", "LAX"), AuthState::Allowed { new_origin: true, .. }));
-        assert!(matches!(evaluate_token(&tok, TokenScope::Write, 1000, "CA", "YVR"), AuthState::ForbiddenScope { .. }));
-        assert!(matches!(evaluate_token(&tok, TokenScope::Read, 3000, "CA", "YVR"), AuthState::Expired { .. }));
-    }
-
-    #[test]
-    fn schema_and_migration_both_define_scoped_token_tables() {
-        for sql in [include_str!("../../schema.sql"), include_str!("../../migrations/2026-12-01-scoped-tokens.sql")] {
-            assert!(sql.contains("CREATE TABLE IF NOT EXISTS api_tokens"));
-            assert!(sql.contains("CREATE TABLE IF NOT EXISTS api_audit_log"));
-            assert!(sql.contains("scope IN ('read', 'write', 'admin')"));
-        }
-    }
-}
+#[path = "policy_test.rs"]
+mod policy_test;

@@ -10,7 +10,7 @@ pub fn parse_goal(rest: &[String]) -> CliCommand {
     let Some(sub) = rest.first().map(String::as_str) else { return bad("missing_subcommand", "Expected `kokumi goal add ...`.", fix); };
     if matches!(sub, "-h" | "--help") { return CliCommand::SubcommandHelp { name: "goal add" }; }
     if sub != "add" { return bad("unknown_subcommand", format!("Unknown `goal` subcommand `{sub}`."), fix); }
-    let (mut site, mut name, mut kind, mut target, mut opts, mut i) = (None, None, GoalKind::PageReached, None, WriteOptions::default(), 1);
+    let (mut site, mut name, mut kind, mut target, mut steps, mut local, mut opts, mut i) = (None, None, GoalKind::PageReached, None, Vec::new(), false, WriteOptions::default(), 1);
     while i < rest.len() {
         if rest[i] == "-h" || rest[i] == "--help" { return CliCommand::SubcommandHelp { name: "goal add" }; }
         if let Some(res) = take_write_flag(rest, &mut i, &mut opts, fix) { if let Err(e) = res { return e; } continue; }
@@ -21,15 +21,19 @@ pub fn parse_goal(rest: &[String]) -> CliCommand {
                 Err(e) => return e,
             },
             "--target" => match take_val(rest, &mut i, "--target", fix) { Ok(v) => target = Some(v.into()), Err(e) => return e },
+            "--step" => match take_val(rest, &mut i, "--step", fix) { Ok(v) => { steps.push(v.into()); kind = GoalKind::Ladder; } Err(e) => return e },
+            "--local" => { local = true; i += 1; },
             arg if arg.starts_with('-') => return bad("unknown_flag", format!("Unknown flag `{arg}` for `goal add`."), fix),
             val if name.is_none() => { name = Some(val.into()); i += 1; }
             extra => return bad("unexpected_args", format!("Unexpected argument `{extra}`."), fix),
         }
     }
-    match (name, target) {
-        (Some(name), Some(target)) => CliCommand::GoalAdd { site, name, kind, target, opts },
-        _ => bad("missing_args", "Command `goal add` requires `<name>` and `--target <val>`.", fix),
+    let Some(name) = name else { return bad("missing_args", "Command `goal add` requires `<name>`.", fix); };
+    if kind == GoalKind::Ladder || !steps.is_empty() {
+        return CliCommand::GoalAdd { site, name, kind: GoalKind::Ladder, target, steps, opts, local };
     }
+    if target.is_none() { return bad("missing_args", "Command `goal add` requires `--target <val>` or `--step`.", fix); }
+    CliCommand::GoalAdd { site, name, kind, target, steps, opts, local }
 }
 
 pub fn parse_digest(rest: &[String]) -> CliCommand {
@@ -52,15 +56,3 @@ pub fn parse_digest(rest: &[String]) -> CliCommand {
     CliCommand::DigestOn { site, schedule, opts }
 }
 
-pub fn parse_handover(rest: &[String]) -> CliCommand {
-    let (mut site, mut opts, mut i) = (None, WriteOptions::default(), 0);
-    while i < rest.len() {
-        if rest[i] == "-h" || rest[i] == "--help" { return CliCommand::SubcommandHelp { name: "handover" }; }
-        if let Some(res) = take_write_flag(rest, &mut i, &mut opts, "kokumi handover") { if let Err(e) = res { return e; } continue; }
-        match rest[i].as_str() {
-            "--site" => match take_val(rest, &mut i, "--site", "kokumi handover --site <name>") { Ok(v) => site = Some(v.into()), Err(e) => return e },
-            other => return bad("unknown_flag", format!("Unknown flag `{other}` for `handover`."), "kokumi handover"),
-        }
-    }
-    CliCommand::Handover { site, opts }
-}

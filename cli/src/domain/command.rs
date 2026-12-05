@@ -30,6 +30,7 @@ pub fn execute_with_ports(cmd: CliCommand, config: &dyn ConfigPort, api: &dyn Ap
 }
 
 pub fn execute_with_all_ports(cmd: CliCommand, cfg: &dyn ConfigPort, api: &dyn ApiPort, dep: &dyn DeployPort, now: i64) -> CliOutput {
+    let cmd = match crate::domain::command_loop::take(cmd, cfg, api, dep, now) { Ok(out) => return out, Err(cmd) => cmd };
     let site_req = match cmd {
         CliCommand::Onboard { site, format } => return hst::run_onboard(cfg, dep, site.as_deref(), format),
         CliCommand::Init { site, url, token, write_token, opts } => return hs::run_init(cfg, site, url, token, write_token, opts, now),
@@ -37,12 +38,10 @@ pub fn execute_with_all_ports(cmd: CliCommand, cfg: &dyn ConfigPort, api: &dyn A
         CliCommand::Snippet { site, platform, cloudflare_proxied: cf, prod_host, opts } => return hv::run_snippet(cfg, site.as_deref(), platform, cf, prod_host.as_deref(), opts, now),
         CliCommand::Verify { site, path, opts } => return hv::run_verify(cfg, api, site.as_deref(), path.as_deref(), opts, now),
         CliCommand::Import { site, source, file, opts } => return ho::run_import(cfg, api, site.as_deref(), source, &file, opts, now),
-        CliCommand::GoalAdd { site, name, kind, target, opts } => return ho::run_goal_add(cfg, api, site.as_deref(), &name, kind, &target, opts, now),
         CliCommand::DigestOn { site, schedule, opts } => return hh::run_digest_on(cfg, site.as_deref(), schedule, opts, now),
         CliCommand::Handover { site, opts } => return hh::run_handover(cfg, api, site.as_deref(), opts, now),
         CliCommand::Campaigns { site, since, channel, campaign, budget, format } => return hcmp::run_campaigns(cfg, api, site.as_deref(), since, channel, campaign, budget, format, now),
-        CliCommand::LinkAdd { site, link, target, utm_source, utm_medium, utm_campaign, utm_content, utm_term, opts } => return hl::run_link_add(cfg, api, site.as_deref(), &link, &target, [utm_source, utm_medium, utm_campaign, utm_content, utm_term], opts, now),
-        CliCommand::LinkList { site, channel, format } => return hl::run_link_list(cfg, api, site.as_deref(), channel, format),
+        CliCommand::LinkList { site, channel, format } => return crate::domain::handlers_link_list::run_link_list(cfg, api, site.as_deref(), channel, format),
         CliCommand::LinkArchive { site, link, opts } => return hl::run_link_archive(cfg, api, site.as_deref(), &link, opts, now),
         CliCommand::Health { ref site } | CliCommand::Moved { ref site, .. } | CliCommand::Post { ref site, .. } | CliCommand::Agents { ref site, .. } | CliCommand::Citations { ref site, .. } | CliCommand::Privacy { ref site, .. } => site.as_deref(),
         _ => return execute(cmd),
