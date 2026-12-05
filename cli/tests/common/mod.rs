@@ -17,7 +17,7 @@ impl ConfigPort for StubConfig {
         let mut sites = BTreeMap::new();
         sites.insert(
             "main".into(),
-            SiteEntry { url: "https://example.test".into(), token: SecretToken::new(TEST_SECRET), write_token: None },
+            SiteEntry { url: "https://example.test".into(), token: SecretToken::new(TEST_SECRET), write_token: None, config_token: Some(SecretToken::new("config_tok")) },
         );
         Ok((CliConfig { default_site: Some("main".into()), sites }, vec![]))
     }

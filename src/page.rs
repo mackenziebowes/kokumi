@@ -66,7 +66,7 @@ fn parse_event(route: &str, body: &serde_json::Value, own: &str) -> Option<PageE
         }
         "/api/engaged" => Some(PageEvent::Engaged {
             view,
-            visible_ms: body["visible_ms"].as_u64().unwrap_or(0).min(86_400_000) as u32,
+            visible_ms: body["visible_ms"].as_u64().unwrap_or(0).min(1_800_000) as u32,
             deepest_scroll: body["deepest_scroll"].as_u64().unwrap_or(0).min(100) as u8,
         }),
         _ => parse_components(body, view),

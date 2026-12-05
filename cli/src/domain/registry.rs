@@ -1,5 +1,6 @@
 use serde::Serialize;
 
+use crate::domain::registry_loop::loop_commands;
 use crate::domain::registry_onboard::onboarding_commands;
 use crate::domain::registry_read::read_commands;
 
@@ -42,6 +43,7 @@ fn exit(code: i32, name: &'static str, meaning: &'static str) -> ExitCodeSpec {
 /// Build the canonical command registry for `kokumi describe` and skill generation.
 pub fn describe_payload() -> DescribePayload {
     let mut commands = read_commands();
+    commands.extend(loop_commands());
     commands.extend(onboarding_commands());
     DescribePayload {
         cli_version: env!("CARGO_PKG_VERSION"),
@@ -63,10 +65,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn registry_marks_all_twenty_commands_live() {
+    fn registry_marks_every_command_live() {
         let p = describe_payload();
         assert_eq!(p.exit_codes.iter().map(|e| e.code).collect::<Vec<_>>(), vec![0, 1, 2, 3, 4, 5]);
-        assert_eq!(p.commands.len(), 20);
+        assert_eq!(p.commands.len(), 28);
         assert!(p.commands.iter().all(|c| c.status == "live"));
     }
 }

@@ -25,6 +25,7 @@ impl StubApi {
     }
 }
 
+impl kokumi_cli::ports::LoopApi for StubApi {}
 impl ApiPort for StubApi {
     fn fetch_counts(&self, _: &SiteEntry, _: u32) -> Result<CountsResponse, ApiError> { unreachable!() }
     fn fetch_views(&self, _: &SiteEntry, _: u32) -> Result<ViewsResponse, ApiError> { unreachable!() }

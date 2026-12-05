@@ -9,6 +9,9 @@ use crate::domain::onboard::OnboardStateFile;
 use crate::domain::onboard_report::LocalPrereqs;
 use crate::domain::privacy::PrivacyResponse;
 
+mod loop_api;
+pub use loop_api::LoopApi;
+
 /// Output port separating CLI domain logic from stdio or test buffers.
 pub trait OutputPort {
     fn write_stdout(&mut self, text: &str) -> io::Result<()>;
@@ -33,7 +36,7 @@ pub trait ConfigPort {
 }
 
 /// Read and write API port for Kokumi Worker endpoints.
-pub trait ApiPort {
+pub trait ApiPort: LoopApi {
     fn fetch_counts(&self, site: &SiteEntry, days: u32) -> Result<CountsResponse, ApiError>;
     fn fetch_views(&self, site: &SiteEntry, days: u32) -> Result<ViewsResponse, ApiError>;
     fn fetch_privacy(&self, site: &SiteEntry) -> Result<PrivacyResponse, ApiError>;
@@ -122,5 +125,9 @@ pub trait DeployPort {
     }
     fn write_init_config(&self, _path: &str, _content: &str) -> Result<(), String> {
         Ok(())
+    }
+
+    fn d1_execute(&self, _sql: &str, _local: bool) -> Result<String, String> {
+        Err("this deploy port cannot run D1 commands".into())
     }
 }

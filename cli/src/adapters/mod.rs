@@ -1,6 +1,8 @@
 pub mod config_fs;
+pub mod d1_exec;
 pub mod embedded_worker;
 pub mod http_curl;
+pub mod http_curl_loop;
 pub mod http_curl_campaigns;
 pub mod http_curl_write;
 pub mod http_util;

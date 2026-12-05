@@ -23,6 +23,7 @@ impl StubCitationsApi {
     }
 }
 
+impl kokumi_cli::ports::LoopApi for StubCitationsApi {}
 impl ApiPort for StubCitationsApi {
     fn fetch_counts(&self, _s: &SiteEntry, _d: u32) -> Result<CountsResponse, ApiError> {
         unreachable!()

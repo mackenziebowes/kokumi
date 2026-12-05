@@ -2,7 +2,7 @@
 use serde::Deserialize;
 use worker::*;
 
-use crate::auth::{TokenScope, authenticate, policy::same_const_time};
+use crate::auth::{Need, authenticate, policy::same_const_time};
 use crate::edge_hit::build_hit;
 use crate::host_guard::{HostMode, evaluate_host};
 use crate::ranges::Book;
@@ -56,7 +56,7 @@ pub async fn handle(mut req: Request, url: &Url, env: &Env, ctx: &Context) -> Re
         if !same_const_time(got.trim(), &expected) {
             return Ok(Response::from_json(&serde_json::json!({ "error": "unauthorized" }))?.with_status(401));
         }
-    } else if let Err(deny) = authenticate(&req, env, ctx, "/api/internal/edge-hit", TokenScope::Write).await? {
+    } else if let Err(deny) = authenticate(&req, env, ctx, "/api/internal/edge-hit", Need::Write).await? {
         return Ok(deny);
     }
     let Ok(input) = req.json::<SidecarHitInput>().await else {

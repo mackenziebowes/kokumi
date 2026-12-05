@@ -9,6 +9,7 @@ mod goal_header;
 mod host_guard;
 mod lead;
 mod limits;
+mod loopm;
 mod page;
 mod privacy;
 mod ranges;

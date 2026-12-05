@@ -30,7 +30,7 @@ pub fn run_init(
     }
     let (mut cfg, mut warns) = config.load().unwrap_or_else(|_| (CliConfig::default(), vec![]));
     warns.append(&mut extra);
-    cfg.sites.insert(site.clone(), SiteEntry { url: clean_url.clone(), token: SecretToken::new(rtok), write_token: wtok.map(SecretToken::new) });
+    cfg.sites.insert(site.clone(), SiteEntry { url: clean_url.clone(), token: SecretToken::new(rtok), write_token: wtok.map(SecretToken::new), config_token: None });
     if cfg.default_site.is_none() || cfg.sites.len() == 1 { cfg.default_site = Some(site.clone()); }
     if let Err(err) = config.save(&cfg) { return config_err(err); }
     let mut st = config.load_state(&site).unwrap_or_else(|_| OnboardStateFile::new(&site, Some(clean_url.clone())));

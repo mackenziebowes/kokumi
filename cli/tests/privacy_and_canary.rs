@@ -9,6 +9,7 @@ use kokumi_cli::domain::privacy::{PrivacyConfigDto, PrivacyResponse, PrivacyRow}
 use kokumi_cli::ports::ApiPort;
 
 struct PrivacyAndCanaryApi { canary_ok: bool }
+impl kokumi_cli::ports::LoopApi for PrivacyAndCanaryApi {}
 impl ApiPort for PrivacyAndCanaryApi {
     fn fetch_counts(&self, _site: &SiteEntry, _days: u32) -> Result<CountsResponse, ApiError> {
         Ok(CountsResponse { from: "2026-11-23".into(), edge: vec![], beacon: vec![], beacon_by_day: vec![] })

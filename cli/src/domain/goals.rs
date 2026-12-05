@@ -6,6 +6,8 @@ pub enum GoalKind {
     PageReached,
     ComponentSubmitted,
     ToolUsed,
+    Ladder,
+    Outbound,
 }
 
 impl GoalKind {
@@ -14,6 +16,8 @@ impl GoalKind {
             Self::PageReached => "page_reached",
             Self::ComponentSubmitted => "component_submitted",
             Self::ToolUsed => "tool_used",
+            Self::Ladder => "ladder",
+            Self::Outbound => "outbound_clicked",
         }
     }
 }
@@ -23,6 +27,8 @@ pub fn parse_goal_kind(raw: &str) -> Option<GoalKind> {
         "page_reached" | "page" => Some(GoalKind::PageReached),
         "component_submitted" | "component" | "submit" => Some(GoalKind::ComponentSubmitted),
         "tool_used" | "tool" => Some(GoalKind::ToolUsed),
+        "ladder" => Some(GoalKind::Ladder),
+        "outbound" | "outbound_clicked" => Some(GoalKind::Outbound),
         _ => None,
     }
 }

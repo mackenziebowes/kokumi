@@ -37,11 +37,18 @@ pub struct SiteEntry {
     pub token: SecretToken,
     #[serde(default)]
     pub write_token: Option<SecretToken>,
+    #[serde(default)]
+    pub config_token: Option<SecretToken>,
 }
 
 impl SiteEntry {
     pub fn write_or_read_token(&self) -> &SecretToken {
         self.write_token.as_ref().unwrap_or(&self.token)
+    }
+
+    /// Bearer for goals, links, and markers: config, then write, then read.
+    pub fn config_bearer(&self) -> &SecretToken {
+        self.config_token.as_ref().or(self.write_token.as_ref()).unwrap_or(&self.token)
     }
 
     pub fn drop_write_token(&mut self) -> bool {
@@ -64,6 +71,9 @@ pub fn serialize_config(cfg: &CliConfig) -> String {
         obj.insert("token".into(), serde_json::json!(v.token.expose()));
         if let Some(wt) = &v.write_token {
             obj.insert("write_token".into(), serde_json::json!(wt.expose()));
+        }
+        if let Some(ct) = &v.config_token {
+            obj.insert("config_token".into(), serde_json::json!(ct.expose()));
         }
         (k.clone(), serde_json::Value::Object(obj))
     }).collect();

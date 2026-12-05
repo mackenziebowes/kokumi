@@ -1,4 +1,3 @@
--- Edge hits: one row per day, path and caller classification. No IP, no UA string, no cookie.
 CREATE TABLE IF NOT EXISTS hits (
   day TEXT NOT NULL, path TEXT NOT NULL, kind TEXT NOT NULL,
   ref TEXT NOT NULL, referrer_host TEXT NOT NULL,
@@ -14,7 +13,6 @@ CREATE TABLE IF NOT EXISTS visits (
   day TEXT NOT NULL, path TEXT NOT NULL, ref TEXT NOT NULL, referrer_host TEXT NOT NULL, n INTEGER NOT NULL,
   PRIMARY KEY (day, path, ref, referrer_host)
 );
--- Per-view beacon row: daily-rotated visitor key, RAW_IP_OPT_IN=false by default; city/region in geo_hits.
 CREATE TABLE IF NOT EXISTS views (
   view TEXT PRIMARY KEY, day TEXT NOT NULL, at INTEGER NOT NULL, path TEXT NOT NULL,
   ref TEXT NOT NULL, referrer_host TEXT NOT NULL, screen TEXT NOT NULL, language TEXT NOT NULL,
@@ -42,7 +40,7 @@ CREATE TABLE IF NOT EXISTS posts (
 );
 CREATE TABLE IF NOT EXISTS api_tokens (
   token_id TEXT PRIMARY KEY, token_hash TEXT NOT NULL UNIQUE,
-  scope TEXT NOT NULL CHECK (scope IN ('read', 'write', 'admin')),
+  scope TEXT NOT NULL CHECK (scope IN ('read', 'write', 'admin', 'config')),
   label TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL,
   expires_at INTEGER, revoked_at INTEGER, last_country TEXT, last_colo TEXT
 );
@@ -87,3 +85,6 @@ CREATE TABLE IF NOT EXISTS campaign_hits (
   beacon_visits INTEGER NOT NULL DEFAULT 0,
   PRIMARY KEY (day, path, link_key, utm_source, utm_medium, utm_campaign, utm_content)
 );
+CREATE TABLE IF NOT EXISTS goal_ladders (name TEXT PRIMARY KEY, steps_json TEXT NOT NULL, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS change_markers (id TEXT PRIMARY KEY, note TEXT NOT NULL, path TEXT NOT NULL DEFAULT '', at INTEGER NOT NULL);
+CREATE INDEX IF NOT EXISTS change_markers_at ON change_markers (at DESC);

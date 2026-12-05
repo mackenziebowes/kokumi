@@ -36,8 +36,8 @@ Match the exit code, HTTP status, or health flag below before retrying blindly.
 
 ### 5. `403 insufficient_scope` on Write Commands (`link add`, `goal add`, `import`)
 - **Symptom:** Exit `4` when calling a write endpoint after `kokumi handover`.
-- **Cause:** By design - your read-only config enforces least privilege.
-- **Fix:** If provisioning new goals/links, mint a temporary scoped write token in D1 `api_tokens` (`scope='write'`), export `KOKUMI_WRITE_TOKEN`, run the dry-run -> live write, then revoke in D1 and re-run `kokumi handover`.
+- **Cause:** The read token cannot write. `import` and `link archive` need `write`. Goals, links, and markers need `config` (or `write`).
+- **Fix:** `kokumi token add --scope config --label owner` for goals, links, and markers. `kokumi token add --scope write --label import` only for import or archive. Revoke with `kokumi token revoke <id>`. Do not insert hashes by hand.
 
 ### 6. `400 bad_request` on `POST /api/v1/campaigns` (`kokumi link add`)
 - **Symptom:** Worker rejects `target_path` at creation time.

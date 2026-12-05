@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use crate::common::{BufOut, s};
 use kokumi_cli::adapters::run_with_all_ports;
-use kokumi_cli::domain::api::{ApiError, CountsResponse, PostsResponse, ViewRow, ViewsResponse, WorkerHealthResponse};
+use kokumi_cli::domain::api::*;
 use kokumi_cli::domain::config::{CliConfig, ConfigError, SiteEntry};
 use kokumi_cli::domain::contract::ExitCode;
 use kokumi_cli::domain::goals::GoalDef;
@@ -50,6 +50,7 @@ pub struct StubApi {
     pub allow_write_on_read: bool,
 }
 
+impl kokumi_cli::ports::LoopApi for StubApi {}
 impl ApiPort for StubApi {
     fn fetch_counts(&self, _s: &SiteEntry, _d: u32) -> Result<CountsResponse, ApiError> { unimplemented!() }
     fn fetch_views(&self, _s: &SiteEntry, _d: u32) -> Result<ViewsResponse, ApiError> {

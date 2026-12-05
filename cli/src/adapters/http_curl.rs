@@ -15,7 +15,7 @@ use crate::ports::ApiPort;
 pub struct CurlApiAdapter;
 
 impl CurlApiAdapter {
-    pub(super) fn get_json<T: DeserializeOwned>(&self, site: &SiteEntry, path_and_query: &str) -> Result<T, ApiError> {
+    pub(crate) fn get_json<T: DeserializeOwned>(&self, site: &SiteEntry, path_and_query: &str) -> Result<T, ApiError> {
         validate_url(&site.url)?;
         validate_token(site.token.expose())?;
         let url = format!("{}{path_and_query}", site.url.trim().trim_end_matches('/'));

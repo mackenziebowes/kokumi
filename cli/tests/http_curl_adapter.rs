@@ -22,7 +22,7 @@ fn serve_once(status_line: &str, body: &str) -> (String, thread::JoinHandle<Stri
 }
 
 fn site(url: String, token: &str) -> SiteEntry {
-    SiteEntry { url, token: SecretToken::new(token), write_token: None }
+    SiteEntry { url, token: SecretToken::new(token), write_token: None, config_token: None }
 }
 
 fn with_server<R>(status_line: &str, body: &str, f: impl FnOnce(SiteEntry) -> R) -> (R, String) {

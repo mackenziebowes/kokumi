@@ -1,46 +1,32 @@
-use crate::domain::campaigns::{CampaignWriteRequest, parse_channel_slug, sanitize_link};
-use crate::domain::campaigns_md::render_links_md;
-use crate::domain::cmd_types::CitationsFormat;
+use crate::domain::campaigns::{CampaignWriteRequest, parse_channel_slug};
 use crate::domain::command::CliOutput;
 use crate::domain::config::resolve_site;
 use crate::domain::contract::ExitCode;
 use crate::domain::envelope::success_out;
 use crate::domain::errors::{FailedCommand, api_err, config_err, err_out};
 use crate::domain::write_opts::{WriteOptions, resolve_idempotency_key};
-use crate::ports::{ApiPort, ConfigPort};
-
-pub fn run_link_list(
-    cfg: &dyn ConfigPort,
-    api: &dyn ApiPort,
-    site_req: Option<&str>,
-    channel: Option<String>,
-    format: CitationsFormat,
-) -> CliOutput {
-    let (loaded, warns) = match cfg.load() { Ok(v) => v, Err(e) => return config_err(e) };
-    let (site, entry) = match resolve_site(&loaded, site_req) { Ok(v) => v, Err(e) => return config_err(e) };
-    let res = match api.fetch_campaigns(entry, 14, channel.as_deref(), None) {
-        Ok(r) => r,
-        Err(e) => return api_err(e, FailedCommand::Other),
-    };
-    if format == CitationsFormat::Markdown {
-        return CliOutput { stdout: render_links_md(&res.links), stderr: None, exit_code: ExitCode::Ok };
-    }
-    let links: Vec<_> = res.links.into_iter().map(sanitize_link).collect();
-    let data = serde_json::json!({ "links": links });
-    success_out("link list", Some(site.into()), None, data, None, vec!["kokumi campaigns", "kokumi link add"], warns, ExitCode::Ok)
-}
+use crate::ports::{ApiPort, ConfigPort, DeployPort};
 
 pub fn run_link_add(
-    cfg: &dyn ConfigPort,
+    config: &dyn ConfigPort,
     api: &dyn ApiPort,
+    deploy: &dyn DeployPort,
     site_req: Option<&str>,
     link: &str,
     target: &str,
     utms: [Option<String>; 5],
     opts: WriteOptions,
+    local: bool,
     now: i64,
 ) -> CliOutput {
-    let (loaded, warns) = match cfg.load() { Ok(v) => v, Err(e) => return config_err(e) };
+    let mut extra = if opts.dry_run { vec![] } else {
+        match crate::domain::handlers_token::ensure_config(config, deploy, site_req, local, now) {
+            Ok(w) => w,
+            Err(msg) => return err_out("token_mint_failed", msg, "kokumi token add --scope config --label owner", true, ExitCode::Error),
+        }
+    };
+    let (loaded, mut warns) = match config.load() { Ok(v) => v, Err(e) => return config_err(e) };
+    warns.append(&mut extra);
     let (site, entry) = match resolve_site(&loaded, site_req) { Ok(v) => v, Err(e) => return config_err(e) };
     let (ch, slug) = match parse_channel_slug(link) {
         Ok(v) => v,

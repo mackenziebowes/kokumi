@@ -44,10 +44,11 @@ pub fn onboarding_commands() -> Vec<CommandSpec> {
             arg("--file <path>", "Export CSV or JSON file.", true),
             arg("--dry-run", "Validate and count batches only.", false),
         ]),
-        cmd("goal add", "Create or update a conversion goal.", "Step 6 of onboarding.", "SuccessEnvelope<GoalState>", vec![
+        cmd("goal add", "Create or update a goal.", "Step 6.", "SuccessEnvelope<GoalState>", vec![
             arg("<name>", "Goal name.", true),
-            arg("--kind page_reached|component_submitted|tool_used", "Goal kind.", false),
-            arg("--target <val>", "Goal path, component, or tool name.", true),
+            arg("--kind page_reached|component_submitted|tool_used|ladder|outbound", "Kind.", false),
+            arg("--target <val>", "Path, name, or host.", false),
+            arg("--step <spec>", "Ladder step.", false),
             arg("--dry-run", "Validate without writing D1.", false),
         ]),
         cmd("digest on", "Render cron and systemd digest schedules.", "Step 7 of onboarding.", "SuccessEnvelope<DigestPlan>", vec![

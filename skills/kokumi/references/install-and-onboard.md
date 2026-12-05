@@ -45,27 +45,18 @@ kokumi describe --format onboarding-skill
      ```bash
      bunx wrangler d1 execute kokumi --remote --file schema.sql
      ```
-   - **Upgrading an existing database:** apply any unapplied idempotent scripts in `migrations/` in date order (`2026-11-28-views-device.sql`, `2026-11-30-posts.sql`, `2026-12-01-geo-hits.sql`, `2026-12-01-scoped-tokens.sql`, `2026-12-02-goals-idempotency.sql`, `2026-12-02-leads.sql`, `2026-12-02-views-drop-legacy-geo.sql`, `2026-12-02-campaigns.sql`).
+   - **Upgrading an existing database:** apply any unapplied scripts in `migrations/` in date order, including `2026-12-05-loop.sql` once (it rebuilds `api_tokens` so the scope may be `config`, and adds `goal_ladders` and `change_markers`). Fresh installs already get those tables from `schema.sql`.
 5. Set the daily visitor salt secret (required for `RAW_IP_OPT_IN=false` daily salted visitor keys):
    ```bash
    openssl rand -hex 32 | bunx wrangler secret put VISITOR_SALT
    ```
-6. **Provision API Auth (`src/auth.rs`):** Choose one of two paths:
-   - **Read-only quick path** (when `api_tokens` table has no active rows):
-     ```bash
-     openssl rand -hex 32 | bunx wrangler secret put READ_TOKEN
-     ```
-   - **Scoped read + temporary bootstrap write path** (required for `kokumi import`, `kokumi goal add`, or `kokumi link add|archive` during onboarding):
-     1. Generate a read token and a temporary write token cleanly (e.g. `openssl rand -hex 32`).
-     2. Compute SHA-256 hex digests via `sha256sum` and insert into D1 `api_tokens`:
-        ```sql
-        INSERT INTO api_tokens (token_id, token_hash, scope, label, created_at)
-        VALUES ('agent-read', '<READ_SHA256>', 'read', 'default-read', unixepoch()*1000);
-
-        INSERT INTO api_tokens (token_id, token_hash, scope, label, created_at)
-        VALUES ('bootstrap-write', '<WRITE_SHA256>', 'write', 'onboarding-write', unixepoch()*1000);
-        ```
-     3. Keep both in environment variables (`KOKUMI_READ_TOKEN`, `KOKUMI_WRITE_TOKEN`), never committed to files or passed on command argv.
+6. **Provision API auth** after `kokumi init` has saved the site URL. The CLI uses the Wrangler login from setup, hashes the secret into D1 `api_tokens`, prints the raw token once, and stores it in the local site config:
+   ```bash
+   kokumi token add --scope read --label owner --expires 365d
+   kokumi token add --scope config --label "analytics agent"
+   kokumi token list
+   ```
+   `config` can add and list goals, links, and markers. It cannot read visitor rows, import history, or archive links. Use `--scope write` only for `kokumi import` and `kokumi link archive`. Add `--local` when the database is a Wrangler dev database. A lost token cannot be recovered; mint another and `kokumi token revoke <id>` the old one. `READ_TOKEN` remains a fallback only while `api_tokens` has no active rows.
 
 ## 2. Deploy the Worker & Save Local Config (`deploy` -> `init`)
 
@@ -148,7 +139,29 @@ kokumi goal add lead_submitted --kind page_reached --target /thanks --dry-run
 kokumi goal add lead_submitted --kind page_reached --target /thanks --idempotency-key <KEY>
 ```
 
-Allowed kinds: `page_reached`, `component_submitted`, `tool_used`.
+Allowed kinds: `page_reached`, `component_submitted`, `tool_used`, `ladder`, and `outbound`.
+
+`goal add`, `link add`, and `mark` mint a 12 hour `config` token themselves when the site has neither a config token nor a write token.
+
+A ladder is ordered steps. Each step is `label=matcher|matcher`. Matcher kinds are `page:/path`, `page_prefix:/path/`, `component:name`, `outbound:host/path`, `mailto:subject`, and `tool:name`.
+
+```bash
+kokumi goal add hire --kind ladder \
+  --step arrived=page:/offers \
+  --step engaged=component:offers.reply \
+  --step serious=component:offers.node.pricing|component:offers.node.shipped|component:offers.node.ready \
+  --step acted=mailto:Outcome inquiry|component:offers.copy_prompt|page_prefix:/offers/
+kokumi ladder hire --since 14d --grain day
+```
+
+The hire page has to emit those component names itself. Kokumi does not invent them. Outbound `http(s)` clicks and `mailto:` subjects are captured by `visit.js` (query strings and email addresses are dropped).
+
+```bash
+kokumi goal add cadence-github --kind outbound --target github.com/mb/cadence
+kokumi mark "shipped hire chat" --path /offers
+kokumi since <marker-id> --ladder hire
+kokumi reading --since 14d --path /offers
+```
 
 ## 7. Scheduled Digests (`digest on`)
 
@@ -161,17 +174,15 @@ kokumi digest on --schedule weekly
 
 ## 8. Mandatory Least-Privilege Handover (`handover`)
 
-Before finishing onboarding (or switching to ongoing reads), revoke the temporary bootstrap write token in D1 and run `kokumi handover`:
+Before finishing onboarding, revoke a temporary write token if you minted one, then run handover:
 
 ```bash
-bunx wrangler d1 execute kokumi --remote \
-  --command "UPDATE api_tokens SET revoked_at = unixepoch()*1000 WHERE token_id = 'bootstrap-write';"
-
+kokumi token revoke <write-token-id>
 kokumi handover --dry-run
 kokumi handover
 ```
 
-`kokumi handover` removes `write_token` from local config and probes a write route to confirm `403 insufficient_scope` (`least_privilege_verified: true`). From here onward, consult [cookbooks.md](cookbooks.md).
+`kokumi handover` removes `write_token` from local config and probes a write route with the read token to confirm `403 insufficient_scope` (`least_privilege_verified: true`). A saved `config` token stays, so goals, links, and markers can still be declared. From here onward, consult [cookbooks.md](cookbooks.md).
 
 ## 9. Optional Self-Hosted Dashboard (`dashboard/`)
 

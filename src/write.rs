@@ -1,13 +1,15 @@
-//! Write API routes (`/api/v1/goals`, `/api/v1/import`, `/api/v1/campaigns`) requiring `TokenScope::Write`.
+//! Write API routes. Goals, links, and markers accept `config`. Import and archive stay `write`.
 mod campaigns;
 mod goals;
 mod import;
+mod ladders;
+mod markers;
 
 use serde::Deserialize;
 use worker::wasm_bindgen::JsValue;
 use worker::*;
 
-use crate::auth::{TokenScope, authenticate};
+use crate::auth::{Need, TokenScope, authenticate};
 use crate::{db_of, s};
 
 #[derive(Deserialize)]
@@ -36,9 +38,14 @@ fn json_status(val: &serde_json::Value, status: u16, replay: bool) -> Result<Res
 
 pub(crate) async fn write_api(mut req: Request, url: &Url, env: &Env, ctx: &Context) -> Result<Response> {
     let route = url.path().to_string();
-    let _auth = match authenticate(&req, env, ctx, &route, TokenScope::Write).await? {
+    let need = if route == "/api/v1/import" { Need::Write } else { Need::ConfigWrite };
+    let auth = match authenticate(&req, env, ctx, &route, need).await? {
         Ok(state) => state,
         Err(resp) => return Ok(resp),
+    };
+    let scope = match auth {
+        crate::auth::AuthState::Allowed { scope, .. } => scope,
+        _ => return json_status(&serde_json::json!({"error": "auth_bug", "message": "unexpected auth state"}), 500, false),
     };
     let db = db_of(env)?;
     let now_ms = Date::now().as_millis() as i64;
@@ -67,8 +74,18 @@ pub(crate) async fn write_api(mut req: Request, url: &Url, env: &Env, ctx: &Cont
         Err(_) => return json_status(&serde_json::json!({ "error": "invalid_json", "message": "request body must be valid JSON" }), 400, false),
     };
 
+    if route == "/api/v1/campaigns" {
+        let archived = body["status"].as_str().map(|s| s.trim() == "archived").unwrap_or(false);
+        let no_target = body["target_path"].as_str().map(str::trim).filter(|s| !s.is_empty()).is_none();
+        if archived && no_target && !scope.allows(TokenScope::Write) {
+            return json_status(&serde_json::json!({ "error": "insufficient_scope", "message": "archiving a link requires `write` scope" }), 403, false);
+        }
+    }
+
     let outcome = match route.as_str() {
         "/api/v1/goals" => goals::upsert(&db, &body, now_ms).await?,
+        "/api/v1/ladders" => ladders::upsert(&db, &body, now_ms).await?,
+        "/api/v1/markers" => markers::insert(&db, &body, now_ms).await?,
         "/api/v1/import" => import::ingest(&db, &body).await?,
         "/api/v1/campaigns" => campaigns::upsert(&db, env, &body, now_ms).await?,
         _ => return json_status(&serde_json::json!({ "error": "not_found", "message": "unknown write route" }), 404, false),

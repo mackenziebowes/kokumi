@@ -8,7 +8,7 @@ use worker::*;
 use crate::db_of;
 use crate::s;
 
-pub use policy::{AuthState, TokenScope};
+pub use policy::{AuthState, Need, TokenScope};
 
 fn cf_text(req: &Request, key: &str) -> String {
     let cf = worker::js_sys::Reflect::get(req.inner(), &s("cf")).unwrap_or(JsValue::UNDEFINED);
@@ -29,7 +29,7 @@ fn deny_response(state: &AuthState) -> Result<Response> {
         AuthState::Expired { .. } => json_err(401, "token_expired", "the bearer token has expired"),
         AuthState::Revoked { .. } => json_err(401, "token_revoked", "the bearer token has been revoked"),
         AuthState::ForbiddenScope { required, .. } => {
-            json_err(403, "insufficient_scope", &format!("requires `{}` scope", required.name()))
+            json_err(403, "insufficient_scope", &format!("requires `{required}` scope"))
         }
         AuthState::RateLimited { .. } => json_err(429, "rate_limited", "API rate limit exceeded for this token"),
         AuthState::Allowed { .. } => json_err(500, "auth_bug", "unexpected auth state"),
@@ -41,7 +41,7 @@ pub(crate) async fn authenticate(
     env: &Env,
     ctx: &Context,
     route: &str,
-    required: TokenScope,
+    need: Need,
 ) -> Result<std::result::Result<AuthState, Response>> {
     let db = db_of(env)?;
     let now_ms = Date::now().as_millis() as i64;
@@ -51,11 +51,11 @@ pub(crate) async fn authenticate(
     let header = req.headers().get("authorization")?.unwrap_or_default();
     let mut state = if let Some(raw) = header.strip_prefix("Bearer ").map(str::trim).filter(|t| !t.is_empty()) {
         match store::lookup_token(&db, raw).await {
-            Ok(Some(row)) => policy::evaluate_token(&row, required, now_ms, &country, &colo),
+            Ok(Some(row)) => policy::evaluate_token(&row, need, now_ms, &country, &colo),
             Ok(None) => {
                 let has_tokens = store::has_active_tokens(&db).await.unwrap_or(false);
                 let legacy = env.secret("READ_TOKEN").map(|s| s.to_string()).unwrap_or_default();
-                if !has_tokens && !legacy.is_empty() && policy::same_const_time(raw, &legacy) && required == TokenScope::Read {
+                if !has_tokens && !legacy.is_empty() && policy::same_const_time(raw, &legacy) && need.legacy_read_ok() {
                     AuthState::Allowed { token_id: "legacy_read_token".into(), scope: TokenScope::Read, legacy: true, new_origin: false }
                 } else {
                     AuthState::InvalidOrUnknown
@@ -64,7 +64,7 @@ pub(crate) async fn authenticate(
             Err(_) => {
                 // Pre-migration database without api_tokens: fall back to READ_TOKEN for read scope.
                 let legacy = env.secret("READ_TOKEN").map(|s| s.to_string()).unwrap_or_default();
-                if !legacy.is_empty() && policy::same_const_time(raw, &legacy) && required == TokenScope::Read {
+                if !legacy.is_empty() && policy::same_const_time(raw, &legacy) && need.legacy_read_ok() {
                     AuthState::Allowed { token_id: "legacy_read_token".into(), scope: TokenScope::Read, legacy: true, new_origin: false }
                 } else {
                     AuthState::InvalidOrUnknown
@@ -104,7 +104,8 @@ pub(crate) async fn authenticate(
     let audit_state = state.clone();
     let route_owned = route.to_string();
     ctx.wait_until(async move {
-        store::record_audit(&db, now_ms, &token_id, &route_owned, required, &audit_state, &country, &colo).await;
+        let need_name = need.name();
+        store::record_audit(&db, now_ms, &token_id, &route_owned, need_name, &audit_state, &country, &colo).await;
     });
 
     if matches!(state, AuthState::Allowed { .. }) {

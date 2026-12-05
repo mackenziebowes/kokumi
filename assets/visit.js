@@ -134,6 +134,24 @@
     }
   });
   addEventListener("scroll", measureScroll, { passive: true });
+  document.addEventListener("click", (ev) => {
+    const t = ev && ev.target;
+    const a = t && t.closest ? t.closest("a[href]") : null;
+    if (!a) return;
+    const href = a.getAttribute("href") || "";
+    let dest;
+    try { dest = new URL(href, location.href); } catch (e) { return; }
+    if (dest.protocol === "mailto:") {
+      const subject = (dest.searchParams.get("subject") || "").trim().slice(0, 80);
+      if (subject) track(("mailto:" + subject).slice(0, 160), { kind: "clicked", area: "outbound" });
+      return;
+    }
+    if (dest.protocol !== "http:" && dest.protocol !== "https:") return;
+    const destHost = normHost(dest.hostname || "");
+    if (!destHost || destHost === normHost(host)) return;
+    const path = (dest.pathname || "/").split("?")[0].slice(0, 100);
+    track(("outbound:" + destHost + path).slice(0, 160), { kind: "clicked", area: "outbound" });
+  }, true);
   let sentEngaged = false;
   addEventListener("pagehide", () => {
     if (sentEngaged) return;
