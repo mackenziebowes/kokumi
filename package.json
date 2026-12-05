@@ -1,0 +1,16 @@
+{
+  "name": "kokumi-repo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint:size": "bun tools/file-size.ts",
+    "lint:css": "bun tools/lint-css.ts",
+    "lint:font": "bun tools/lint-font-floor.ts",
+    "lint:mbsi": "bun tools/lint-mbsi.ts",
+    "lint": "bun run lint:size && bun run lint:css && bun run lint:font && bun run lint:mbsi",
+    "check": "bun run lint"
+  },
+  "devDependencies": {
+    "@mbsi/lints": "link:@mbsi/lints"
+  }
+}
