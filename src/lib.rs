@@ -14,6 +14,7 @@ mod page;
 mod privacy;
 mod ranges;
 mod read;
+mod byte_range;
 mod serve;
 mod sidecar;
 mod store;

@@ -57,10 +57,43 @@ pub async fn forward(req: Request, env: &Env, path: &str) -> Result<Response> {
             None => Response::error("Not Found", 404),
         },
         ServeTarget::Assets => match assets {
-            Some(a) => a.fetch_request(req).await,
+            Some(a) => {
+                let range = if is_get { req.headers().get("Range").ok().flatten() } else { None };
+                let resp = a.fetch_request(req).await?;
+                cut(resp, range.as_deref()).await
+            }
             None => Response::error("Not Found", 404),
         },
         ServeTarget::CollectorOnly => Response::error("Not Found", 404),
+    }
+}
+
+/// An asset answer with its range cut out, when a GET asked for one and the asset layer sent the whole file.
+async fn cut(mut resp: Response, range: Option<&str>) -> Result<Response> {
+    use crate::byte_range::{Want, want};
+    if resp.status_code() != 200 {
+        return Ok(resp);
+    }
+    let headers = resp.headers().clone();
+    headers.set("Accept-Ranges", "bytes")?;
+    if range.is_none() {
+        return Ok(resp.with_headers(headers));
+    }
+    let body = resp.bytes().await?;
+    let len = body.len() as u64;
+    match want(range, len) {
+        Want::Whole => Ok(Response::from_bytes(body)?.with_headers(headers)),
+        Want::Unsatisfiable => {
+            headers.set("Content-Range", &format!("bytes */{len}"))?;
+            headers.delete("Content-Length")?;
+            Ok(Response::empty()?.with_status(416).with_headers(headers))
+        }
+        Want::Part { start, end } => {
+            headers.set("Content-Range", &format!("bytes {start}-{end}/{len}"))?;
+            headers.set("Content-Length", &(end - start + 1).to_string())?;
+            let part = body[start as usize..=end as usize].to_vec();
+            Ok(Response::from_bytes(part)?.with_status(206).with_headers(headers))
+        }
     }
 }
 
